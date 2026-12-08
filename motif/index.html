@@ -176,24 +176,25 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .mc .bn .im,.mc .bn .pt,.mc .bn .shade{position:absolute;inset:0}
 .mc .bn .pt{background-repeat:repeat}
 .mc .bn .shade{background:linear-gradient(to bottom,rgba(0,0,0,.05),rgba(0,0,0,.55))}
-.mc .por{position:absolute;left:64px;top:64px;width:360px;height:432px;border-radius:var(--r2);overflow:hidden;background:var(--tint);z-index:1}
+.mc .por{position:absolute;left:64px;top:56px;width:376px;height:448px;border-radius:var(--r2);overflow:hidden;background:var(--tint);z-index:1}
 .mc .por>div{position:absolute;inset:0}
 .mc .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:170px;font-weight:var(--hw);color:var(--a);font-family:var(--hf);line-height:1;letter-spacing:0}
-.mc .hd{position:absolute;left:472px;right:64px;top:64px;bottom:64px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.mc .hd{position:absolute;left:488px;right:64px;top:56px;bottom:56px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .mc .hdi{display:flex;flex-direction:column;align-items:flex-start}.mc.r .hdi{align-items:flex-end}
 .board.pair .mc .hd{top:128px}
-.mc .ep{font-size:23px;font-weight:600;opacity:.85;margin-bottom:12px}
-.mc .nm{font-size:94px;font-weight:var(--hw);line-height:1.04;letter-spacing:-.035em;font-family:var(--hf)}
-.mc .sb{font-size:25px;opacity:.78;margin-top:12px}
+.mc .ep{font-size:24px;font-weight:700;margin-bottom:10px}
+.mc .nm{font-size:104px;font-weight:var(--hw);line-height:1.04;letter-spacing:-.035em;font-family:var(--hf)}
+.mc .sb{font-size:25px;opacity:.8;margin-top:10px}
 .mc .tg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:26px;font-size:23px;font-weight:700}
 .mc .fx{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:6px 30px;margin-top:20px;font-size:20px}
 .mc .fx div{display:flex;gap:11px}
 .mc .fx em{font-style:normal;opacity:.7;flex:none}
 /* body */
-.mc .bd{flex:1;display:flex;flex-direction:column;gap:30px;padding:40px 64px 34px;min-height:0;position:relative}
+.mc .bd{flex:1;display:flex;flex-direction:column;gap:32px;padding:44px 64px 30px;min-height:0;position:relative}
 .mc .qx{min-width:0}
-.mc .qt{display:flex;gap:18px;align-items:flex-start;font-size:33px;font-weight:700;line-height:1.36;letter-spacing:-.025em}
-.mc .qm{font-size:110px;line-height:.86;height:62px;color:var(--ac);font-weight:900;font-family:Georgia,"Times New Roman",serif;flex:none}
+.mc .qt{font-size:36px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+.mc .qt b{color:var(--ac);font-weight:800}
+.mc.r .qt{text-align:right}
 .mc .sg{display:flex;gap:26px;align-items:center;border-top:3px solid var(--a2);border-bottom:1px solid var(--line2);padding:22px 0;position:relative}
 .mc .cv{width:118px;height:118px;border-radius:var(--r2);flex:none;background:var(--a);position:relative;overflow:hidden}
 .mc .cv .disc{position:absolute;left:21px;top:21px;width:76px;height:76px;border-radius:50%;border:24px solid var(--on);opacity:.85}
@@ -225,11 +226,11 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .mc .mo .no{font-size:16px;line-height:1.4;margin-top:6px;max-height:45px;overflow:hidden}
 .mc .mo.sm .cap,.mc .mo.sm.hasno .cap{height:66px}.mc .mo.sm{gap:16px}.mc .mo.sm .ch{font-size:21px}.mc .mo.sm .wk{font-size:15px}.mc .mo.sm .no{display:none}.mc .mo.sm .cap{padding-top:9px}
 .mc .tape{display:none}
-.board .ft{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 64px;font-size:15px;color:var(--sub2);border-top:1px solid var(--line2);position:relative}
+.board .ft{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 64px 6px;font-size:15px;color:var(--sub2);position:relative}
 .ph{opacity:.4}
 /* right-hand person: mirrored */
 .mc.r .por{left:auto;right:64px}
-.mc.r .hd{left:64px;right:472px;align-items:flex-end;text-align:right}
+.mc.r .hd{left:64px;right:488px;align-items:flex-end;text-align:right}
 .mc.r .tg{justify-content:flex-end}
 .mc.r .fx{justify-content:end}
 .mc.r .qt{flex-direction:row-reverse;text-align:right}
@@ -287,19 +288,57 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .sk-sns .mc .mo .k.e .gd{display:none}.sk-sns .mc .mo .k.e .tx{color:var(--ink2)}.sk-sns .mc .mo .k.e .tx .wk{color:var(--sub2)}
 .sk-sns .ft{justify-content:center;gap:14px}
 .sk-sns .ft .pn{color:var(--ink2);font-weight:750}
-/* 플레이어 — rounded music app */
-.sk-player .mc .bn{margin:28px 28px 0;border-radius:40px;height:532px}
-.sk-player .mc .por{left:40px;top:40px;border-radius:30px}
-.sk-player .mc.r .por{left:auto;right:40px}
-.sk-player .mc .hd{left:444px;right:44px;top:40px;bottom:44px}
-.sk-player .mc.r .hd{left:44px;right:444px}
-.sk-player .mc .tg span{background:rgba(255,255,255,.2);padding:5px 15px;border-radius:99px;font-size:20px}
-.sk-player .mc .sg{border:0;background:var(--glass);border-radius:30px;padding:22px 24px}
-.sk-player .mc .cv{border-radius:18px}
-.sk-player .mc .bar{height:6px;border-radius:3px}.sk-player .mc .bar i{height:6px;border-radius:3px}.sk-player .mc .bar b{top:-4px;width:14px;height:14px}
-.sk-player .mc .ly{border-color:var(--glassl)}
-.sk-player .mc .mo .pi{border-radius:26px}
-.sk-player .ft{border-top:0;background:transparent}
+/* 플레이어 — a now-playing screen: big art, track, controls, lyrics panel, motif playlist */
+.sk-player .mc{background:var(--gr)}
+.sk-player .pl-bar{height:84px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 52px;font-size:19px;font-weight:600;color:var(--sub2)}
+.sk-player .pl-bar svg{width:30px;height:30px}
+.sk-player .pl-hero{display:flex;gap:44px;padding:0 56px;flex:none}
+.sk-player .mc.r .pl-hero{flex-direction:row-reverse}
+.sk-player .por{position:relative;left:auto;top:auto;width:430px;height:430px;flex:none;border-radius:var(--rp2);box-shadow:0 24px 50px rgba(0,0,0,.28);background:var(--tint)}
+.sk-player .mc.r .por{right:auto}
+.sk-player .por .ini{font-size:160px}
+.sk-player .pl-in{flex:1;display:flex;flex-direction:column;min-width:0}
+.sk-player .mc.r .pl-in{text-align:right;align-items:flex-end}
+.sk-player .pl-ep{font-size:20px;font-weight:700;color:var(--a2)}
+.sk-player .pl-nm{font-size:66px;font-weight:var(--hw);font-family:var(--hf);line-height:1.06;letter-spacing:-.035em;margin-top:8px}
+.sk-player .pl-sb{font-size:21px;color:var(--sub2);margin-top:8px}
+.sk-player .pl-tg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sk-player .mc.r .pl-tg{justify-content:flex-end}
+.sk-player .pl-tg span{font-size:17px;font-weight:600;padding:6px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--glassl)}
+.sk-player .pl-sg{margin-top:auto;display:flex;align-items:center;gap:16px}
+.sk-player .mc.r .pl-sg{flex-direction:row-reverse}
+.sk-player .pl-sg .cv{width:64px;height:64px;border-radius:12px;flex:none;background:var(--a);position:relative;overflow:hidden}
+.sk-player .pl-sg .cv .disc{left:12px;top:12px;width:40px;height:40px;border-width:12px}
+.sk-player .pl-sg b{display:block;font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.2}
+.sk-player .pl-sg span{font-size:17px;color:var(--sub2)}
+.sk-player .bar{height:6px;border-radius:3px;margin-top:22px;background:var(--line2)}
+.sk-player .bar i{height:6px;border-radius:3px;background:var(--ink2)}
+.sk-player .bar b{top:-6px;width:18px;height:18px;margin-left:-9px;background:var(--ink2)}
+.sk-player .tm{display:flex;justify-content:space-between;font-size:15px;color:var(--sub2);margin-top:9px;font-variant-numeric:tabular-nums;width:100%}
+.sk-player .pl-ct{display:flex;align-items:center;justify-content:space-between;margin-top:8px;width:100%}
+.sk-player .pl-ct svg{width:32px;height:32px}
+.sk-player .pl-ct .pp{width:78px;height:78px;border-radius:50%;background:var(--ink2);display:flex;align-items:center;justify-content:center}
+.sk-player .pl-ct .pp svg{width:34px;height:34px}
+.sk-player .pl-ly{margin:32px 56px 0;background:var(--glass);border:1px solid var(--glassl);border-radius:28px;padding:24px 32px;display:flex;flex-direction:column;gap:10px;text-align:center;flex:none;font-size:20px;color:var(--sub2);line-height:1.3}
+.sk-player .pl-ly .cur{color:var(--ink2);font-weight:750;font-size:25px}
+.sk-player .pl-ly .t{font-size:16px;margin-top:2px}
+.sk-player .pl-ly .cur .t{color:var(--a2);font-weight:600}
+.sk-player .pl-ly .o{max-height:66px;overflow:hidden}
+.sk-player .pl-q{margin:20px 56px 0;font-size:22px;font-weight:600;text-align:center;flex:none}
+.sk-player .pl-lh{display:flex;justify-content:space-between;align-items:baseline;margin:28px 56px 10px;font-size:22px;font-weight:750;flex:none}
+.sk-player .pl-lh span{font-size:16px;font-weight:500;color:var(--sub2)}
+.sk-player .mo{flex:1;display:grid;grid-auto-flow:column;gap:0 32px;margin:0 56px 10px;min-height:0}
+.sk-player .mc .mo .k{display:flex;flex-direction:row;align-items:center;gap:20px;border-top:1px solid var(--line2);min-height:0}
+.sk-player .mo .ix{width:24px;font-size:18px;color:var(--sub2);font-variant-numeric:tabular-nums;flex:none}
+.sk-player .mo .pi{position:relative;width:76px;height:76px;flex:none;border-radius:14px;overflow:hidden;background:var(--tint)}
+.sk-player .mo .pi .im,.sk-player .mo .pi .pt{position:absolute;inset:0}
+.sk-player .mo .pi .ini{font-size:34px}
+.sk-player .mc .mo .cap{flex:1;min-width:0;padding:0;height:auto}
+.sk-player .mo .ch{font-size:23px;font-weight:750;font-family:var(--hf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-player .mo .wk{font-size:16px;color:var(--sub2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-player .mo .no{font-size:15px;color:var(--sub2);max-width:300px;text-align:right;flex:none;max-height:42px;overflow:hidden}
+.sk-player .ft{background:transparent}
+.board.pair.sk-player .mid{top:0}
 /* 모노 — magazine spread: song title as headline, tall b/w portrait, film strips, numbered list */
 .sk-mono .mc{background:var(--gr)}
 .sk-mono .mg-l{position:absolute;left:56px;top:60px;bottom:40px;width:560px;display:flex;flex-direction:column}
@@ -455,13 +494,13 @@ const RADII={sharp:0,soft:8,round:24};
 const SKINS={poster:'포스터',sns:'SNS',player:'플레이어',mono:'모노'};
 const PATS={none:'없음',dots:'물방울',grid:'격자',stripe:'사선',check:'체크',star:'반짝이',heart:'하트'};
 function palette(P){const d=S.ground==='dark',L=S.look,c=P.color,sk=L.skin;
-  const gr=sk==='player'?(d?mix(c,'#0c0c10',.86):mix(c,'#ffffff',.9)):sk==='mono'?(d?'#0e0e0f':'#f4f4f1'):sk==='sns'?(d?'#121214':'#ffffff'):(d?mix(c,'#111114',.9):mix(c,'#ffffff',.93));
+  const gr=sk==='player'?(d?mix(c,'#0b0b0e',.8):mix(c,'#ffffff',.86)):sk==='mono'?(d?'#0e0e0f':'#f4f4f1'):sk==='sns'?(d?'#121214':'#ffffff'):(d?mix(c,'#111114',.9):mix(mix(c,'#808080',.5),'#ffffff',.94));
   const ink=d?'#f1f1f3':'#18181b',ft=FONTS[L.font]||FONTS.base,mono=d?'#f2f2f2':'#111111';
   const readable=(col,bg)=>{const lb=lum(bg);let x=col;for(let k=0;k<6&&Math.abs(lum(x)-lb)<95;k++)x=mix(x,lb>128?'#000000':'#ffffff',.25);return x};
   return{'--a':c,'--on':lum(c)>165?'#18181b':'#ffffff','--a2':readable(c,gr),'--ac':readable(c2of(P),gr),'--a3':readable(c,sk==='mono'?(d?'#0e0e0f':'#f4f4f1'):mono),
     '--tint':sk==='mono'?(d?'#2a2a2c':'#dcdcd8'):d?mix(c,'#121214',.66):mix(c,'#ffffff',.76),'--gr':gr,'--ink2':ink,'--sub2':d?'#a3a3ab':'#6b6b73','--line2':sk==='mono'||sk==='sns'?(d?'#34343a':'#dcdce0'):d?mix(c,'#111114',.72):mix(c,'#ffffff',.72),
     '--glass':d?'rgba(255,255,255,.07)':'rgba(255,255,255,.72)','--glassl':d?'rgba(255,255,255,.14)':'rgba(0,0,0,.08)','--mono':mono,'--monoi':d?'#111111':'#ffffff',
-    '--tape':rgba(c2of(P),.45),'--hl':rgba(c2of(P),.35),'--hf':ft.f,'--hw':ft.w,'--r2':(RADII[L.radius]??8)+'px'}}
+    '--tape':rgba(c2of(P),.45),'--hl':rgba(c2of(P),.35),'--hf':ft.f,'--hw':ft.w,'--r2':(RADII[L.radius]??8)+'px','--rp2':Math.max(10,(RADII[L.radius]??8)*1.4)+'px'}}
 const vars=o=>Object.entries(o).map(([k,v])=>k+':'+v).join(';');
 /* pattern tiles drawn on a canvas: the exporter can't paint repeating CSS gradients */
 const TC={},TS={dots:26,grid:30,stripe:20,check:32,star:44,heart:44};
@@ -508,7 +547,7 @@ function card(i,show,right){
       </div></div>
     </div>
     <div class="bd">
-      ${P.showQuote!==false&&(P.quote||show)?`<div class="qt"><div class="qm">${right?'”':'“'}</div><div class="qx">${T(P.quote,'캐릭터를 보여 주는 한 줄 대사',show)}</div></div>`:''}
+      ${P.showQuote!==false&&(P.quote||show)?`<div class="qt qx"><b>“</b>${T(P.quote,'캐릭터를 보여 주는 한 줄 대사',show)}<b>”</b></div>`:''}
       ${songShow?`<div class="sg"><div class="tape"></div><div class="cv" ${sg.cover?`data-ref="${path}.song.cover"`:''}>${sg.cover?'':'<div class="disc"></div>'}</div>
         <div class="si"><div class="np">테마곡</div><div class="st">${T(sg.title,'노래 제목',show)}</div><div class="sa">${T(sg.artist,'가수',show)}</div>
           <div class="bar"><i></i><b></b></div><div class="tm"><span>${fm(cur)}</span><span>${fm(tot)}</span></div></div>
@@ -561,26 +600,49 @@ function cardMono(i,show,right){
       ${lyl?`<div class="mg-ly">${lyl}</div>`:''}
       ${P.showQuote!==false&&(P.quote||show)?`<div class="mg-q">${T(P.quote,'캐릭터를 보여 주는 한 줄 대사',show)}</div>`:''}</div>
   </div>`}
+function cardPlayer(i,show,right){
+  const P=S.p[i],C=palette(P),path='p.'+i,L=S.look,sg=P.song,lm=sg.mode||'both',ink=C['--ink2'],sub=C['--sub2'];
+  const ic=(dd,col,fill)=>`<svg viewBox="0 0 24 24"><g fill="${fill?col:'none'}" stroke="${fill?'none':col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dd}</g></svg>`;
+  const sec=t=>{const m=/^(\d+):(\d{1,2})$/.exec((t||'').trim());return m?(+m[1])*60+(+m[2]):0};
+  const tot=sec(sg.len)||213,cur=Math.round(tot*.38),fm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+  const tags=P.tags.map((t,j)=>t?`<span>#${esc(t)}</span>`:show?`<span class="ph">#키워드${j+1}</span>`:'').join('');
+  const lyl=[0,1,2].map(j=>{const o=sg.ly[j]||'',t=(sg.tr||[])[j]||'';const same=t.trim().toLowerCase()===o.trim().toLowerCase(),main=lm==='tr'?(t||o):o,s2=lm==='both'&&!same?t:'';
+    if(!main&&!s2)return show?`<div class="${j===1?'cur':''}"><div class="o">${T('',LYP[j],true)}</div></div>`:'';return `<div class="${j===1?'cur':''}"><div class="o">${esc(main)}</div>${s2?`<div class="t">${esc(s2)}</div>`:''}</div>`}).join('');
+  const n=P.motifs.length,rows=n<=3?n:Math.ceil(n/2),tintPat=rgba(P.color,.16);
+  const mo=P.motifs.map((m,j)=>`<div class="k"><div class="ix">${j+1}</div><div class="pi">${m.img?`<div class="im" data-ref="${path}.motifs.${j}.img"></div>`:`${ptDiv(L.pat,tintPat)}<div class="ini">${esc(first(m.char)||first(m.work))}</div>`}</div><div class="cap"><div class="ch">${T(m.char,'캐릭터 이름',show)}</div><div class="wk">${T(m.work,'작품 이름',show)}</div></div>${m.note&&n<=3?`<div class="no">${esc(m.note)}</div>`:''}</div>`).join('');
+  const songOn=sg.show!==false&&(sg.title||sg.artist||show);
+  return `<div class="mc${right?' r':''}" style="${vars(C)}">
+    <div class="pl-bar">${ic('<path d="M6 9l6 6 6-6"/>',sub)}<span>지금 재생 중</span>${ic('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',sub,1)}</div>
+    <div class="pl-hero"><div class="por"><div ${P.art?`data-ref="${path}.art"`:''} style="position:absolute;inset:0">${P.art?'':ptDiv(L.pat,tintPat)+`<div class="ini">${esc(first(P.name))}</div>`}</div></div>
+      <div class="pl-in">${P.title||show?`<div class="pl-ep">${T(P.title,'칭호 · 수식어',show)}</div>`:''}<div class="pl-nm">${T(P.name,'캐릭터 이름',show)}</div>${P.sub||show?`<div class="pl-sb">${T(P.sub,'영문 · 원어 이름',show)}</div>`:''}${tags?`<div class="pl-tg">${tags}</div>`:''}
+        ${songOn?`<div class="pl-sg"><div class="cv" ${sg.cover?`data-ref="${path}.song.cover"`:''}>${sg.cover?'':'<div class="disc"></div>'}</div><div><b>${T(sg.title,'노래 제목',show)}</b><span>${T(sg.artist,'가수',show)}</span></div></div>
+        <div class="bar" style="width:100%"><i></i><b></b></div><div class="tm"><span>${fm(cur)}</span><span>-${fm(tot-cur)}</span></div>
+        <div class="pl-ct">${ic('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',sub)}${ic('<path d="M19 20L9 12l10-8z"/><path d="M5 19V5"/>',ink,1)}<div class="pp">${ic('<path d="M7 4h3v16H7zM14 4h3v16h-3z"/>',C['--gr'],1)}</div>${ic('<path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/>',ink,1)}${ic('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',sub)}</div>`:''}</div></div>
+    ${songOn&&lyl?`<div class="pl-ly">${lyl}</div>`:''}
+    ${P.showQuote!==false&&(P.quote||show)?`<div class="pl-q">“${T(P.quote,'캐릭터를 보여 주는 한 줄 대사',show)}”</div>`:''}
+    <div class="pl-lh">모티브 플레이리스트<span>${n}곡</span></div>
+    <div class="mo" style="grid-template-rows:repeat(${rows},minmax(0,1fr));grid-template-columns:repeat(${n<=3?1:2},minmax(0,1fr))">${mo}</div>
+  </div>`}
 /* black-and-white copies for the mono style, made once per picture */
 const GRAY={};
 function grayOf(id){if(GRAY[id])return GRAY[id];const im=IM[id];if(!im)return null;GRAY[id]='pending';const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=im.w;c.height=im.h;const x=c.getContext('2d');x.drawImage(i,0,0);
   const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){const v=a[k]*.3+a[k+1]*.59+a[k+2]*.11,w=Math.max(0,Math.min(255,(v-128)*1.12+128));a[k]=a[k+1]=a[k+2]=w}x.putImageData(d,0,0);GRAY[id]=c.toDataURL('image/jpeg',.9);render()};i.src=im.src;return'pending'}
 /* shrink text that would overflow its box (long names, long quotes) */
 function fitText(root){root.querySelectorAll('.mc').forEach(mc=>{
-  const hdi=mc.querySelector('.hdi');if(hdi){const box=hdi.parentElement,nm=hdi.querySelector('.nm');let f=94;nm.style.fontSize='';while(hdi.offsetHeight>box.clientHeight&&f>44){f-=6;nm.style.fontSize=f+'px'}
+  const hdi=mc.querySelector('.hdi');if(hdi){const box=hdi.parentElement,nm=hdi.querySelector('.nm');let f=104;nm.style.fontSize='';while(hdi.offsetHeight>box.clientHeight&&f>44){f-=6;nm.style.fontSize=f+'px'}
     const fx=hdi.querySelector('.fx');if(fx&&hdi.offsetHeight>box.clientHeight)fx.style.gridTemplateColumns='repeat(3,auto)'}
   const sh=(el,max,min,lines,lh)=>{if(!el)return;let f=max;el.style.fontSize='';while(el.offsetHeight>f*lh*lines+2&&f>min){f-=2;el.style.fontSize=f+'px'}};
-  sh(mc.querySelector('.qx'),33,22,2,1.36);sh(mc.querySelector('.bd .si .st'),31,22,2,1.18);
-  sh(mc.querySelector('.mg-h'),54,32,2,1.06);sh(mc.querySelector('.mg-nm'),74,40,1,1.04);
+  sh(mc.querySelector('.qx'),36,22,2,1.38);sh(mc.querySelector('.bd .si .st'),31,22,2,1.18);
+  sh(mc.querySelector('.mg-h'),54,32,2,1.06);sh(mc.querySelector('.pl-nm'),66,36,2,1.06);sh(mc.querySelector('.mg-nm'),74,40,1,1.04);
   const sn=mc.querySelector('.sn-nm span');if(sn){let f=50;sn.parentElement.style.fontSize='';while(sn.parentElement.scrollWidth>sn.parentElement.clientWidth+1&&f>30){f-=3;sn.parentElement.style.fontSize=f+'px'}}
   const bio=mc.querySelector('.sn-bio');if(bio){let f=24;bio.style.fontSize='';while(bio.offsetHeight>f*1.45*4+2&&f>17){f-=1;bio.style.fontSize=f+'px'}}})}
 function board(show){
   const pair=S.mode==='pair',C=palette(S.p[0]),L=S.look,d=S.ground==='dark';
   const cr=S.credit?esc(S.credit):show?'<span class="ph">그림 @작가 · 틀 꼬투리</span>':'';
-  const gp=L.gpat,sns=L.skin==='sns';
+  const gp=L.gpat,sns=L.skin==='sns',pick4=(i,r)=>sns?cardSNS(i,show):L.skin==='mono'?cardMono(i,show,r):L.skin==='player'?cardPlayer(i,show,r):card(i,show,r);
   return `<div class="board sk-${L.skin}${pair?' pair':''}" style="${vars(C)};width:${pair?2160:1080}px;height:1350px;display:flex;flex-direction:column">
     ${ptDiv(gp,rgba(d?'#ffffff':S.p[0].color,d?.06:.1),'gp')}
-    <div class="cards">${sns?cardSNS(0,show):L.skin==='mono'?cardMono(0,show,false):card(0,show,false)}${pair?(sns?cardSNS(1,show):L.skin==='mono'?cardMono(1,show,true):card(1,show,true)):''}</div>
+    <div class="cards">${pick4(0,false)}${pair?pick4(1,true):''}</div>
     ${pair&&!sns?`<div class="mid"></div>${S.pair.name||S.pair.line||show?`<div class="rb"><div class="pn">${T(S.pair.name,'페어 이름',show)}</div>${S.pair.line||show?`<div class="pl">${T(S.pair.line,'두 사람의 관계 한 줄',show)}</div>`:''}</div>`:''}`:''}
     <div class="ft">${sns&&pair?`<span class="pn">${T(S.pair.name,'페어 이름',show)}</span><span>${T(S.pair.line,'두 사람의 관계 한 줄',show)}</span><span>${cr}</span>`:`<span>${cr}</span><span></span>`}</div>
   </div>`}
