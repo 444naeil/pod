@@ -756,6 +756,12 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 
 /* mark button: only as wide as its label */
 .sh .eo.mkb{width:max-content;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+
+/* single front figure keeps the same height as the front+back pair */
+.bodyc svg.bodys.one{width:81px}.side .bodyc svg.bodys.one{width:min(110px,100%)}
+.bbw svg.bodys.one:not(.big){width:min(200px,100%)}.bbw svg.bodys.big.one{width:min(411px,100%)}
+.bodyed svg.bodys.one{width:50%;margin:0 auto}.bodyed svg.bodys.big.one{width:70%}
+.bopt>.btog:first-child{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1057,7 +1063,7 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   D.chars.forEach((c,i)=>{c.id=str(c.id).replace(/[^\w-]/g,'')||uid();['label','name','en','tags','expr','must','ear','hand'].forEach(k=>c[k]=str(c[k]));c.theme=hex(c.theme,PAL[i%PAL.length]);
     c.stats=(Array.isArray(c.stats)?c.stats:[]).map(x=>({k:str(x&&x.k),v:str(x&&x.v)}));c.colors=(Array.isArray(c.colors)?c.colors:[]).map(colS);c.images=(Array.isArray(c.images)?c.images:[]).map(slotS);
     c.blocks=(Array.isArray(c.blocks)?c.blocks:[]).map(b=>({id:str(b&&b.id)||uid(),type:b&&b.type in BT?b.type:'check',title:str(b&&b.title),items:(Array.isArray(b&&b.items)?b.items:['']).map(str),text:str(b&&b.text)}));
-    {const B=c.body&&typeof c.body==='object'?c.body:{};c.body={t:B.t==='m'?'m':'f',build:BUILD.includes(B.build)?B.build:'',bust:BUST.includes(B.bust)?B.bust:'',pts:(Array.isArray(B.pts)?B.pts:[]).slice(0,40).filter(x=>x&&typeof x==='object').map(x=>({v:x.v==='b'?'b':'f',x:num(x.x,50,0,100),y:num(x.y,100,0,220),k:one(x.k,SCK,'scar'),l:num(x.l,6,2,30),r:num(x.r,0,-180,180),z:x.z?1:0,n:str(x.n).slice(0,80)}))}}
+    {const B=c.body&&typeof c.body==='object'?c.body:{};c.body={...(typeof B.back==='boolean'?{back:B.back}:{}),t:B.t==='m'?'m':'f',build:BUILD.includes(B.build)?B.build:'',bust:BUST.includes(B.bust)?B.bust:'',pts:(Array.isArray(B.pts)?B.pts:[]).slice(0,40).filter(x=>x&&typeof x==='object').map(x=>({v:x.v==='b'?'b':'f',x:num(x.x,50,0,100),y:num(x.y,100,0,220),k:one(x.k,SCK,'scar'),l:num(x.l,6,2,30),r:num(x.r,0,-180,180),z:x.z?1:0,n:str(x.n).slice(0,80)}))}}
     c.faces=(Array.isArray(c.faces)?c.faces:[]).slice(0,8).filter(f=>f&&typeof f==='object').map(f=>{const al=v=>FALIAS[v]||v;const g={e:one(al(f.e),FE,'dot'),b:one(al(f.b),FB,'none'),m:one(al(f.m),FM,'dot'),x:(Array.isArray(f.x)?f.x:[]).filter(v=>FX.some(t=>t[0]===v)),l:str(f.l)};if(f.e2)g.e2=one(al(f.e2),FE,g.e);if(okHexS(f.ec))g.ec=f.ec;if(okHexS(f.fc))g.fc=f.fc;return g});
     c.outfits=(Array.isArray(c.outfits)?c.outfits:[]).map(o=>({id:str(o&&o.id)||uid(),name:str(o&&o.name),note:str(o&&o.note),images:(Array.isArray(o&&o.images)?o.images:[]).map(slotS),colors:(Array.isArray(o&&o.colors)?o.colors:[]).map(colS)}));
     if(c.acc&&typeof c.acc==='object'){const A=c.acc;A.metal=hex(A.metal,'#c3c7cf');A.gem=A.gem?hex(A.gem,''):'';A.nail=A.nail?hex(A.nail,''):'';A.glove=hex(A.glove,'#2b2b30');
@@ -1754,6 +1760,8 @@ const BDET={f:{m:'M45.2 34.8q-3.4 1.2-7.4 1.2M54.8 34.8q3.4 1.2 7.4 1.2M45 56q5 
   b:{m:'M39 48q3 4 8 3M61 48q-3 4-8 3M44.4 102q5.6 3 11.2 0',f:'M40.6 48q2.6 3.6 7 2.8M59.4 48q-2.6 3.6-7 2.8M43.6 103q6.4 3.6 12.8 0'}};
 const SCK=[['scar','흉터','#c8423b'],['mole','점','#3a3a3a'],['tat','문신','#3d7fe6'],['burn','화상','#e0832a'],['pier','피어싱','#a07a1f'],['loss','결손','#4a4f5a'],['etc','기타','#8e4fc4']];
 const sck=k=>SCK.find(x=>x[0]===k)||SCK[0];
+/* back view is optional: on when chosen, or (if never chosen) when a mark sits on the back */
+const backOf=B=>B.back!=null?!!B.back:B.pts.some(p=>p.v==='b');
 function bodyOf(c){if(!c.body||typeof c.body!=='object')c.body={t:'f',pts:[]};c.body.pts=c.body.pts||[];return c.body}
 function bodyMark(pt,k,sel,part){const[,,col]=sck(pt.k);const X=pt.x+(pt.v==='b'?110:0),Y=pt.y,l=pt.l||6;let g='';
   if(pt.k==='scar'){const n=Math.max(2,Math.round(l/2.2));let t='';for(let j=0;j<=n;j++){const u=-l/2+l*j/n;t+=`M${u.toFixed(2)} -1.3V1.3`}g=`<g transform="translate(${X} ${Y}) rotate(${pt.r||0})"><path d="M${-l/2} 0H${l/2}" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/><path d="${t}" stroke="${col}" stroke-width=".8"/></g>`}
@@ -1768,10 +1776,12 @@ function bodyMark(pt,k,sel,part){const[,,col]=sck(pt.k);const X=pt.x+(pt.v==='b'
   const num=`<text x="${X+ox}" y="${Y-2.6}" text-anchor="middle" font-size="6.6" font-weight="800" fill="${col}" stroke="#fff" stroke-width="1.6" paint-order="stroke" font-family="sans-serif">${k+1}</text>`;if(part==='num')return num;
   return`<g data-pt="${k}" class="bpt">${sel?`<circle cx="${X}" cy="${Y}" r="${(l*.6+3).toFixed(2)}" fill="none" stroke="#3d7fe6" stroke-width=".8" stroke-dasharray="2 1.4"/>`:''}<circle cx="${X}" cy="${Y}" r="${Math.max(4,l*.6+1).toFixed(2)}" fill="transparent"/>${g}${part==='mark'?'':num}</g>`}
 let BSEQ=0;
-function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==null?1.2:o.sw;const fig=(dx,lab,v)=>`<g transform="translate(${dx} 0)"><path d="${bodyPath(t,B.build)}" fill="${bg}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/><path d="${head(t)}" fill="${bg}" stroke="${ink}" stroke-width="${w}"/><path d="${ears(t)}" fill="none" stroke="${ink}" stroke-width="${w*.85}" stroke-linecap="round"/><path d="${BDET[v][t]}${v==='f'?bustDet(t,B.bust,B.build):''}" fill="none" stroke="${ink}" stroke-width="${w*.6}" stroke-linecap="round" opacity=".7"/>${v==='b'?`<path d="M50 40V96" stroke="${ink}" stroke-width=".5" stroke-dasharray="1.5 2" opacity=".45"/>`:''}<text x="50" y="223" text-anchor="middle" font-size="8" font-weight="700" fill="${ink}" font-family="sans-serif">${lab}</text></g>`;
-  const Z=o.call?B.pts.map((pt,k)=>({pt,k})).filter(x=>x.pt.z):[];
-  if(!Z.length)return`<svg class="bodys" viewBox="0 0 210 226" ${o.w?`width="${o.w}"`:''}>${fig(0,'앞','f')}${fig(110,'뒤','b')}${B.pts.map((pt,k)=>bodyMark(pt,k,o.sel===k)).join('')}</svg>`;
-  const figs=`${fig(0,'앞','f')}${fig(110,'뒤','b')}${B.pts.map((pt,k)=>bodyMark(pt,k,0,'mark')).join('')}`,nums=B.pts.map((pt,k)=>bodyMark(pt,k,0,'num')).join('');
+function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==null?1.2:o.sw;const fig=(dx,lab,v)=>`<g transform="translate(${dx} 0)"><path d="${bodyPath(t,B.build)}" fill="${bg}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/><path d="${head(t)}" fill="${bg}" stroke="${ink}" stroke-width="${w}"/><path d="${ears(t)}" fill="none" stroke="${ink}" stroke-width="${w*.85}" stroke-linecap="round"/><path d="${BDET[v][t]}${v==='f'?bustDet(t,B.bust,B.build):''}" fill="none" stroke="${ink}" stroke-width="${w*.6}" stroke-linecap="round" opacity=".7"/>${v==='b'?`<path d="M50 40V96" stroke="${ink}" stroke-width=".5" stroke-dasharray="1.5 2" opacity=".45"/>`:''}${lab?`<text x="50" y="223" text-anchor="middle" font-size="8" font-weight="700" fill="${ink}" font-family="sans-serif">${lab}</text>`:''}</g>`;
+  const bk=backOf(B),vis=(pt)=>bk||pt.v!=='b',one=bk?'':' one';
+  const Z=o.call?B.pts.map((pt,k)=>({pt,k})).filter(x=>x.pt.z&&vis(x.pt)):[];
+  const F=bk?fig(0,'앞','f')+fig(110,'뒤','b'):fig(0,'','f');
+  if(!Z.length)return`<svg class="bodys${one}" viewBox="0 0 ${bk?210:100} 226" ${o.w?`width="${bk?o.w:Math.round(o.w*100/210)}"`:''}>${F}${B.pts.map((pt,k)=>vis(pt)?bodyMark(pt,k,o.sel===k):'').join('')}</svg>`;
+  const figs=`${F}${B.pts.map((pt,k)=>vis(pt)?bodyMark(pt,k,0,'mark'):'').join('')}`,nums=B.pts.map((pt,k)=>vis(pt)?bodyMark(pt,k,0,'num'):'').join('');
   /* close-ups: front marks to the left, back marks to the right, stacked by height */
   const id='bz'+(++BSEQ),r=27,gap=60;let H=226,out='',defs='';
   ['f','b'].forEach(v=>{const L=Z.filter(x=>x.pt.v===v).sort((a,b)=>a.pt.y-b.pt.y);const cx=v==='f'?-38:248;let prev=-1e9;
@@ -1780,7 +1790,7 @@ function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==nu
       const ex=cx+(v==='f'?r:-r)*Math.cos(Math.atan2(Y-cy,X-cx)),ey=cy+r*Math.sin(Math.atan2(Y-cy,X-cx))*(v==='f'?1:1);
       const ang=Math.atan2(Y-cy,X-cx),bx=cx+r*Math.cos(ang),by=cy+r*Math.sin(ang);
       out+=`<path d="M${X} ${Y}L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="${col}" stroke-width=".6" stroke-dasharray="1.6 1.2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${bg}"/><g clip-path="url(#${cid})"><g transform="translate(${cx} ${cy}) scale(${M}) translate(${-X} ${-Y})"><use href="#${id}f"/></g></g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="1"/><circle cx="${(cx+r*.72).toFixed(1)}" cy="${(cy-r*.72).toFixed(1)}" r="5" fill="${col}"/><text x="${(cx+r*.72).toFixed(1)}" y="${(cy-r*.72+2.2).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" fill="#fff" font-family="sans-serif">${x.k+1}</text>`})});
-  return`<svg class="bodys big" viewBox="-70 0 350 ${Math.ceil(H)}" ${o.w?`width="${o.w}"`:''}><defs>${defs}</defs><g id="${id}f">${figs}</g>${nums}${out}</svg>`}
+  return`<svg class="bodys big${one}" viewBox="-70 0 ${bk?350:240} ${Math.ceil(H)}" ${o.w?`width="${bk?o.w:Math.round(o.w*240/350)}"`:''}><defs>${defs}</defs><g id="${id}f">${figs}</g>${nums}${out}</svg>`}
 const BUILD=['저체중','슬렌더','평범함','근육형','과체중','비만'],BUST=['없음','굴곡 적음','평범함','부피 있음','큼','과장됨'];
 const bodyNote=B=>[B.build&&'체형 '+B.build,B.bust&&'가슴 '+B.bust].filter(Boolean).join(' · ');
 const bodyLine=(pt,k)=>`${k+1}. ${sck(pt.k)[1]}${pt.v==='b'?'(뒤)':'(앞)'}${tx(pt.n)?' '+pt.n.trim():''}`;
@@ -1797,7 +1807,7 @@ function popHtml(){const c=S.chars[pop.i];if(!c)return'';const p=`chars.${pop.i}
   if(pop.k==='rel'){const ex=new Set(S.rels.map(r=>r.a+'-'+r.b));const pr=[];S.chars.forEach((x,a)=>S.chars.forEach((y,b)=>{if(a!==b&&!ex.has(a+'-'+b))pr.push([a,b])}));return`<h4>관계 화살표 추가</h4><p class="hint" style="margin:0 0 8px">인물 간 관계를 한 줄에 하나씩 입력합니다.</p><div class="seg">${pr.map(([a,b])=>`<button data-act="addRel" data-a="${a}" data-b="${b}">${esc(S.chars[a].label)} → ${esc(S.chars[b].label)}</button>`).join('')||'<span class="hint">추가할 수 있는 방향이 없습니다</span>'}</div>`}
   if(pop.k==='body'){const B=bodyOf(c);if(pop.sel==null||!B.pts[pop.sel])pop.sel=-1;const pt=B.pts[pop.sel],q=`${p}.body.pts.${pop.sel}`,kk=pt?pt.k:(pop.kind||'scar');
     return`<h4>흉터 · 점 위치 · ${esc(c.name||c.label)}</h4><div class="bwrap"><div class="bodyed" title="클릭해 표시 추가 · 드래그해 이동">${bodySVG(c,'#222','#fff',{sel:pop.sel,sw:.9})}</div>
-    <div class="bopt"><div class="seg">${[['f','여성 체형'],['m','남성 체형']].map(([v,l])=>`<button class="${B.t===v?'on':''}" data-act="bodyT" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="bopt"><button class="btog ${backOf(B)?'on':''}" data-act="bodyBack">${backOf(B)?'✓ ':''}뒷모습도 표시</button><div class="seg">${[['f','여성 체형'],['m','남성 체형']].map(([v,l])=>`<button class="${B.t===v?'on':''}" data-act="bodyT" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="ag-h">체형</div><div class="bkind">${BUILD.map(v=>`<button class="${B.build===v?'on':''}" data-act="bodyB" data-k="build" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="ag-h">가슴</div><div class="bkind">${BUST.map(v=>`<button class="${B.bust===v?'on':''}" data-act="bodyB" data-k="bust" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="ag-h">${pt?`${pop.sel+1}번 표시`:'새로 찍을 종류'}</div><div class="bkind">${SCK.map(([v,l,col])=>`<button class="${kk===v?'on':''}" data-act="bodyK" data-v="${v}"><i style="background:${col}"></i>${l}</button>`).join('')}</div>
@@ -1901,6 +1911,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'popClose':pop=null;renderPop();return;
   case'slotDel':{const ks=d.p.split('.'),k=+ks.pop(),arr=getP(ks.join('.'));if(arr[k].img){arr[k].img=null;arr[k].marks=[]}else arr.splice(k,1);break}
   case'roleTog':{const r=d.v;const on=S.chars.some(c=>c.images.some(s=>s.role===r));S.chars.forEach(c=>{if(on)c.images=c.images.filter(s=>s.role!==r||s.img);else c.images.push(slotObj(r))});if(on&&S.chars.some(c=>c.images.some(s=>s.role===r)))toast('이미지가 있는 칸은 유지됩니다');break}
+  case'bodyBack':{const B=bodyOf(S.chars[pop.i]);B.back=!backOf(B);if(!B.back&&pop.sel>=0&&B.pts[pop.sel]&&B.pts[pop.sel].v==='b')pop.sel=-1;commit();renderAll();renderPop();return}
   case'bodyHide':S.hide=S.hide||{};S.hide.body=true;toast('흉터·점 칸을 숨겼습니다 · \'보여줄 항목\'에서 다시 표시할 수 있습니다');break;
   case'podHome':location.href='../';return;
   case'workK':S.work=S.work||{k:'',o:''};S.work.k=d.v;if(!d.v){S.work.o='';pop=null}break;
