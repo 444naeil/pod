@@ -735,6 +735,19 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .ehc>.ehcard[data-act=bodyOpen]{grid-column:1/-1}
 .crow.flash{outline:2px solid #ff3d9a;outline-offset:3px;border-radius:8px;transition:outline-color .3s}
 .sh.edit .crw>.eo.ey{right:70px;width:24px;height:24px;padding:0;border:0;font-size:13px;cursor:pointer}.sh .cu.mr .crw>.eo.ey{right:auto;left:70px}
+
+/* header: name row, then a labelled spec bar, then hashtags, all hanging under the name */
+.sh .hd+.stl{display:flex;flex-wrap:wrap;align-items:flex-start;row-gap:8px;max-height:none;margin-top:12px!important;font-size:20px;font-weight:700;line-height:1.25}
+.sh .stl .sep{display:none}
+.sh .stl .sv{display:inline-flex;flex-direction:column;gap:3px;padding:0 18px;border-left:1.5px solid var(--sline)}
+.sh .stl .sv:first-child,.sh .stl .sv:first-of-type{padding-left:0;border-left:0}
+.sh .stl .sk{font-size:13px;font-weight:700;color:var(--tc);letter-spacing:.02em;line-height:1.2;white-space:nowrap}
+.sh .stl .vv{white-space:nowrap}.sh .stl .unit{font-size:.8em;font-weight:600;color:var(--ssub);margin-left:1px;font-style:normal}
+.sh .stl .eo.ad{align-self:flex-end;margin-left:10px}
+.sh.edit .stl .eo.ad{opacity:0}.sh.edit .stl:hover .eo.ad{opacity:1}
+.sh .cu.mr .hd+.stl{justify-content:flex-end}
+.sh :is(.hd,.stl)+.tags{margin-top:12px!important}
+.sh .hd~.tags .ce{max-height:4.35em;font-weight:500;color:var(--ssub)}
 </style>
 </head>
 <body>
@@ -1218,7 +1231,7 @@ function charVars(c,T){const t=okHex(c.theme);const bg=okHex(((T||CT||{}).v||{})
 const tx=v=>String(v||'').trim();
 function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=heroIdx(c);const rest=c.images.map((s,k)=>({s,k})).filter(o=>o.k!==h);const P={};
   P.hd=`<div class="hd" data-opt><span class="badge tf">${ed(p+'.label',c.label,'A')}</span><div class="nm">${ed(p+'.name',c.name,'캐릭터 이름','span','n1 tf')}${ed(p+'.en',c.en,'English name','span','n2')}</div></div>`;
-  P.stl=`${H.stats?'':`<div class="stl" data-opt>${c.stats.map((s,j)=>`<span class="sv" data-need=".v"><i class="sep">/</i>${ed(`${p}.stats.${j}.v`,s.v,s.k||'값','span','v sv-ce')}${isNum(s.v)&&unitOf(s.k)?`<i class="unit">${esc(unitOf(s.k))}</i>`:''}</span>`).join('')}${edit?`<button class="eo ad" data-act="pop" data-k="stat" data-i="${i}" title="프로필 항목 추가">+</button>`:''}</div>`}`;
+  P.stl=`${H.stats?'':`<div class="stl" data-opt>${c.stats.map((s,j)=>`<span class="sv" data-need=".v"><i class="sep">/</i>${tx(s.k)?`<small class="sk">${esc(s.k)}</small>`:''}<span class="vv">${ed(`${p}.stats.${j}.v`,s.v,s.k||'값','span','v sv-ce')}${isNum(s.v)&&unitOf(s.k)?`<i class="unit">${esc(unitOf(s.k))}</i>`:''}</span></span>`).join('')}${edit?`<button class="eo ad" data-act="pop" data-k="stat" data-i="${i}" title="프로필 항목 추가">+</button>`:''}</div>`}`;
   {const L=[...tx(c.name)].length;const fs=L<=6?46:L<=9?40:L<=12?34:29;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
   P.tags=`<div class="tags" data-opt>${ed(p+'.tags',c.tags,'#해시태그 #성격')}</div>`;
   const th=rest.filter(o=>o.s.role==='main'||o.s.role==='face');
