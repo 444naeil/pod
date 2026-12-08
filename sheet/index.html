@@ -748,6 +748,11 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .sh .cu.mr .hd+.stl{justify-content:flex-end}
 .sh :is(.hd,.stl)+.tags{margin-top:12px!important}
 .sh .hd~.tags .ce{max-height:4.35em;font-weight:500;color:var(--ssub)}
+
+/* spec bar edges: no outer padding, so its ends meet the name and hashtag edges; on B the hidden + sits at the far (left) side */
+.sh .stl .sv:last-of-type{padding-right:0}
+.sh .cu.mr .stl .eo.ad{order:-1;margin:0 10px 0 0}
+.sh .cu.mr .stl .sv{align-items:flex-end}
 </style>
 </head>
 <body>
