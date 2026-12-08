@@ -574,19 +574,27 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .sh .cdot{font-size:16.5px}.sh .oh .onote{font-size:17px}
 .sh .sh-title{font-size:72px}.sh .sh-kw{font-size:22px}.sh .sh-foot,.sh .sh-note{font-size:15.5px}
 .sh .story{font-size:18px}
-.sh :is(.cu,.cu>.L,.cu>.R,.cu>.B)>:is(.ctab,.bl2,.duo,.kvl){background:var(--tcl);border-radius:20px;padding:20px 22px}
-.sh :is(.cu,.cu>.L,.cu>.R,.cu>.B)>.bl2{padding:20px 24px}
+.sh .cu.p{gap:26px}
 .sh .duo .ctab,.sh .duo .bl2{background:none;padding:0}
 .sh .cu>.hd{padding-bottom:14px;border-bottom:3px solid var(--tc)}
+.sh .faces .fc{--fbg:#ffffff;color:#26272c}.sh .faces .fc>span{color:var(--ssub)}
 .sh .cu.mr>.hd{justify-content:flex-start}
 .tail .out{border-top:0;padding-top:0}
+/* right-hand person in the facing layout: everything mirrors */
+.cu.mr :is(.duo,.bl2){direction:rtl}.cu.mr :is(.duo,.bl2)>*{direction:ltr}
+.cu.mr .crw{flex-direction:row-reverse}.cu.mr .crw .d{text-align:right}
+.cu.mr .blk{text-align:right}.cu.mr .blk h4{justify-content:flex-end}.cu.mr .blk li{flex-direction:row-reverse}
+.cu.mr .kvl{flex-direction:row-reverse}.cu.mr .kvl .ce{text-align:right}.cu.mr .faces{justify-content:flex-end}
+.cu.mr :is(.oh,.tgrp){flex-direction:row-reverse}.cu.mr .oh .onote{text-align:right}.tgrp.mr :is(.oh){flex-direction:row-reverse}.tgrp.mr .oh .onote{text-align:right}
+.tail>.tgrp.mr{flex-direction:row-reverse}.cu.mr :is(.cdots,.oimgs){justify-content:flex-end}.tgrp.mr .cdots{justify-content:flex-end}
+.cu.mr .ctab>.eo,.cu.mr .bl2>.eo{text-align:right}
 .sh.edit .duo .crw>.eo{position:absolute;top:50%;transform:translateY(-50%);z-index:3;opacity:0;background:var(--sbg);border-radius:6px}
 .sh.edit .duo .crw:hover>.eo{opacity:1}.sh.edit .duo .crw>.eo.x{right:-8px}.sh.edit .duo .crw>.eo.pk{right:18px}.sh.edit .duo .crw>.eo.cmv{right:44px;margin:0}
-.tail>.tgrp{flex-direction:row;align-items:flex-start;gap:16px;background:var(--tcl);border-radius:22px;padding:22px 24px}
+.tail>.tgrp{flex-direction:row;align-items:flex-start;gap:16px}
+.tail:not(.inmid){border-top:1.5px solid var(--sline);padding-top:30px}
 .tail>.tgrp>.outs{flex:1;min-width:0}
 .tail .oimgs{justify-content:center;gap:20px 34px}
 .tail:not(.inmid) .oimgs .slot{height:300px!important;width:auto!important}
-.tail{border-top:0;padding-top:0}
 .tail.inmid{flex-direction:column;gap:20px;margin-top:0}
 .tail.inmid>.tgrp{flex-direction:column}
 .tail.inmid .oimgs .slot{height:200px!important;width:auto!important}
@@ -1028,7 +1036,7 @@ const SECN={hd:'이름',stl:'프로필',tags:'해시태그',must:'필수',colors
 const ZN={side:'그림 옆',L:'왼쪽',R:'오른쪽',bot:'맨 아래'};
 let BOT=null;
 /* sections sent to the full-width row under the two-person layout */
-function botTake(c,P){if(!BOT)return;const ks=arrOn()?S.arr.filter(a=>a[1]==='bot').map(a=>a[0]):['outs'];const h=ks.map(k=>{const v=P[k]||'';P[k]='';return v}).join('');if(h)BOT.push(`<div class="tgrp" data-opt style="${charVars(c)}">${mini(c)}${h}</div>`)}
+function botTake(c,P,mr){if(!BOT)return;const ks=arrOn()?S.arr.filter(a=>a[1]==='bot').map(a=>a[0]):['outs'];const h=ks.map(k=>{const v=P[k]||'';P[k]='';return v}).join('');if(h)BOT.push(`<div class="tgrp${mr?' mr':''}" data-opt style="${charVars(c)}">${mini(c)}${h}</div>`)}
 function botHtml(){return BOT&&BOT.length?`<div class="tail" data-opt>${BOT.join('')}</div>`:''}
 /* colours beside a single block, so neither leaves half the column empty */
 function duo(P){if(P.colors&&P.blocks&&(P.blocks.match(/class="blk /g)||[]).length===1){P.colors=`<div class="duo" data-opt>${P.colors}${P.blocks}</div>`;P.blocks=''}}
@@ -1036,7 +1044,7 @@ function arrDef(){const mb=layoutOf(S.chars.length)==='mirror'&&S.chars.length==
 function arrOn(){return Array.isArray(S.arr)&&S.arr.length}
 const HEADK=new Set(['hd','stl','tags']);
 function arrFlat(P,extra){const A=S.arr.filter(a=>a[1]!=='side').map(a=>a[0]);const h=A.filter(k=>HEADK.has(k)),r=A.filter(k=>!HEADK.has(k));return[...h,...extra,...r.filter(k=>S.arr.find(a=>a[0]===k)[1]==='R'),...r.filter(k=>S.arr.find(a=>a[0]===k)[1]==='L'),...r.filter(k=>S.arr.find(a=>a[0]===k)[1]==='bot')]}
-function unitP(c,i,T,edit,mr){if(arrOn()){const P=parts(c,i,edit,'p');botTake(c,P);if(S.arr.findIndex(a=>a[0]==='colors')+1===S.arr.findIndex(a=>a[0]==='blocks')&&S.arr.find(a=>a[0]==='colors')[1]===S.arr.find(a=>a[0]==='blocks')[1])duo(P);return`<div class="cu p ${mr?'mr':''}" data-ci="${i}" style="${charVars(c,T)}">${arrFlat(P,['imgs']).map(k=>P[k]||'').join('')}</div>`}const P=parts(c,i,edit,'p');botTake(c,P);duo(P);return`<div class="cu p ${mr?'mr':''}" data-ci="${i}" style="${charVars(c,T)}">${P.hd}${P.stl}${P.tags}${P.imgs}${P.must}${P.colors}${P.blocks}${P.expr}${P.bodyB}${P.det}${P.figs}${P.outs}</div>`}
+function unitP(c,i,T,edit,mr){if(arrOn()){const P=parts(c,i,edit,'p');botTake(c,P,mr);if(S.arr.findIndex(a=>a[0]==='colors')+1===S.arr.findIndex(a=>a[0]==='blocks')&&S.arr.find(a=>a[0]==='colors')[1]===S.arr.find(a=>a[0]==='blocks')[1])duo(P);return`<div class="cu p ${mr?'mr':''}" data-ci="${i}" style="${charVars(c,T)}">${arrFlat(P,['imgs']).map(k=>P[k]||'').join('')}</div>`}const P=parts(c,i,edit,'p');botTake(c,P,mr);duo(P);return`<div class="cu p ${mr?'mr':''}" data-ci="${i}" style="${charVars(c,T)}">${P.hd}${P.stl}${P.tags}${P.imgs}${P.must}${P.colors}${P.blocks}${P.expr}${P.bodyB}${P.det}${P.figs}${P.outs}</div>`}
 function unitN(c,i,T,edit){const P=parts(c,i,edit,'n');return`<div class="cu n" data-ci="${i}" style="${charVars(c,T)}">${(arrOn()?(()=>{const f=arrFlat(P,['hero','thumbs','eh']);S.arr.filter(a=>a[1]==='side').forEach(a=>f.push(a[0]));return f})():['hd','stl','tags','hero','thumbs','must','colors','blocks','expr','eh','bodyB','figs','det','outs']).map(k=>P[k]||'<div class="gz"></div>').join('')}</div>`}
 function unitW(c,i,T,edit){const P=parts(c,i,edit,'w');if(arrOn()){const z=Z=>S.arr.filter(a=>a[1]===Z).map(a=>P[a[0]]||'').join('');const bt=z('bot');return`<div class="cu w${bt?' hb':''}" data-ci="${i}" style="${charVars(c,T)}"><div class="L">${P.imgs}${z('L')}</div><div class="R">${z('R')}</div>${bt?`<div class="B">${bt}</div>`:''}</div>`}duo(P);return`<div class="cu w" data-ci="${i}" style="${charVars(c,T)}"><div class="L">${P.imgs}${P.figs}${P.outs}${P.det}</div><div class="R">${P.hd}${P.stl}${P.tags}${P.must}${P.colors}${P.blocks}${P.expr}${P.bodyB}</div></div>`}
 const mini=c=>`<span class="mb tf" style="background:${okHex(c.theme)};color:${onColor(okHex(c.theme))}">${esc(c.label)}</span>`;
