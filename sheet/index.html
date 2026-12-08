@@ -189,6 +189,7 @@ details.more[open]>summary{margin-bottom:8px}
 .tdz .seg.tfxs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.tdz .seg.tfxs button{flex:1 0 auto;padding:0 8px}.trow{display:flex;align-items:center;gap:5px;margin:6px 0;font-size:12px;color:var(--sub)}.trow>span{width:58px;flex:none}
 .tsw{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);position:relative}.tsw.on{box-shadow:0 0 0 2px var(--pane),0 0 0 4px var(--acc)}.tsw.cus{display:inline-block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer}.tsw.cus input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .trg{display:block;margin:6px 0}.trg span{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}.trg b{font-weight:600;color:var(--ink)}.trg input{width:100%}
+.sguide{position:absolute;pointer-events:none;z-index:60;background:#ff3d9a}.sguide.v{top:0;bottom:0;width:calc(1px*var(--iz,1));margin-left:calc(-.5px*var(--iz,1))}.sguide.h{left:0;right:0;height:calc(1px*var(--iz,1));margin-top:calc(-.5px*var(--iz,1))}.sguide[hidden]{display:none}
 .modal .foot{display:flex;justify-content:flex-end;gap:6px;padding:12px 18px;border-top:1px solid var(--line)}
 #txa{min-height:300px;font-size:13px;line-height:1.6}
 .steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
@@ -367,10 +368,10 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .side .thumbs{grid-template-columns:1fr}
 .det{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.must{background:var(--dk);color:var(--dko);border-radius:14px;padding:12px 18px;font-weight:700;font-size:16px;line-height:1.45;text-align:center}
+.must{background:var(--tc);color:var(--tco);border-radius:14px;padding:12px 18px;font-weight:700;font-size:16px;line-height:1.45;text-align:center}
 .must b{font-size:12.5px;font-weight:800;opacity:.6;margin-right:8px;letter-spacing:.04em}
 .kvl{display:flex;gap:14px;align-items:flex-start}
-.kvl b{background:var(--dk);color:var(--dko);font-size:13.5px;font-weight:700;padding:4px 14px;border-radius:999px;flex:none;margin-top:1px}
+.kvl b{background:var(--tc);color:var(--tco);font-size:13.5px;font-weight:700;padding:4px 14px;border-radius:999px;flex:none;margin-top:1px}
 .kvl .ce{flex:1;font-size:16px}
 .ctab{display:flex;flex-direction:column;gap:8px}
 .crw{display:flex;align-items:center;gap:16px}
@@ -382,9 +383,14 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .bl2{display:grid;grid-template-columns:1fr 1fr;gap:24px 30px}
 .cu.n .bl2{grid-template-columns:1fr}
 .blk h4{margin:0 0 10px;display:flex}
+.arrl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.aro{display:flex;align-items:center;gap:6px;font-size:12.5px}.aro .an{flex:1;min-width:0}
+.aro .seg.sm{display:inline-flex;gap:2px}.aro .seg.sm button{font-size:11.5px;padding:3px 7px;border-radius:7px;border:1px solid #8883;background:none;color:inherit;cursor:pointer}.aro .seg.sm button.on{background:#ff3d9a;border-color:#ff3d9a;color:#fff}
+.aro .amv button{font-size:10px;padding:2px 5px;border:0;background:none;color:inherit;cursor:pointer;opacity:.7}.aro .amv button:disabled{opacity:.15;cursor:default}.arrz{font-size:11px;border:0;background:none;color:#ff3d9a;cursor:pointer}
+.side>.must,.side>.ctab,.side>.bl2,.side>.kvl,.side>.det,.side>.outs,.side>.figw,.side>.tags,.side>.stl,.side>.hd,.side>.bodyb{margin:0}
+.side .det{display:flex;flex-direction:column;gap:10px}
 .blk h4 .ce{display:inline-block;font-size:14px;font-weight:800;padding:5px 16px;border-radius:999px;background:var(--dk);color:var(--dko);letter-spacing:.02em}
-.blk.point h4 .ce{background:var(--tc);color:var(--tco)}
-.blk.ng h4 .ce{background:#d6453d;color:#fff}
+.blk.point h4 .ce,.blk.as-point h4 .ce{background:var(--tc);color:var(--tco)}
+.blk.ng h4 .ce,.blk.as-ng h4 .ce{background:#d6453d;color:#fff}
 .blk.ok h4 .ce{background:#2f9a5b;color:#fff}
 .blk.memo h4 .ce{background:var(--box);color:var(--sink)}
 .blk ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -851,8 +857,8 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   {const F={};if(D.fmt&&typeof D.fmt==='object')Object.entries(D.fmt).slice(0,2000).forEach(([key,R])=>{if(!Array.isArray(R))return;const o=R.slice(0,200).filter(r=>Array.isArray(r)&&r.length===3&&r[2]&&typeof r[2]==='object').map(([a,b,f])=>[num(a,0,0,1e5)|0,num(b,0,0,1e5)|0,{...(okHexS(f.c)?{c:f.c}:{}),...(f.w?{w:1}:{}),...([-1,1,2].includes(+f.z)?{z:+f.z}:{})}]);if(o.length)F[str(key).slice(0,200)]=o});D.fmt=F}
   {const W=D.work&&typeof D.work==='object'?D.work:{};D.work={k:['OC','2차','드림','기타'].includes(W.k)?W.k:'',o:str(W.o).slice(0,80)}}
   D.rad=num(D.rad,18,0,48);
-  D.stickers=(Array.isArray(D.stickers)?D.stickers:[]).filter(k=>k&&(typeof k.img==='string'||k.type==='txt')).map(k=>({...(k.type==='txt'?{type:'txt',text:str(k.text).slice(0,2000),bg:k.bg==='none'?'none':okHexS(k.bg)?k.bg:'none',bd:k.bd?1:0,fs:num(k.fs,22,10,120),col:okHexS(k.col)?k.col:'',al:['l','c','r'].includes(k.al)?k.al:'c'}:{}),id:str(k.id).replace(/[^\w-]/g,'')||uid(),img:typeof k.img==='string'?k.img:'',x:num(k.x),y:num(k.y),w:num(k.w,200,20,3000),rot:num(k.rot,0,-360,360),flip:!!k.flip,anc:typeof k.anc==='string'?k.anc:'',ax:k.ax==null?null:num(k.ax),ay:k.ay==null?null:num(k.ay)}));
-  D.ageU=D.ageU==null?undefined:['세','살',''].includes(D.ageU)?D.ageU:'세';D.lineup=!!D.lineup;D.scaleH=D.scaleH!==false;D.stage=D.stage!==false;D.tcol=D.tcol!==false;D.tlogo=D.tlogo!==false;{const t=D.tst&&typeof D.tst==='object'?D.tst:{};D.tst={fx:TFX[t.fx]?t.fx:(D.tlogo?'line':'none'),oc:hex(t.oc,'#ffffff'),sc:hex(t.sc,'#3a3550'),sz:num(t.sz,1,.6,1.8),ls:num(t.ls,0,-.1,.3),rot:num(t.rot,0,-12,12)}}return D}
+  D.stickers=(Array.isArray(D.stickers)?D.stickers:[]).filter(k=>k&&(typeof k.img==='string'||k.type==='txt')).map(k=>({...(k.type==='txt'?{type:'txt',text:str(k.text).slice(0,2000),bg:k.bg==='none'?'none':okHexS(k.bg)?k.bg:'none',bd:k.bd?1:0,fs:num(k.fs,22,10,120),col:okHexS(k.col)?k.col:'',al:['l','c','r'].includes(k.al)?k.al:'c'}:{}),id:str(k.id).replace(/[^\w-]/g,'')||uid(),img:typeof k.img==='string'?k.img:'',x:num(k.x),y:num(k.y),w:num(k.w,200,20,3000),rot:num(k.rot,0,-360,360),flip:!!k.flip,anc:typeof k.anc==='string'?k.anc:'',ax:k.ax==null?null:num(k.ax),ay:k.ay==null?null:num(k.ay),sd:typeof k.sd==='string'?k.sd.replace(/[^\w-]/g,''):undefined}));
+  D.ageU=D.ageU==null?undefined:['세','살',''].includes(D.ageU)?D.ageU:'세';D.lineup=!!D.lineup;{const A=Array.isArray(D.arr)?D.arr.filter(a=>Array.isArray(a)&&SECN[a[0]]&&ZN[a[1]]):[];const seen=new Set();D.arr=A.filter(a=>!seen.has(a[0])&&seen.add(a[0])).map(a=>[a[0],a[1]]);if(D.arr.length){arrDef().forEach(a=>{if(!seen.has(a[0]))D.arr.push(a)})}else D.arr=null}D.scaleH=D.scaleH!==false;D.stage=D.stage!==false;D.tcol=D.tcol!==false;D.tlogo=D.tlogo!==false;{const t=D.tst&&typeof D.tst==='object'?D.tst:{};D.tst={fx:TFX[t.fx]?t.fx:(D.tlogo?'line':'none'),oc:hex(t.oc,'#ffffff'),sc:hex(t.sc,'#3a3550'),sz:num(t.sz,1,.6,1.8),ls:num(t.ls,0,-.1,.3),rot:num(t.rot,0,-12,12)}}return D}
 function cleanIM(src){const o={};for(const k in src||{}){const m=src[k];if(m&&okImg(m.src)&&/^[\w-]+$/.test(k))o[k]={id:k,src:m.src,w:num(m.w,1,1,1e5),h:num(m.h,1,1,1e5),alpha:!!m.alpha};if(typeof m.a==='string'&&/^[\w.-]+$/.test(m.a))o[k].a=m.a;if(typeof m.ar==='string'&&/^[A-Z0-9]{6,12}$/.test(m.ar))o[k].ar=m.ar}return o}
 /* history & storage */
 const snap=()=>JSON.stringify(S);
@@ -962,21 +968,29 @@ function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=he
   P.blocks=c.blocks.length?`<div class="bl2" data-opt>${c.blocks.map((b,j)=>{const q=`${p}.blocks.${j}`;
     const bx=edit?`<button class="eo x" data-act="del" data-p="${p}.blocks" data-k="${j}" title="블록 빼기">✕</button>`:'';
     if(b.type==='memo')return`<div class="blk memo" data-opt><h4>${ed(q+'.title',b.title,'메모')}${bx}</h4>${ed(q+'.text',b.text,'자유롭게 메모','p','ml')}</div>`;
-    return`<div class="blk ${b.type}" data-opt><h4>${ed(q+'.title',b.title,BTITLE[b.type])}${bx}</h4><ul>${b.items.map((t,k)=>`<li data-opt><i class="mk ${b.type}"></i>${ed(`${q}.items.${k}`,t,'특징 입력','span','it')}</li>`).join('')}</ul></div>`}).join('')}${edit?`<div class="eo badd"><button class="eo ad" data-act="pop" data-k="block" data-i="${i}">+ 블록</button></div>`:''}</div>`:(edit?`<div class="eo"><button class="eo ad" data-act="pop" data-k="block" data-i="${i}">+ 특징 블록</button></div>`:'');
+    const lk=b.type==='check'&&/^\s*(point|포인트)\b/i.test(b.title||'')?'check as-point':b.type==='check'&&/^\s*(ng|금지)\b/i.test(b.title||'')?'check as-ng':b.type;return`<div class="blk ${lk}" data-opt><h4>${ed(q+'.title',b.title,BTITLE[b.type])}${bx}</h4><ul>${b.items.map((t,k)=>`<li data-opt><i class="mk ${b.type}"></i>${ed(`${q}.items.${k}`,t,'특징 입력','span','it')}</li>`).join('')}</ul></div>`}).join('')}${edit?`<div class="eo badd"><button class="eo ad" data-act="pop" data-k="block" data-i="${i}">+ 블록</button></div>`:''}</div>`:(edit?`<div class="eo"><button class="eo ad" data-act="pop" data-k="block" data-i="${i}">+ 특징 블록</button></div>`:'');
   const OU=c.outfits||[];
   P.outs=OU.length?`<div class="outs" data-opt>${OU.map((o,k)=>{const q=`${p}.outfits.${k}`;return`<div class="out" data-opt><div class="oh" data-opt><span class="on tf">${ed(q+'.name',o.name,'의상 이름')}</span>${ed(q+'.note',o.note,'의상 설명 한 줄','span','onote')}${edit?`<button class="eo x" data-act="del" data-p="${p}.outfits" data-k="${k}" title="이 의상 빼기">✕</button>`:''}</div>
     <div class="oimgs" data-opt>${o.images.map((x,j)=>fig(x,`${q}.images.${j}`,{h:250,fig:1})).join('')}${edit?`<button class="eo ad oadd" data-act="upload" data-p="${q}.images" title="그림 더 넣기">+ 그림</button>`:''}</div>
     ${o.colors.length||edit?`<div class="cdots ocols" data-opt ${o.colors.length?'data-keep':''}>${o.colors.map((cc,j)=>`<div class="cdot"><i class="dot" data-color="${q}.colors.${j}.v" style="background:${swBg(cc)}"></i>${ed(`${q}.colors.${j}.k`,cc.k,'부위')}${edit?`<button class="eo x" data-act="del" data-p="${q}.colors" data-k="${j}" title="이 색 빼기">✕</button>`:''}</div>`).join('')}${edit?`<button class="eo ad" data-act="addOColor" data-p="${q}">+ 색</button>`:''}</div>`:''}</div>`}).join('')}${edit?`<div class="eo"><button class="eo ad" data-act="addOutfit" data-i="${i}">+ 의상 한 벌 더</button></div>`:''}</div>`:(edit?`<div class="eo"><button class="eo ad" data-act="addOutfit" data-i="${i}">+ 의상 추가 <small>사복·전투복처럼 여러 벌</small></button></div>`:'');
   ['tags','colors','must','expr','blocks','eh','outs','body','bodyB'].forEach(k=>{if(H[k])P[k]=''});
   /* hero + side: side holds face cuts, the must line and ears/hands, like the reference sheets */
-  const sideHas=edit||!!P.body||th.some(o=>o.s.img&&IM[o.s.img])||tx(c.ear)||tx(c.hand)||earHas(A)||handHas(A);
+  let SX='';if(arrOn()&&kind!=='n'){SX=S.arr.filter(a=>a[1]==='side').map(a=>{const v=P[a[0]]||'';P[a[0]]='';return v}).join('')}
+  const keepSd=!edit&&!!c.id&&(S.stickers||[]).some(k=>k.sd===c.id);
+  const sideHas=keepSd||!!SX||edit&&!!(P.thumbs||P.eh)||!!P.body||th.some(o=>o.s.img&&IM[o.s.img])||tx(c.ear)||tx(c.hand)||earHas(A)||handHas(A);
   const hs=h>=0?c.images[h]:null;
   P.hero=hs?`<div class="hero" data-opt>${slot(hs,`${p}.images.${h}`,!sideHas&&kind==='p'&&hs.role!=='full'?{def:1.25}:{})}</div>`:'';
-  P.imgs=`<div class="imgs" data-opt>${P.hero}<div class="side" data-opt>${P.thumbs}${P.eh}${P.body||''}</div></div>`;
+  P.imgs=`<div class="imgs" data-opt>${P.hero}${P.thumbs||P.eh||P.body||SX||keepSd?`<div class="side" data-opt${keepSd?' data-keep':''}>${P.thumbs}${P.eh}${P.body||''}${SX}</div>`:''}</div>`;
   return P}
-function unitP(c,i,T,edit,mr){const P=parts(c,i,edit,'p');return`<div class="cu p ${mr?'mr':''}" data-ci="${i}" style="${charVars(c,T)}">${P.hd}${P.stl}${P.tags}${P.imgs}${P.must}${P.colors}${P.blocks}${P.expr}${P.bodyB}${P.det}${P.figs}${P.outs}</div>`}
-function unitN(c,i,T,edit){const P=parts(c,i,edit,'n');return`<div class="cu n" data-ci="${i}" style="${charVars(c,T)}">${['hd','stl','tags','hero','thumbs','must','colors','blocks','expr','eh','bodyB','figs','det','outs'].map(k=>P[k]||'<div class="gz"></div>').join('')}</div>`}
-function unitW(c,i,T,edit){const P=parts(c,i,edit,'w');return`<div class="cu w" data-ci="${i}" style="${charVars(c,T)}"><div class="L">${P.imgs}${P.figs}${P.outs}${P.det}</div><div class="R">${P.hd}${P.stl}${P.tags}${P.must}${P.colors}${P.blocks}${P.expr}${P.bodyB}</div></div>`}
+const SECN={hd:'이름',stl:'프로필',tags:'해시태그',must:'필수',colors:'색상표',blocks:'포인트·메모',expr:'표정',bodyB:'흉터·특이사항',figs:'전신·옆모습',outs:'의상',det:'디테일 컷'};
+const ZN={side:'그림 옆',L:'왼쪽',R:'오른쪽'};
+function arrDef(){return[['hd','R'],['stl','R'],['tags','R'],['must','R'],['colors','R'],['blocks','R'],['expr','R'],['bodyB','R'],['figs','L'],['outs','L'],['det','L']]}
+function arrOn(){return Array.isArray(S.arr)&&S.arr.length}
+const HEADK=new Set(['hd','stl','tags']);
+function arrFlat(P,extra){const A=S.arr.filter(a=>a[1]!=='side').map(a=>a[0]);const h=A.filter(k=>HEADK.has(k)),r=A.filter(k=>!HEADK.has(k));return[...h,...extra,...r.filter(k=>S.arr.find(a=>a[0]===k)[1]==='R'),...r.filter(k=>S.arr.find(a=>a[0]===k)[1]==='L')]}
+function unitP(c,i,T,edit,mr){if(arrOn()){const P=parts(c,i,edit,'p');return`<div class="cu p ${mr?'mr':''}" data-ci="${i}" style="${charVars(c,T)}">${arrFlat(P,['imgs']).map(k=>P[k]||'').join('')}</div>`}const P=parts(c,i,edit,'p');return`<div class="cu p ${mr?'mr':''}" data-ci="${i}" style="${charVars(c,T)}">${P.hd}${P.stl}${P.tags}${P.imgs}${P.must}${P.colors}${P.blocks}${P.expr}${P.bodyB}${P.det}${P.figs}${P.outs}</div>`}
+function unitN(c,i,T,edit){const P=parts(c,i,edit,'n');return`<div class="cu n" data-ci="${i}" style="${charVars(c,T)}">${(arrOn()?(()=>{const f=arrFlat(P,['hero','thumbs','eh']);S.arr.filter(a=>a[1]==='side').forEach(a=>f.push(a[0]));return f})():['hd','stl','tags','hero','thumbs','must','colors','blocks','expr','eh','bodyB','figs','det','outs']).map(k=>P[k]||'<div class="gz"></div>').join('')}</div>`}
+function unitW(c,i,T,edit){const P=parts(c,i,edit,'w');if(arrOn()){const z=Z=>S.arr.filter(a=>a[1]===Z).map(a=>P[a[0]]||'').join('');return`<div class="cu w" data-ci="${i}" style="${charVars(c,T)}"><div class="L">${P.imgs}${z('L')}</div><div class="R">${z('R')}</div></div>`}return`<div class="cu w" data-ci="${i}" style="${charVars(c,T)}"><div class="L">${P.imgs}${P.figs}${P.outs}${P.det}</div><div class="R">${P.hd}${P.stl}${P.tags}${P.must}${P.colors}${P.blocks}${P.expr}${P.bodyB}</div></div>`}
 const mini=c=>`<span class="mb tf" style="background:${okHex(c.theme)};color:${onColor(okHex(c.theme))}">${esc(c.label)}</span>`;
 function relsGraph(L,rs,edit,W){const n=L.length;rs=rs.filter(o=>edit||tx(o.r.text));const more=edit?`<div class="eo rgh"><button class="eo ad" data-act="pop" data-k="rel" data-i="0">+ 관계 화살표</button></div>`:'';if(!rs.length&&!edit)return'';
   const H=Math.round(Math.max(300,Math.min(W*.82,200+n*34)));const cx=W/2,cy=H/2,rx=W/2-60,ry=H/2-48,NR=33,f=v=>v.toFixed(1);
@@ -1077,10 +1091,13 @@ const fromStable=st=>{if(!st.startsWith('#'))return st;const[id,rest]=st.slice(1
 const ancEl=(root,a)=>{if(!a)return null;if(a.startsWith('i:'))return root.querySelector(`.slot.has[data-sid="${CSS.escape(a.slice(2))}"]`);const pth=fromStable(a.slice(2));if(!pth)return null;const v=CSS.escape(pth);return a.startsWith('s:')?root.querySelector(`.slot.has[data-slot="${v}"]`):a.startsWith('p:')?root.querySelector(`.ce[data-p="${v}"]`):a.startsWith('k:')?root.querySelector(`[data-color="${v}"]`):null}
 function relPos(el,root,z){const a=el.getBoundingClientRect(),b=root.getBoundingClientRect();return[(a.left-b.left)/z,(a.top-b.top)/z,a.width/z,a.height/z]}
 function placeStickers(root,z){if(!root)return;root.querySelectorAll('.stk').forEach(el=>{const k=(S.stickers||[])[+el.dataset.sk];if(!k)return;const an=ancEl(root,k.anc);let x=k.x,y=k.y;
-  if(an&&k.ax!=null){const[l,t]=relPos(an,root,z);x=Math.round(l+k.ax);y=Math.round(t+k.ay)}el.style.left=x+'px';el.style.top=y+'px'})}
+  if(an&&k.ax!=null){const[l,t]=relPos(an,root,z);x=Math.round(l+k.ax);y=Math.round(t+k.ay)}el.style.left=x+'px';el.style.top=y+'px';
+  if(k.sd===undefined&&root.classList.contains('edit')&&root.id==='sheet'){const t={...k,x,y};sdMark(t,root,el.offsetHeight);k.sd=t.sd}})}
+function sdMark(k,root,kh){const cx=k.x+k.w/2,cy=k.y+kh/2;k.sd='';root.querySelectorAll('.cu[data-ci] .imgs>.side').forEach(sd=>{const[l,t,w,h]=relPos(sd,root,curZ);const ox=Math.max(0,Math.min(l+w,k.x+k.w)-Math.max(l,k.x)),oy=Math.max(0,Math.min(t+h,k.y+kh)-Math.max(t,k.y));if(ox*oy>.3*k.w*kh||(cx>l&&cx<l+w&&cy>t&&cy<t+h)){const c=S.chars[+sd.closest('.cu').dataset.ci];if(c)k.sd=c.id||''}})}
 function setAnchor(k){const root=$('#sheet');if(!root)return;const im=IM[k.img];let kh=k.w*(im?im.h/im.w:1);if(k.type==='txt'){const j=(S.stickers||[]).indexOf(k),e=j>=0&&root.querySelector('.stk[data-sk="'+j+'"]');kh=e?e.offsetHeight:k.fs*1.6}const cx=k.x+k.w/2,cy=k.y+kh/2;let best=null,bd=1e12;
   root.querySelectorAll('.slot.has[data-slot],.ce[data-p],[data-color]').forEach(el=>{if(el.closest('.stk'))return;if(el.matches('.ce')&&!el.textContent.trim())return;const[l,t,w,h]=relPos(el,root,curZ);if(!w||!h)return;
     const d=Math.hypot(Math.max(l-cx,0,cx-l-w),Math.max(t-cy,0,cy-t-h))+(el.matches('.slot')?0:.5)+w*h*1e-7;if(d<bd){bd=d;best=el}});
+  sdMark(k,root,kh);
   if(!best||(k.type==='txt'&&bd>90)){k.anc='';k.ax=k.ay=null;return}k.anc=best.matches('.slot')?(best.dataset.sid?'i:'+best.dataset.sid:'s:'+toStable(best.dataset.slot)):best.matches('.ce')?'p:'+toStable(best.dataset.p):'k:'+toStable(best.dataset.color);const[l,t]=relPos(best,root,curZ);k.ax=Math.round(k.x-l);k.ay=Math.round(k.y-t)}
 function stickersHtml(edit){return(S.stickers||[]).map((k,j)=>{const T=k.type==='txt';if(!T&&!IM[k.img])return'';const on=edit&&stkSel===k.id;
   if(T)return`<div class="stk txt ${on?'on':''} ${k.bd?'bd':''}" data-sk="${j}" style="left:${k.x}px;top:${k.y}px;width:${k.w}px;transform:rotate(${k.rot||0}deg);${k.bg&&k.bg!=='none'?`background:${k.bg};`:''}font-size:${k.fs||22}px;${k.col?`color:${k.col};`:''}text-align:${{l:'left',r:'right'}[k.al]||'center'}"><div class="stx" ${on?'contenteditable="plaintext-only"':''} spellcheck="false" data-ph="텍스트 입력">${esc(k.text||'')}</div>${on?`<i class="eo sh-r" title="끌어서 돌리기"></i><i class="eo sh-s" title="끌어서 너비"></i><div class="eo stb" style="transform:translateX(-50%) rotate(${-(k.rot||0)}deg) scale(var(--iz,1))"><button class="eo" data-act="stkFs" data-k="${j}" data-d="-2" title="글자 작게">가−</button><button class="eo" data-act="stkFs" data-k="${j}" data-d="2" title="글자 크게">가+</button><button class="eo" data-act="stkAl" data-k="${j}" title="정렬">${{l:'왼쪽',r:'오른쪽'}[k.al]||'가운데'}</button><button class="eo" data-act="stkBg" data-k="${j}" title="배경">배경</button><button class="eo" data-act="stkBd" data-k="${j}" title="테두리">테두리</button><button class="eo" data-act="stkCol" data-k="${j}" title="글자 색">색</button><button class="eo" data-act="stkZ" data-k="${j}" data-d="1" title="앞으로">▲</button><button class="eo" data-act="stkZ" data-k="${j}" data-d="-1" title="뒤로">▼</button><button class="eo" data-act="stkDup" data-k="${j}" title="복제 (Ctrl+D)">복제</button><button class="eo dz" data-act="stkDel" data-k="${j}" title="지우기">✕</button></div>`:''}</div>`;
@@ -1154,6 +1171,8 @@ const OPEN=new Set();
 const TINTS=[['#eef0f3','회색'],['#f3ece4','베이지'],['#f6e8ec','핑크'],['#fbeee3','피치'],['#f6f1dc','레몬'],['#e7f0e6','민트'],['#e4eef4','하늘'],['#e6e9f6','라벤더'],['#efe7f4','보라'],['#3a3f4b','차콜'],['#2f3a35','딥그린'],['#3b2f3a','플럼']];
 const STY=[['clean','화이트','#ffffff','#eceef1'],['soft','톤 배경','#e6edf6','#ffffff'],['dark','다크','#1f2126','#33363d']];
 const LAYT=[['auto','자동','<rect x="4" y="5" width="13" height="24" rx="2"/><rect x="20" y="5" width="9" height="11" rx="2" opacity=".5"/><rect x="20" y="18" width="9" height="11" rx="2" opacity=".5"/><rect x="32" y="5" width="12" height="24" rx="2"/>'],['mirror','마주보기','<rect x="3" y="5" width="15" height="24" rx="2"/><rect x="20" y="9" width="8" height="16" rx="2" opacity=".45"/><rect x="30" y="5" width="15" height="24" rx="2"/>'],['columns','세로 열','<rect x="3" y="5" width="12" height="24" rx="2"/><rect x="18" y="5" width="12" height="24" rx="2"/><rect x="33" y="5" width="12" height="24" rx="2"/>'],['rows','가로 행','<rect x="4" y="4" width="40" height="12" rx="2"/><rect x="4" y="18" width="40" height="12" rx="2"/>']];
+function arrPanel(){const A=arrOn()?S.arr:arrDef();const two=layoutOf(S.chars.length)==='rows';
+  return`<div class="sub" style="margin-top:12px">칸 위치 <small style="font-weight:500">${two?'그림 옆 · 왼쪽 · 오른쪽':'그림 옆 · 순서'}</small>${arrOn()?`<button class="arrz" data-act="arrReset" style="float:right">기본으로</button>`:''}</div><div class="arrl">${A.map(([k,z],j)=>`<div class="aro"><span class="an">${SECN[k]}</span><span class="seg sm">${Object.keys(ZN).filter(Z=>two||Z!=='R').map(Z=>`<button class="${z===Z||(!two&&Z==='L'&&z==='R')?'on':''}" data-act="arrZ" data-k="${j}" data-v="${Z}">${two?ZN[Z]:Z==='L'?'아래':ZN[Z]}</button>`).join('')}</span><span class="amv"><button data-act="arrMv" data-k="${j}" data-d="-1" ${j?'':'disabled'} title="위로">▲</button><button data-act="arrMv" data-k="${j}" data-d="1" ${j<A.length-1?'':'disabled'} title="아래로">▼</button></span></div>`).join('')}</div>`}
 function docPanel(){const n=S.chars.length;const co=S.chars.map((c,i)=>[i,c.label+' '+(c.name||'')]);const op=k=>OPEN.has(k)?'open':'';
   const styT=([v,l,bg,bx])=>{if(v==='soft'){bg=okHex(S.tint);bx=lum(bg)<.42?mix(bg,'#ffffff',.12):'#ffffff'}return`<button class="vt ${S.style===v?'on':''}" data-act="set" data-p="style" data-v="${v}"><svg viewBox="0 0 48 34"><rect x=".5" y=".5" width="47" height="33" rx="3" fill="${bg}" stroke="#8884"/><rect x="5" y="6" width="15" height="22" rx="2" fill="${bx}"/><rect x="24" y="6" width="19" height="4" rx="1" fill="${bx}"/><rect x="24" y="13" width="19" height="4" rx="1" fill="${bx}"/><rect x="24" y="20" width="12" height="4" rx="1" fill="${bx}"/></svg><span>${l}</span></button>`};
   const layT=([v,l,g])=>`<button class="vt ${S.layout===v?'on':''}" data-act="set" data-p="layout" data-v="${v}"><svg viewBox="0 0 48 34" fill="currentColor" opacity=".8">${g}</svg><span>${l}</span></button>`;
@@ -1163,7 +1182,7 @@ function docPanel(){const n=S.chars.length;const co=S.chars.map((c,i)=>[i,c.labe
   ${S.style==='soft'?`<div class="sub">톤 색</div><div class="tints">${TINTS.map(([v,l])=>`<button class="tsw ${okHex(S.tint)===v?'on':''}" style="background:${v}" data-act="set" data-p="tint" data-v="${v}" title="${l}" aria-label="${l}"></button>`).join('')}<label class="tsw own ${TINTS.some(t=>t[0]===okHex(S.tint))?'':'on'}" title="직접 고르기"><input type="color" data-p="tint" value="${okHex(S.tint)}" aria-label="톤 색 직접 고르기"><span>직접</span></label></div>`:''}</section>
   <section><h3>스티커 <small style="font-weight:500;color:var(--sub)">SD·소품을 아무 데나</small></h3>${(S.stickers||[]).length?`<div class="stks">${S.stickers.map((k,j)=>k.type==='txt'?`<button class="stkt tx ${stkSel===k.id?'on':''}" data-act="stkPick" data-k="${j}" title="눌러서 고르기">${esc((k.text||'글').slice(0,4))}</button>`:IM[k.img]?`<button class="stkt ${stkSel===k.id?'on':''}" data-act="stkPick" data-k="${j}" style="background-image:url('${urlOf(k.img)}')" title="눌러서 고르기"></button>`:'').join('')}</div>`:''}<div class="row"><button data-act="stkAdd">+ 스티커</button><button data-act="stkText">+ 텍스트</button><button data-act="stkBox">+ 네모 칸</button></div><p class="hint" style="margin:6px 0 0">텍스트·네모 칸은 선택한 뒤 클릭해 내용을 입력합니다. 드래그로 위치를 옮기고, 위쪽 핸들로 회전, 오른쪽 아래 모서리로 크기를 조절합니다. 인물을 선택하지 않은 상태에서 Ctrl+V로 붙여 넣으면 스티커로 추가됩니다.</p></section>
   <section><h3>배치</h3><div class="vts">${LAYT.map(layT).join('')}</div>
-  ${layoutOf(n)==='columns'?`<label class="f" style="margin-top:8px"><span>한 줄에 놓을 인원</span><input class="in" type="number" min="1" max="12" data-p="perRow" data-num value="${S.perRow}"></label>`:''}</section>
+  ${layoutOf(n)==='columns'?`<label class="f" style="margin-top:8px"><span>한 줄에 놓을 인원</span><input class="in" type="number" min="1" max="12" data-p="perRow" data-num value="${S.perRow}"></label>`:''}${arrPanel()}</section>
   ${n>1?`<section><h3>관계</h3>${area('story','서사 한 줄',S.story,'관계·서사를 한두 줄로')}
   <div class="sub">화살표 <small style="font-weight:500">누가 → 누구를 보는 시선</small></div>${S.rels.map((r,k)=>`<div class="relrow"><select data-p="rels.${k}.a" data-num aria-label="누가">${opts(co,r.a)}</select><span>→</span><select data-p="rels.${k}.b" data-num aria-label="누구를">${opts(co,r.b)}</select><input class="in" data-p="rels.${k}.text" value="${esc(r.text)}" placeholder="관계 한 줄"><button class="x" data-act="del" data-p="rels" data-k="${k}" title="빼기">✕</button></div>`).join('')}
   <button data-act="addRel">+ 화살표</button></section>`:''}
@@ -1593,6 +1612,9 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'theme':{const r=document.documentElement;const dark=(r.dataset.theme||'dark')==='dark';r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('cs-theme',r.dataset.theme)}catch(e){}return}
   case'popChar':{if(!arm(b,'한 번 더 누르면 삭제됩니다'))return;S.chars.pop();const m=S.chars.length;remapRels(x=>x<m?x:-1);if(tab!=='doc'&&tab>=m)tab=m-1;break}
   case'del':getP(d.p).splice(+d.k,1);fmtDelIdx(d.p,+d.k);break;
+  case'arrZ':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;let v=d.v;if(v==='L'&&layoutOf(S.chars.length)!=='rows'&&a[1]==='R')return;a[1]=v;break}
+  case'arrMv':{if(!arrOn())S.arr=arrDef();const k=+d.k,j=k+ +d.d;if(j<0||j>=S.arr.length)return;[S.arr[k],S.arr[j]]=[S.arr[j],S.arr[k]];break}
+  case'arrReset':{S.arr=null;break}
   case'move':{const arr=getP(d.p),k=+d.k,j=k+ +d.d;if(j<0||j>=arr.length)return;[arr[k],arr[j]]=[arr[j],arr[k]];if(imgSel[d.p]===k)imgSel[d.p]=j;else if(imgSel[d.p]===j)imgSel[d.p]=k;break}
   case'addRel':{let a=d.a!==undefined?+d.a:-1,bb=d.b!==undefined?+d.b:-1;if(a<0){const ex=new Set(S.rels.map(r=>r.a+'-'+r.b));a=0;bb=1;out:for(let x=0;x<n;x++)for(let y=0;y<n;y++)if(x!==y&&!ex.has(x+'-'+y)){a=x;bb=y;break out}}S.rels.push({a,b:bb,text:''});pop=null;const k=S.rels.length-1;renderAll();commit();if(view==='edit'&&!pbody.contains(b)){focusCE(`rels.${k}.text`);pdirty=true}return}
   case'addStat':{const c=S.chars[+d.i];c.stats.push({k:d.v,v:''});renderAll();commit();pop=null;renderPop();if(view==='edit'&&!pbody.contains(b)){focusCE(`chars.${d.i}.stats.${c.stats.length-1}.v`);pdirty=true}return}
@@ -1815,17 +1837,27 @@ $('#markm').addEventListener('input',e=>{const t=e.target;if(!t.dataset.mk||!mk)
 $('#markm').addEventListener('focusin',e=>{const t=e.target;if(!t.dataset||t.dataset.mk==null||!mk||mk.sel===+t.dataset.mk)return;mk.sel=+t.dataset.mk;$('#markm').querySelectorAll('.mkrow').forEach((r,i)=>r.classList.toggle('on',i===mk.sel));const s=getP(mk.p),mi=$('#markm .mkimg .mki');if(mi)mi.innerHTML=marksInner(s.marks,mk.sel)});
 $('#markm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.mk!=null){e.preventDefault();e.target.blur()}});
 addEventListener('resize',()=>{if(mk&&!$('#markm').hidden)renderMk()});
+/* smart guides: snap a dragged sticker to the sheet's center and edges, the people's columns, pictures and other stickers */
+function snapTargets(cur){const root=$('#sheet');if(!root)return null;const W=root.offsetWidth,H=root.offsetHeight,X=[[W/2,1],[64,0],[W-64,0]],Y=[[H/2,1],[64,0],[H-44,0]];
+  root.querySelectorAll('.cu,.mid,.slot.has,.stk,.ctab,.blk,.sh-top,.mtt').forEach(el=>{if(el===cur||cur.contains(el)||el.closest('.stk')&&!el.matches('.stk'))return;const[l,t,w,h]=relPos(el,root,curZ);if(!w||!h)return;X.push([l,0],[l+w/2,0],[l+w,0]);Y.push([t,0],[t+h/2,0],[t+h,0])});
+  const g=(c)=>{const d=document.createElement('div');d.className='sguide '+c;d.hidden=true;root.appendChild(d);return d},gv=g('v'),gh=g('h');
+  return{X,Y,w:cur.offsetWidth,h:cur.offsetHeight,gv,gh,done(){gv.remove();gh.remove()}}}
+function snapMove(T,x,y,off){const th=7/curZ;let bx=null,by=null;
+  if(!off){for(const[o,f]of[[0,0],[T.w/2,1],[T.w,0]])for(const[v,c]of T.X){const d=Math.abs(x+o-v)-(c&&f?.5:0);if(d<th&&(!bx||d<bx.d))bx={d,x:v-o,v}}
+    for(const[o,f]of[[0,0],[T.h/2,1],[T.h,0]])for(const[v,c]of T.Y){const d=Math.abs(y+o-v)-(c&&f?.5:0);if(d<th&&(!by||d<by.d))by={d,y:v-o,v}}}
+  T.gv.hidden=!bx;T.gh.hidden=!by;if(bx){T.gv.style.left=Math.round(bx.v)+'px';x=Math.round(bx.x)}if(by){T.gh.style.top=Math.round(by.v)+'px';y=Math.round(by.y)}return[x,y]}
 stage.addEventListener('pointerdown',e=>{if(view!=='edit'||e.button>0||spaceDown)return;const el=e.target.closest('.stk');
   if(!el)return;
   if(e.target.closest('.stb'))return;if(e.target.closest('.stx[contenteditable]'))return;e.preventDefault();e.stopPropagation();const j=+el.dataset.sk,k=S.stickers[j];if(!k)return;
   if(stkSel!==k.id){stkSel=k.id;renderPreview();renderPanel()}const cur=stage.querySelector(`.stk[data-sk="${j}"]`);
   const mode=e.target.classList.contains('sh-r')?'rot':e.target.classList.contains('sh-s')?'size':'move';const r0=cur.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;
   k.x=parseFloat(cur.style.left)||k.x;k.y=parseFloat(cur.style.top)||k.y;const x0=e.clientX,y0=e.clientY,k0={...k},d0=Math.hypot(x0-cx,y0-cy)||1;let moved=false;
-  const mv=ev=>{moved=true;if(mode==='move'){k.x=Math.round(k0.x+(ev.clientX-x0)/curZ);k.y=Math.round(k0.y+(ev.clientY-y0)/curZ)}
+  const sg=mode==='move'?snapTargets(cur):null;
+  const mv=ev=>{moved=true;if(mode==='move'){k.x=Math.round(k0.x+(ev.clientX-x0)/curZ);k.y=Math.round(k0.y+(ev.clientY-y0)/curZ);if(sg){const r=snapMove(sg,k.x,k.y,ev.altKey);k.x=r[0];k.y=r[1]}}
     else if(mode==='rot'){let a=Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI+90;a=((a+540)%360)-180;if(!ev.shiftKey)for(const s of[-180,-90,0,90,180])if(Math.abs(a-s)<4)a=s;k.rot=Math.round(ev.shiftKey?Math.round(a/15)*15:a)}
     else{const f=Math.hypot(ev.clientX-cx,ev.clientY-cy)/d0;const nw=Math.max(40,Math.min(1600,Math.round(k0.w*f)));const im=IM[k.img];if(!im){k.w=nw;k.x=Math.round(k0.x-(nw-k0.w)/2)}else{const h0=k0.w*im.h/im.w,h1=nw*im.h/im.w;k.w=nw;k.x=Math.round(k0.x-(nw-k0.w)/2);k.y=Math.round(k0.y-(h1-h0)/2)}}
     cur.style.left=k.x+'px';cur.style.top=k.y+'px';cur.style.width=k.w+'px';cur.style.transform=`rotate(${k.rot||0}deg)`};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(moved){setAnchor(k);commit();renderPreview()}};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(sg)sg.done();if(moved){setAnchor(k);commit();renderPreview()}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
 scroller.addEventListener('pointerdown',e=>{if(!stkSel||e.target.closest('.stk')||(e.target.closest('.eo')&&stage.contains(e.target)))return;stkSel=null;stage.querySelectorAll('.stk.on').forEach(x=>{x.classList.remove('on');x.querySelectorAll('.eo').forEach(q=>q.remove())});renderPanel()});
 /* paste images: hovered slot > selected tile > current character */
@@ -2119,7 +2151,7 @@ async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!a
 async function start(){try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null;try{d=await DB.get('doc-v2')}catch(e){}
   if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS)await regFont(k,FONTS[k])}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
-  lastSnap=snap();renderAll();coBoot();let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
+  lastSnap=snap();renderAll();coBoot();try{document.fonts.addEventListener('loadingdone',()=>placeStickers($('#sheet'),curZ));document.fonts.ready.then(()=>placeStickers($('#sheet'),curZ))}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
 start();
 }
 </script>
