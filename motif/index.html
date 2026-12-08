@@ -718,7 +718,7 @@ function board(show){
   const cr=S.credit?esc(S.credit):show?'<span class="ph">그림 @작가 · 틀 꼬투리</span>':'';
   const gp=L.gpat,sns=L.skin==='sns',pick4=(i,r)=>sns?cardSNS(i,show):L.skin==='mono'?cardMono(i,show,r):L.skin==='player'?cardPlayer(i,show,r):card(i,show,r);
   const fc=pair?C['--ink2']:C['--a2'],fr=L.frame&&L.frame!=='none'?`<div class="frm ${L.frame}">${L.frame==='double'?'<i></i>':L.frame==='corner'?'<i></i><i></i><i></i><i></i>':''}</div>`:'';
-  return `<div class="board sk-${L.skin} shp-${L.shape||'rect'}${fr?' hasfrm':''}${pair?' pair':''}" style="${vars(C)};--fc:${fc};width:${pair?2160:1080}px;height:1350px;display:flex;flex-direction:column">
+  return `<div class="board sk-${L.skin} shp-${L.shape||'rect'}${fr?' hasfrm':''}${pair?' pair':''}" style="${vars(C)};--fc:${fc};${pair?`background-image:linear-gradient(to right,${C['--gr']} 50%,${palette(S.p[1])['--gr']} 50%);`:''}width:${pair?2160:1080}px;height:1350px;display:flex;flex-direction:column">
     ${ptDiv(gp,pa(d?'#ffffff':S.p[0].color,d?.06:.1),'gp')}
     <div class="cards">${pick4(0,false)}${pair?pick4(1,true):''}</div>
     ${pair&&!sns?`<div class="mid"></div>${S.pair.name||S.pair.line||show?`<div class="rb"><div class="pn">${T(S.pair.name,'페어 이름',show)}</div>${S.pair.line||show?`<div class="pl">${T(S.pair.line,'두 사람의 관계 한 줄',show)}</div>`:''}</div>`:''}`:''}
