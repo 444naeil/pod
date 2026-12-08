@@ -756,6 +756,53 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 
 /* mark button: only as wide as its label */
 .sh .eo.mkb{width:max-content;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+
+/* single front figure keeps the same height as the front+back pair */
+.bodyc svg.bodys.one{width:81px}.side .bodyc svg.bodys.one{width:min(110px,100%)}
+.bbw svg.bodys.one:not(.big){width:min(200px,100%)}.bbw svg.bodys.big.one{width:min(411px,100%)}
+.bodyed svg.bodys.one{width:50%;margin:0 auto}.bodyed svg.bodys.big.one{width:70%}
+.bopt>.btog:first-child{margin-bottom:8px}
+
+/* ==== scale pass 2: the sheet is ~2000px wide, so text and small parts grow with it ====
+   type: name 58 · body 27 · label 22 · caption 21 · label column 140 */
+.sh{--lc:140px;--lg:24px}
+.sh .cu.p,.sh .cu.w>.L,.sh .cu.w>.R{gap:32px}
+.sh .badge{width:66px;height:66px;font-size:32px;border-radius:16px}
+.sh .hd+.stl,.sh :is(.hd,.stl)+.tags{margin-left:82px}.sh .cu.mr .hd+.stl,.sh .cu.mr :is(.hd,.stl)+.tags{margin-left:0;margin-right:82px}
+.sh .hd+.stl{font-size:25px}.sh .stl .sk{font-size:16px}.sh .stl .sv{padding:0 22px}.sh .stl .sv:first-of-type{padding-left:0}.sh .stl .sv:last-of-type{padding-right:0}
+.sh :is(.hd,.stl)+.tags{font-size:23px}.sh .n2{font-size:22px}
+.sh .crw .d,.sh .blk li,.sh .kvl .ce,.sh .blk.memo p,.sh .must .ce,.sh .oh .onote{font-size:27px;line-height:1.48}
+.sh .blk h4 .ce,.sh .kvl b,.sh .must b,.sh .oh .on .ce,.sh .detw>b{font-size:22px;line-height:40px}
+.sh .chip{height:56px;border-radius:12px}.sh .chip .ce{font-size:19px}.sh .cols2 .chip{width:var(--lc)}
+.sh .ctab{gap:14px}.sh .eyei{width:56px;height:56px}
+.sh .cap,.sh .eht,.sh .faces .fc>span{font-size:21px}.sh .eh>div{font-size:22px}.sh .eh svg.acc{height:140px}
+.sh .cdot{font-size:23px}
+.sh .story{font-size:26px}.sh .hch{font-size:22px}.sh .hch span{font-size:17px}
+.sh .arr .pl{font-size:23px;padding:9px 22px}.sh .gl .pl{font-size:19px;max-width:230px}
+.sh .arr{min-height:60px}.sh .arr .ln{top:29px}.sh .arr .ah{top:23px}
+.sh .rleg li{font-size:22px}.sh .sh-kw{font-size:28px}.sh .sh-foot,.sh .sh-note{font-size:20px}
+/* body chart and detail cuts use the column instead of a small fixed box */
+.sh .bbw svg.bodys{width:min(760px,100%)}.sh .bbw svg.bodys:not(.big){width:min(560px,100%)}
+.sh .bbw svg.bodys.one:not(.big){width:min(300px,100%)}.sh .bbw svg.bodys.big.one{width:min(560px,100%)}
+.sh .bodyb .bleg{font-size:20px;gap:8px}.sh .bodyb .bleg i{width:26px;height:26px;font-size:15px}
+.sh .detw>.det{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+
+.sh .cols2.solo{grid-template-columns:minmax(0,1fr)}.sh .cols2.solo>.c2:empty{display:none}
+.sh .crw .d{max-height:none;overflow:visible}
+
+.sh .cols2:not(.solo) .chip{width:104px}
+
+.sh .bodyb>.bbh{display:block;font-size:22px;font-weight:800;color:var(--tc);letter-spacing:.04em;line-height:40px;border-bottom:1.5px solid var(--sline);margin-bottom:12px}
+.sh .bodyb>.bbh span{font-size:18px;font-weight:600;color:var(--ssub);margin-left:10px;letter-spacing:0}
+.sh .cu.mr .bodyb>.bbh{text-align:right}
+
+.sh .bbw>.bleg{flex:none}
+
+/* SD and outfit pictures grow with the sheet */
+.sh .tail:not(.inmid) .oimgs .slot{height:440px!important}
+.sh .tail.inmid .oimgs .slot{height:340px!important}
+.sh .tail .oimgs{gap:24px 40px}
+.sh .tail .oh .on .ce{font-size:24px}.sh .tail .cdot{font-size:21px}
 </style>
 </head>
 <body>
@@ -1057,7 +1104,7 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   D.chars.forEach((c,i)=>{c.id=str(c.id).replace(/[^\w-]/g,'')||uid();['label','name','en','tags','expr','must','ear','hand'].forEach(k=>c[k]=str(c[k]));c.theme=hex(c.theme,PAL[i%PAL.length]);
     c.stats=(Array.isArray(c.stats)?c.stats:[]).map(x=>({k:str(x&&x.k),v:str(x&&x.v)}));c.colors=(Array.isArray(c.colors)?c.colors:[]).map(colS);c.images=(Array.isArray(c.images)?c.images:[]).map(slotS);
     c.blocks=(Array.isArray(c.blocks)?c.blocks:[]).map(b=>({id:str(b&&b.id)||uid(),type:b&&b.type in BT?b.type:'check',title:str(b&&b.title),items:(Array.isArray(b&&b.items)?b.items:['']).map(str),text:str(b&&b.text)}));
-    {const B=c.body&&typeof c.body==='object'?c.body:{};c.body={t:B.t==='m'?'m':'f',build:BUILD.includes(B.build)?B.build:'',bust:BUST.includes(B.bust)?B.bust:'',pts:(Array.isArray(B.pts)?B.pts:[]).slice(0,40).filter(x=>x&&typeof x==='object').map(x=>({v:x.v==='b'?'b':'f',x:num(x.x,50,0,100),y:num(x.y,100,0,220),k:one(x.k,SCK,'scar'),l:num(x.l,6,2,30),r:num(x.r,0,-180,180),z:x.z?1:0,n:str(x.n).slice(0,80)}))}}
+    {const B=c.body&&typeof c.body==='object'?c.body:{};c.body={...(typeof B.back==='boolean'?{back:B.back}:{}),t:B.t==='m'?'m':'f',build:BUILD.includes(B.build)?B.build:'',bust:BUST.includes(B.bust)?B.bust:'',pts:(Array.isArray(B.pts)?B.pts:[]).slice(0,40).filter(x=>x&&typeof x==='object').map(x=>({v:x.v==='b'?'b':'f',x:num(x.x,50,0,100),y:num(x.y,100,0,220),k:one(x.k,SCK,'scar'),l:num(x.l,6,2,30),r:num(x.r,0,-180,180),z:x.z?1:0,n:str(x.n).slice(0,80)}))}}
     c.faces=(Array.isArray(c.faces)?c.faces:[]).slice(0,8).filter(f=>f&&typeof f==='object').map(f=>{const al=v=>FALIAS[v]||v;const g={e:one(al(f.e),FE,'dot'),b:one(al(f.b),FB,'none'),m:one(al(f.m),FM,'dot'),x:(Array.isArray(f.x)?f.x:[]).filter(v=>FX.some(t=>t[0]===v)),l:str(f.l)};if(f.e2)g.e2=one(al(f.e2),FE,g.e);if(okHexS(f.ec))g.ec=f.ec;if(okHexS(f.fc))g.fc=f.fc;return g});
     c.outfits=(Array.isArray(c.outfits)?c.outfits:[]).map(o=>({id:str(o&&o.id)||uid(),name:str(o&&o.name),note:str(o&&o.note),images:(Array.isArray(o&&o.images)?o.images:[]).map(slotS),colors:(Array.isArray(o&&o.colors)?o.colors:[]).map(colS)}));
     if(c.acc&&typeof c.acc==='object'){const A=c.acc;A.metal=hex(A.metal,'#c3c7cf');A.gem=A.gem?hex(A.gem,''):'';A.nail=A.nail?hex(A.nail,''):'';A.glove=hex(A.glove,'#2b2b30');
@@ -1210,6 +1257,8 @@ const bgSize=(s,im,r)=>fitOf(s)==='cover'?(zOf(s)===1?'cover':`${(Math.max(1,(im
 /* a box may end up another shape than its ratio (stretched to line up), so zoom and marks are fitted to the real box */
 /* two-person sheet: the n-th item in A's side column and the n-th in B's share a row height, so thumbnails and ear/hand rows line up across the sheet */
 /* two-person sheet: A's picture, the middle pair picture and B's picture start on one line */
+/* a two-column row whose other side ended up empty takes the full width */
+function soloCols(root){root.querySelectorAll('.cols2').forEach(c=>{const k=[...c.children].filter(x=>x.children.length||x.textContent.trim());c.classList.toggle('solo',k.length<2)})}
 function topSync(root){const U=[...root.querySelectorAll('.grid>.cu.p')],mid=root.querySelector('.grid>.mid');if(U.length!==2||!mid)return;
   const E=U.map(u=>u.querySelector(':scope>.imgs')).filter(Boolean);const st=mid.querySelector(':scope>.stage,:scope>.pimg');if(st)E.push(st);if(E.length<2)return;
   E.forEach(e=>e.style.marginTop='');const k=root.getBoundingClientRect().width/root.offsetWidth||1;const T=E.map(e=>e.getBoundingClientRect().top),mx=Math.max(...T);
@@ -1223,7 +1272,7 @@ function midFill(root){const mid=root.querySelector('.grid>.mid'),tail=root.quer
   const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;if(tail.parentElement===mid){grid.after(tail);tail.classList.remove('inmid')}
   const uh=Math.max(...U.map(u=>u.offsetHeight));if(uh-mid.offsetHeight<240)return;mid.appendChild(tail);tail.classList.add('inmid');
   if(mid.offsetHeight>uh+30){grid.after(tail);tail.classList.remove('inmid')}}
-function layoutFix(root){if(!root)return;drawArts(root);topSync(root);sideSync(root);imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+function layoutFix(root){if(!root)return;soloCols(root);drawArts(root);topSync(root);sideSync(root);imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -1240,7 +1289,7 @@ const tx=v=>String(v||'').trim();
 function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=heroIdx(c);const rest=c.images.map((s,k)=>({s,k})).filter(o=>o.k!==h);const P={};
   P.hd=`<div class="hd" data-opt><span class="badge tf">${ed(p+'.label',c.label,'A')}</span><div class="nm">${ed(p+'.name',c.name,'캐릭터 이름','span','n1 tf')}${ed(p+'.en',c.en,'English name','span','n2')}</div></div>`;
   P.stl=`${H.stats?'':`<div class="stl" data-opt>${c.stats.map((s,j)=>`<span class="sv" data-need=".v"><i class="sep">/</i>${tx(s.k)?`<small class="sk">${esc(s.k)}</small>`:''}<span class="vv">${ed(`${p}.stats.${j}.v`,s.v,s.k||'값','span','v sv-ce')}${isNum(s.v)&&unitOf(s.k)?`<i class="unit">${esc(unitOf(s.k))}</i>`:''}</span></span>`).join('')}${edit?`<button class="eo ad" data-act="pop" data-k="stat" data-i="${i}" title="프로필 항목 추가">+</button>`:''}</div>`}`;
-  {const L=[...tx(c.name)].length;const fs=L<=6?46:L<=9?40:L<=12?34:29;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
+  {const L=[...tx(c.name)].length;const fs=L<=6?58:L<=9?50:L<=12?42:36;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
   P.tags=`<div class="tags" data-opt>${ed(p+'.tags',c.tags,'#해시태그 #성격')}</div>`;
   const th=rest.filter(o=>o.s.role==='main'||o.s.role==='face');
   P.thumbs=th.length?`<div class="thumbs" data-opt>${th.map(o=>fig(o.s,`${p}.images.${o.k}`)).join('')}</div>`:'';
@@ -1248,9 +1297,9 @@ function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=he
   P.det=dt.length?`<div class="detw" data-opt><b>디테일</b><div class="det" data-opt>${dt.map(o=>fig(o.s,`${p}.images.${o.k}`,{def:1})).join('')}</div></div>`:'';
   const fg=rest.filter(o=>(o.s.role==='full'||o.s.role==='sd')&&!LUSED.has(i+'.'+o.k));
   {const FL=fg.filter(o=>o.s.role==='full'),SD=fg.filter(o=>o.s.role==='sd');const one=(L,h,cls)=>L.length?`<div class="figs ${cls}" data-opt>${L.map(o=>fig(o.s,`${p}.images.${o.k}`,{h,fig:1})).join('')}</div>`:'';
-    P.figs=fg.length?`<div class="figw" data-opt>${one(FL,kind==='w'?640:kind==='p'?780:600,'fullb')}${one(SD,210,'')}</div>`:''}
+    P.figs=fg.length?`<div class="figw" data-opt>${one(FL,kind==='w'?640:kind==='p'?780:600,'fullb')}${one(SD,330,'')}</div>`:''}
   P.must=`<div class="must" data-opt><b>필수</b>${ed(p+'.must',c.must,'꼭 지켜야 할 특징')}</div>`;
-  const FC=c.faces||[];P.expr=`<div class="kvl" data-opt><b>표정</b>${FC.length?`<div class="faces" data-keep data-accp="face" data-i="${i}" title="눌러서 표정 고치기">${FC.map(f=>`<div class="fc">${faceSVG(f,68)}${tx(f.l)?`<span>${esc(f.l)}</span>`:''}</div>`).join('')}</div>`:(edit?`<button class="eo ad" data-act="faceOpen" data-i="${i}">+ 표정 그림</button>`:'')}${ed(p+'.expr',c.expr,FC.length?'표정 설명 (선택)':'기본 표정')}</div>`;
+  const FC=c.faces||[];P.expr=`<div class="kvl" data-opt><b>표정</b>${FC.length?`<div class="faces" data-keep data-accp="face" data-i="${i}" title="눌러서 표정 고치기">${FC.map(f=>`<div class="fc">${faceSVG(f,92)}${tx(f.l)?`<span>${esc(f.l)}</span>`:''}</div>`).join('')}</div>`:(edit?`<button class="eo ad" data-act="faceOpen" data-i="${i}">+ 표정 그림</button>`:'')}${ed(p+'.expr',c.expr,FC.length?'표정 설명 (선택)':'기본 표정')}</div>`;
   const A=accOf(c),ink=CT.v.ssub,bg=CT.v.box;
   {const B=bodyOf(c),has=B.pts.length||bodyNote(B);const small=edit?`<div class="bodyc" data-opt data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 표시">${bodySVG(c,CT.v.sink,bg)}<span class="eht eo">흉터 · 점 · 결손 위치<br>눌러서 표시</span><button class="eo bhide" data-act="bodyHide" title="흉터·점 칸 숨기기">숨기기</button></div>`:'';
     P.body=has||kind==='n'?'':small;
@@ -1283,8 +1332,8 @@ let BOT=null;
 function botTake(c,P,mr){if(!BOT)return;const ks=arrOn()?S.arr.filter(a=>a[1]==='bot').map(a=>a[0]):['outs'];const h=ks.map(k=>{const v=P[k]||'';P[k]='';return v}).join('');if(h)BOT.push(`<div class="tgrp${mr?' mr':''}" data-opt style="${charVars(c)}">${mini(c)}${h}</div>`)}
 function botHtml(){return BOT&&BOT.length?`<div class="tail" data-opt>${BOT.join('')}</div>`:''}
 /* colours beside a single block, so neither leaves half the column empty */
-function duo(P,only){const L=only?(P.colors||''):(P.colors||'')+(P.expr||''),R=only?(P.blocks||''):(P.blocks||'')+(P.bodyB||'');if(!L||!R)return;
-  P.colors=`<div class="cols2" data-opt><div class="c2" data-opt>${L}</div><div class="c2" data-opt>${R}</div></div>`;P.blocks='';if(!only){P.expr='';P.bodyB=''}}
+function duo(P,only){const L=only?(P.colors||''):(P.colors||'')+(P.expr||''),R=P.blocks||'';if(!L||!R)return;
+  P.colors=`<div class="cols2" data-opt><div class="c2" data-opt>${L}</div><div class="c2" data-opt>${R}</div></div>`;P.blocks='';if(!only){P.expr=''}}
 function duoOld(P){if(P.colors&&P.blocks&&(P.blocks.match(/class="blk /g)||[]).length===1){P.colors=`<div class="duo" data-opt>${P.colors}${P.blocks}</div>`;P.blocks=''}}
 function arrDef(){const mb=layoutOf(S.chars.length)==='mirror'&&S.chars.length===2;return[['hd','R'],['stl','R'],['tags','R'],['must','R',0],['colors','R',1],['blocks','R',1],['expr','R'],['bodyB','R'],['figs','L'],['outs',mb?'bot':'L'],['det','L']]}
 /* sections flagged "half" sit two to a row; consecutive halves pair up, an odd one keeps half width */
@@ -1376,7 +1425,7 @@ function stageHtml(ST,list,edit,W){const mx=Math.max(0,...ST.it.map(o=>o.h||0));
     inner=`<div class="stf${ST.fulls.some(o=>!o.c.images[o.f].img)?' emp':''}">${ST.fulls.map((o,j)=>`<div class="stc" data-opt>${slot(o.c.images[o.f],`chars.${o.i}.images.${o.f}`,{h:Math.round(hs[j]),fig:1})}</div>`).join('')}</div>`}
   else{const o=ST.pair[0],im=IM[o.s.img],r=ratioOf(o.s,im,{def:.8});H=Math.round(Math.min(1180,W/r));
     inner=`<div class="stp">${slot(o.s,'pairImgs.'+o.k,{h:H,def:.8})}${(S.hide||{}).rels?'':'<i class="fade"></i>'}</div>`}
-  const sdH=Math.round(Math.max(230,Math.min(340,H*.3)));
+  const sdH=Math.round(Math.max(300,Math.min(440,H*.38)));
   const sd=ST.sds.map(o=>{const s=o.c.images[o.d],side=list.indexOf(o.i)===0?'l':'r';return`<div class="sts ${side}" data-opt>${slot(s,`chars.${o.i}.images.${o.d}`,{h:Math.round(sdH*(.82+.18*by(o))),fig:1})}</div>`}).join('');
   const more=ST.pair.slice(1).map(o=>`<div data-opt>${slot(o.s,'pairImgs.'+o.k,{def:.8})}</div>`).join('');
   return`<div class="stage ${ST.mode}" data-opt>${inner}${sd}</div>${more?`<div class="pimg" data-opt>${more}</div>`:''}`}
@@ -1384,12 +1433,12 @@ function buildSheet(list,edit,forceLay){const n=list.length;const T=themeOf(list
   CT=T;LUSED=new Set(lineupItems(list).map(o=>o.i+'.'+o.k));const vars=Object.entries(T.v).map(([k,v])=>`--${k}:${v}`).join(';')+`;--bf:${fam(S.font)};--tf:${fam(S.tfont)};--rad:${S.rad==null?18:S.rad}px`;
   let top=`<div class="sh-top" data-opt><div>${ed('title',S.title,'페어 / 자료 제목','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>${ed('note',S.note,'안내 문구','div','sh-note ml')}</div>`;
   let foot=`<div class="sh-foot" data-opt>${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`;
-  const band=(bw)=>n>1||S.pairImgs.length?`<div class="band2" data-opt${bw?` style="width:${bw}px"`:''}>${pairHtml()}<div class="ptxt" data-opt>${relsHtml(list,edit,600)}${n>1?storyHtml():''}</div>${hcmpHtml(list,440)}${lineupHtml(list,240)}</div>`:'';
+  const band=(bw)=>n>1||S.pairImgs.length?`<div class="band2" data-opt${bw?` style="width:${bw}px"`:''}>${pairHtml()}<div class="ptxt" data-opt>${relsHtml(list,edit,600)}${n>1?storyHtml():''}</div>${hcmpHtml(list,440)}${lineupHtml(list,320)}</div>`:'';
   let body;
   if(lay==='rows')body=`<div class="rows">${list.map(i=>unitW(S.chars[i],i,T,edit)).join('')}</div>${band(1240)}`;
   else if(lay==='mirror'){const h=Math.ceil(n/2);const two=n===2;BOT=two?[]:null;const U=two?unitP:unitN;let mtt='';const ST=two?stageOf(list,edit):null;const SW=760;if(ST)ST.used.forEach(u=>LUSED.add(u));
     if(two){const TL=[...tx(S.title)].length;mtt=`<div class="mtt" data-opt style="--tfs:${TL<=8?72:TL<=12?60:TL<=16?48:40}px">${ed('title',S.title,'페어 이름','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>`;top='';foot=`<div class="sh-foot" data-opt>${ed('note',S.note,'안내 문구','div','sh-note ml')}${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`}
-    body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list,ST?SW:400)}${ST?'':lineupHtml(list,220)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
+    body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list,ST?SW:400)}${ST?'':lineupHtml(list,300)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
   else{const per=Math.max(1,Math.min(n,+S.perRow||4)),cw=400,gw=per*cw+(per-1)*56;body=`<div class="grid wrap" style="width:${gw}px;grid-template-columns:repeat(${per},${cw}px)">${list.map(i=>unitN(S.chars[i],i,T,edit)).join('')}</div>${band(per>=3?Math.max(1240,gw):Math.max(gw,900))}`}
   const stk=forceLay||n!==S.chars.length?'':stickersHtml(edit);
   return`<div class="sh ${edit?'edit':''}" id="sheet" style="${esc(vars)}">${top}${body}${foot}${stk}</div>`}
@@ -1754,6 +1803,8 @@ const BDET={f:{m:'M45.2 34.8q-3.4 1.2-7.4 1.2M54.8 34.8q3.4 1.2 7.4 1.2M45 56q5 
   b:{m:'M39 48q3 4 8 3M61 48q-3 4-8 3M44.4 102q5.6 3 11.2 0',f:'M40.6 48q2.6 3.6 7 2.8M59.4 48q-2.6 3.6-7 2.8M43.6 103q6.4 3.6 12.8 0'}};
 const SCK=[['scar','흉터','#c8423b'],['mole','점','#3a3a3a'],['tat','문신','#3d7fe6'],['burn','화상','#e0832a'],['pier','피어싱','#a07a1f'],['loss','결손','#4a4f5a'],['etc','기타','#8e4fc4']];
 const sck=k=>SCK.find(x=>x[0]===k)||SCK[0];
+/* back view is optional: on when chosen, or (if never chosen) when a mark sits on the back */
+const backOf=B=>B.back!=null?!!B.back:B.pts.some(p=>p.v==='b');
 function bodyOf(c){if(!c.body||typeof c.body!=='object')c.body={t:'f',pts:[]};c.body.pts=c.body.pts||[];return c.body}
 function bodyMark(pt,k,sel,part){const[,,col]=sck(pt.k);const X=pt.x+(pt.v==='b'?110:0),Y=pt.y,l=pt.l||6;let g='';
   if(pt.k==='scar'){const n=Math.max(2,Math.round(l/2.2));let t='';for(let j=0;j<=n;j++){const u=-l/2+l*j/n;t+=`M${u.toFixed(2)} -1.3V1.3`}g=`<g transform="translate(${X} ${Y}) rotate(${pt.r||0})"><path d="M${-l/2} 0H${l/2}" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/><path d="${t}" stroke="${col}" stroke-width=".8"/></g>`}
@@ -1768,10 +1819,12 @@ function bodyMark(pt,k,sel,part){const[,,col]=sck(pt.k);const X=pt.x+(pt.v==='b'
   const num=`<text x="${X+ox}" y="${Y-2.6}" text-anchor="middle" font-size="6.6" font-weight="800" fill="${col}" stroke="#fff" stroke-width="1.6" paint-order="stroke" font-family="sans-serif">${k+1}</text>`;if(part==='num')return num;
   return`<g data-pt="${k}" class="bpt">${sel?`<circle cx="${X}" cy="${Y}" r="${(l*.6+3).toFixed(2)}" fill="none" stroke="#3d7fe6" stroke-width=".8" stroke-dasharray="2 1.4"/>`:''}<circle cx="${X}" cy="${Y}" r="${Math.max(4,l*.6+1).toFixed(2)}" fill="transparent"/>${g}${part==='mark'?'':num}</g>`}
 let BSEQ=0;
-function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==null?1.2:o.sw;const fig=(dx,lab,v)=>`<g transform="translate(${dx} 0)"><path d="${bodyPath(t,B.build)}" fill="${bg}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/><path d="${head(t)}" fill="${bg}" stroke="${ink}" stroke-width="${w}"/><path d="${ears(t)}" fill="none" stroke="${ink}" stroke-width="${w*.85}" stroke-linecap="round"/><path d="${BDET[v][t]}${v==='f'?bustDet(t,B.bust,B.build):''}" fill="none" stroke="${ink}" stroke-width="${w*.6}" stroke-linecap="round" opacity=".7"/>${v==='b'?`<path d="M50 40V96" stroke="${ink}" stroke-width=".5" stroke-dasharray="1.5 2" opacity=".45"/>`:''}<text x="50" y="223" text-anchor="middle" font-size="8" font-weight="700" fill="${ink}" font-family="sans-serif">${lab}</text></g>`;
-  const Z=o.call?B.pts.map((pt,k)=>({pt,k})).filter(x=>x.pt.z):[];
-  if(!Z.length)return`<svg class="bodys" viewBox="0 0 210 226" ${o.w?`width="${o.w}"`:''}>${fig(0,'앞','f')}${fig(110,'뒤','b')}${B.pts.map((pt,k)=>bodyMark(pt,k,o.sel===k)).join('')}</svg>`;
-  const figs=`${fig(0,'앞','f')}${fig(110,'뒤','b')}${B.pts.map((pt,k)=>bodyMark(pt,k,0,'mark')).join('')}`,nums=B.pts.map((pt,k)=>bodyMark(pt,k,0,'num')).join('');
+function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==null?1.2:o.sw;const fig=(dx,lab,v)=>`<g transform="translate(${dx} 0)"><path d="${bodyPath(t,B.build)}" fill="${bg}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/><path d="${head(t)}" fill="${bg}" stroke="${ink}" stroke-width="${w}"/><path d="${ears(t)}" fill="none" stroke="${ink}" stroke-width="${w*.85}" stroke-linecap="round"/><path d="${BDET[v][t]}${v==='f'?bustDet(t,B.bust,B.build):''}" fill="none" stroke="${ink}" stroke-width="${w*.6}" stroke-linecap="round" opacity=".7"/>${v==='b'?`<path d="M50 40V96" stroke="${ink}" stroke-width=".5" stroke-dasharray="1.5 2" opacity=".45"/>`:''}${lab?`<text x="50" y="223" text-anchor="middle" font-size="8" font-weight="700" fill="${ink}" font-family="sans-serif">${lab}</text>`:''}</g>`;
+  const bk=backOf(B),vis=(pt)=>bk||pt.v!=='b',one=bk?'':' one';
+  const Z=o.call?B.pts.map((pt,k)=>({pt,k})).filter(x=>x.pt.z&&vis(x.pt)):[];
+  const F=bk?fig(0,'앞','f')+fig(110,'뒤','b'):fig(0,'','f');
+  if(!Z.length)return`<svg class="bodys${one}" viewBox="0 0 ${bk?210:100} 226" ${o.w?`width="${bk?o.w:Math.round(o.w*100/210)}"`:''}>${F}${B.pts.map((pt,k)=>vis(pt)?bodyMark(pt,k,o.sel===k):'').join('')}</svg>`;
+  const figs=`${F}${B.pts.map((pt,k)=>vis(pt)?bodyMark(pt,k,0,'mark'):'').join('')}`,nums=B.pts.map((pt,k)=>vis(pt)?bodyMark(pt,k,0,'num'):'').join('');
   /* close-ups: front marks to the left, back marks to the right, stacked by height */
   const id='bz'+(++BSEQ),r=27,gap=60;let H=226,out='',defs='';
   ['f','b'].forEach(v=>{const L=Z.filter(x=>x.pt.v===v).sort((a,b)=>a.pt.y-b.pt.y);const cx=v==='f'?-38:248;let prev=-1e9;
@@ -1780,7 +1833,7 @@ function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==nu
       const ex=cx+(v==='f'?r:-r)*Math.cos(Math.atan2(Y-cy,X-cx)),ey=cy+r*Math.sin(Math.atan2(Y-cy,X-cx))*(v==='f'?1:1);
       const ang=Math.atan2(Y-cy,X-cx),bx=cx+r*Math.cos(ang),by=cy+r*Math.sin(ang);
       out+=`<path d="M${X} ${Y}L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="${col}" stroke-width=".6" stroke-dasharray="1.6 1.2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${bg}"/><g clip-path="url(#${cid})"><g transform="translate(${cx} ${cy}) scale(${M}) translate(${-X} ${-Y})"><use href="#${id}f"/></g></g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="1"/><circle cx="${(cx+r*.72).toFixed(1)}" cy="${(cy-r*.72).toFixed(1)}" r="5" fill="${col}"/><text x="${(cx+r*.72).toFixed(1)}" y="${(cy-r*.72+2.2).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" fill="#fff" font-family="sans-serif">${x.k+1}</text>`})});
-  return`<svg class="bodys big" viewBox="-70 0 350 ${Math.ceil(H)}" ${o.w?`width="${o.w}"`:''}><defs>${defs}</defs><g id="${id}f">${figs}</g>${nums}${out}</svg>`}
+  return`<svg class="bodys big${one}" viewBox="-70 0 ${bk?350:240} ${Math.ceil(H)}" ${o.w?`width="${bk?o.w:Math.round(o.w*240/350)}"`:''}><defs>${defs}</defs><g id="${id}f">${figs}</g>${nums}${out}</svg>`}
 const BUILD=['저체중','슬렌더','평범함','근육형','과체중','비만'],BUST=['없음','굴곡 적음','평범함','부피 있음','큼','과장됨'];
 const bodyNote=B=>[B.build&&'체형 '+B.build,B.bust&&'가슴 '+B.bust].filter(Boolean).join(' · ');
 const bodyLine=(pt,k)=>`${k+1}. ${sck(pt.k)[1]}${pt.v==='b'?'(뒤)':'(앞)'}${tx(pt.n)?' '+pt.n.trim():''}`;
@@ -1797,7 +1850,7 @@ function popHtml(){const c=S.chars[pop.i];if(!c)return'';const p=`chars.${pop.i}
   if(pop.k==='rel'){const ex=new Set(S.rels.map(r=>r.a+'-'+r.b));const pr=[];S.chars.forEach((x,a)=>S.chars.forEach((y,b)=>{if(a!==b&&!ex.has(a+'-'+b))pr.push([a,b])}));return`<h4>관계 화살표 추가</h4><p class="hint" style="margin:0 0 8px">인물 간 관계를 한 줄에 하나씩 입력합니다.</p><div class="seg">${pr.map(([a,b])=>`<button data-act="addRel" data-a="${a}" data-b="${b}">${esc(S.chars[a].label)} → ${esc(S.chars[b].label)}</button>`).join('')||'<span class="hint">추가할 수 있는 방향이 없습니다</span>'}</div>`}
   if(pop.k==='body'){const B=bodyOf(c);if(pop.sel==null||!B.pts[pop.sel])pop.sel=-1;const pt=B.pts[pop.sel],q=`${p}.body.pts.${pop.sel}`,kk=pt?pt.k:(pop.kind||'scar');
     return`<h4>흉터 · 점 위치 · ${esc(c.name||c.label)}</h4><div class="bwrap"><div class="bodyed" title="클릭해 표시 추가 · 드래그해 이동">${bodySVG(c,'#222','#fff',{sel:pop.sel,sw:.9})}</div>
-    <div class="bopt"><div class="seg">${[['f','여성 체형'],['m','남성 체형']].map(([v,l])=>`<button class="${B.t===v?'on':''}" data-act="bodyT" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="bopt"><button class="btog ${backOf(B)?'on':''}" data-act="bodyBack">${backOf(B)?'✓ ':''}뒷모습도 표시</button><div class="seg">${[['f','여성 체형'],['m','남성 체형']].map(([v,l])=>`<button class="${B.t===v?'on':''}" data-act="bodyT" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="ag-h">체형</div><div class="bkind">${BUILD.map(v=>`<button class="${B.build===v?'on':''}" data-act="bodyB" data-k="build" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="ag-h">가슴</div><div class="bkind">${BUST.map(v=>`<button class="${B.bust===v?'on':''}" data-act="bodyB" data-k="bust" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="ag-h">${pt?`${pop.sel+1}번 표시`:'새로 찍을 종류'}</div><div class="bkind">${SCK.map(([v,l,col])=>`<button class="${kk===v?'on':''}" data-act="bodyK" data-v="${v}"><i style="background:${col}"></i>${l}</button>`).join('')}</div>
@@ -1901,6 +1954,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'popClose':pop=null;renderPop();return;
   case'slotDel':{const ks=d.p.split('.'),k=+ks.pop(),arr=getP(ks.join('.'));if(arr[k].img){arr[k].img=null;arr[k].marks=[]}else arr.splice(k,1);break}
   case'roleTog':{const r=d.v;const on=S.chars.some(c=>c.images.some(s=>s.role===r));S.chars.forEach(c=>{if(on)c.images=c.images.filter(s=>s.role!==r||s.img);else c.images.push(slotObj(r))});if(on&&S.chars.some(c=>c.images.some(s=>s.role===r)))toast('이미지가 있는 칸은 유지됩니다');break}
+  case'bodyBack':{const B=bodyOf(S.chars[pop.i]);B.back=!backOf(B);if(!B.back&&pop.sel>=0&&B.pts[pop.sel]&&B.pts[pop.sel].v==='b')pop.sel=-1;commit();renderAll();renderPop();return}
   case'bodyHide':S.hide=S.hide||{};S.hide.body=true;toast('흉터·점 칸을 숨겼습니다 · \'보여줄 항목\'에서 다시 표시할 수 있습니다');break;
   case'podHome':location.href='../';return;
   case'workK':S.work=S.work||{k:'',o:''};S.work.k=d.v;if(!d.v){S.work.o='';pop=null}break;
