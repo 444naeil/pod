@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꼬투리</title>
+<meta name="description" content="꼬투리 — 캐릭터 자료를 만드는 작은 메이커 모음">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1.5' y='1.5' width='21' height='21' rx='6' fill='%233d7fe6'/%3E%3Cpath d='M12 5.2c2.3 0 3.6 1.6 3.6 3.5 0 1.4-.9 2.1-.9 3.3s.9 1.9.9 3.3c0 1.9-1.3 3.5-3.6 3.5s-3.6-1.6-3.6-3.5c0-1.4.9-2.1.9-3.3s-.9-1.9-.9-3.3c0-1.9 1.3-3.5 3.6-3.5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--acc:#3d7fe6;--accd:#2f6cd0;--bg:light-dark(#f3f3f5,#1b1b1d);--card:light-dark(#fff,#262628);--ink:light-dark(#1f1f22,#e4e4e6);--sub:light-dark(#5e5e63,#a4a4aa);--line:light-dark(#e1e1e4,#333336)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;display:flex;flex-direction:column}
+main{width:min(880px,100% - 40px);margin:0 auto;padding:72px 0 40px;flex:1}
+.brand{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.brand svg{width:44px;height:44px}
+.lead{margin:14px 0 40px;color:var(--sub);font-size:16px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 8px 24px rgba(61,127,230,.15)}
+a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card h2{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--sub);font-size:14px;line-height:1.55}
+.tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--acc);color:#fff}
+.tag.soon{background:var(--line);color:var(--sub)}
+.go{margin-top:auto;font-size:14px;font-weight:700;color:var(--acc)}
+.card.off{opacity:.65}
+footer{padding:24px 20px 32px;text-align:center;color:var(--sub);font-size:12.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#3d7fe6"/><path d="M12 5.2c2.3 0 3.6 1.6 3.6 3.5 0 1.4-.9 2.1-.9 3.3s.9 1.9.9 3.3c0 1.9-1.3 3.5-3.6 3.5s-3.6-1.6-3.6-3.5c0-1.4.9-2.1.9-3.3s-.9-1.9-.9-3.3c0-1.9 1.3-3.5 3.6-3.5z" fill="#fff"/></svg>꼬투리</div>
+  <p class="lead">캐릭터 자료를 만드는 작은 메이커들을 모아 둔 곳이에요.<br>설치 없이 브라우저에서 바로 쓰고, 그림으로 저장할 수 있어요.</p>
+  <div class="grid">
+    <a class="card" href="./sheet/">
+      <h2>자료판 <span class="tag">사용 가능</span></h2>
+      <p>커미션·자캐 자료를 한 장으로. 그림, 색, 표정, 흉터 표시, 키 비교, 페어 구성까지.</p>
+      <span class="go">열기 →</span>
+    </a>
+    <div class="card off" aria-disabled="true">
+      <h2>모티브틀 <span class="tag soon">준비 중</span></h2>
+      <p>캐릭터 모티브를 정리하는 틀. 곧 열려요.</p>
+    </div>
+  </div>
+</main>
+<footer>만든 자료는 이 브라우저에만 저장돼요. 기기를 옮기거나 기록을 지우기 전에 파일로 내보내 두세요.</footer>
+</body>
+</html>
