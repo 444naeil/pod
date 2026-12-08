@@ -182,6 +182,10 @@ details.more[open]>summary{margin-bottom:8px}
 .fmenu{position:fixed;z-index:90;width:260px;max-height:380px;overflow:auto;background:var(--pane);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:4px}.fmenu[hidden]{display:none}
 .fmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;height:auto;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--ink);text-align:left}.fmenu button:hover{background:rgba(127,127,127,.14)}.fmenu button.on{background:var(--acc);color:#fff}
 .fmenu b{font-size:15px;font-weight:600}.fmenu b small{font-size:10px;opacity:.7}.fmenu span{font-size:13px;opacity:.75}
+#coBtn{position:relative}#coBtn .cod{display:none;position:absolute;top:5px;left:6px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--pane)}#coBtn .cod.ok{display:block;background:#30a46c}#coBtn .cod.warn{display:block;background:#f5a524;animation:cop 1.2s ease-in-out infinite}@keyframes cop{50%{opacity:.35}}
+.co .cobtns{display:flex;gap:6px}.comem{margin-top:10px;display:grid;gap:4px;font-size:13px}.comem .pd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#30a46c;margin-right:8px;vertical-align:1px}.comem .pd.me{background:var(--acc)}.comem .mut{color:var(--sub);font-size:12px}
+.cojoin.hl .in{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.tb{position:relative}.tb .pdot{position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:#30a46c;box-shadow:0 0 0 2px var(--pane);z-index:1}
 .modal .foot{display:flex;justify-content:flex-end;gap:6px;padding:12px 18px;border-top:1px solid var(--line)}
 #txa{min-height:300px;font-size:13px;line-height:1.6}
 .steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
@@ -297,7 +301,7 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .sh.edit .ce:hover{background:rgba(127,127,127,.13);border-radius:5px}
 .sh.edit .slot.has{cursor:grab}
 .sh.edit .slot:not(.has),.sh.edit .chip,.sh.edit .dot{cursor:pointer}
-.sh-top{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;padding-bottom:28px;margin-bottom:44px;border-bottom:1.5px solid var(--sline)}
+.sh-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding-bottom:28px;margin-bottom:44px;border-bottom:1.5px solid var(--sline)}.sh-top>div{max-width:100%}.sh-top .sh-title,.sh-top .sh-kw,.mtt .sh-title,.mtt .sh-kw{display:block!important}.sh-top .sh-work{justify-content:center}.sh-top .sh-note{text-align:center}
 .sh-title{font-size:56px;font-weight:800;letter-spacing:-.045em;line-height:1.08}
 .sh-kw{margin-top:10px;font-size:19px;font-weight:600;color:var(--ssub)}
 .sh-note{font-size:14px;color:var(--ssub);text-align:right;line-height:1.65;max-width:400px}
@@ -593,7 +597,7 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
     <span class="sp"></span>
     <button class="tb2 hide-m" data-act="help" title="사용법"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span class="lbl">사용법</span></button>
     <button class="tb2" data-act="txt" title="신청 폼·DM에 붙여넣을 텍스트"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lbl">텍스트 복사</span></button>
-    <button class="tb2" id="coBtn" data-act="coOpen" hidden title="초대 코드로 함께 편집"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg><span class="lbl">함께 편집</span></button>
+    <button class="tb2" id="coBtn" data-act="coOpen" hidden title="초대 코드로 함께 편집"><i class="cod"></i><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg><span class="lbl">함께 편집</span></button>
     <div class="exw"><button class="pri" data-act="saveImg" id="saveBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span id="saveLbl">이미지 저장</span></button><button class="pri" data-act="exOpen" aria-label="저장 옵션" title="저장 옵션">▾</button><div id="expop" hidden></div></div>
   </div>
   <div class="mtab"><button data-act="mshow" data-v="edit" class="on">속성</button><button data-act="mshow" data-v="layers">구성</button><button data-act="mshow" data-v="view">자료</button></div>
@@ -1110,7 +1114,8 @@ const area=(p,l,v,ph='',rows=2)=>`<label class="f"><span>${l}</span><textarea cl
 const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
 const segs=(p,list,cur)=>`<div class="seg">${list.map(([v,l])=>`<button class="${String(cur)===String(v)?'on':''}" data-act="set" data-p="${p}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const IC={doc:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',eye:'<svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
-function renderTabs(){tabsEl.innerHTML=`<button class="tb ${tab==='doc'?'on':''}" data-act="tab" data-a="doc" title="자료 전체 설정"><span class="bd">${IC.doc}</span><span class="nmx">전체</span></button><i class="tsep"></i>${S.chars.map((c,i)=>{const t=okHex(c.theme);return`<button class="tb ${tab===i?'on':''}" data-act="tab" data-a="${i}" title="${esc(c.name||c.label)}"><span class="bd" style="background:${t};color:${onColor(t)}">${esc(c.label)}</span><span class="nmx">${esc(c.name||'이름 없음')}</span></button>`}).join('')}<button class="tb add" data-act="addChar" title="인물 추가"><span class="bd">+</span><span class="nmx">추가</span></button>`}
+const coDot=t=>CO.code&&CO.who.some(x=>x.tab===t)?'<i class="pdot" aria-hidden="true"></i>':'';
+function renderTabs(){if(CO.p2&&CO.code&&CO.fb.me)CO.fb.me(tab);tabsEl.innerHTML=`<button class="tb ${tab==='doc'?'on':''}" data-act="tab" data-a="doc" title="자료 전체 설정">${coDot('doc')}<span class="bd">${IC.doc}</span><span class="nmx">전체</span></button><i class="tsep"></i>${S.chars.map((c,i)=>{const t=okHex(c.theme);return`<button class="tb ${tab===i?'on':''}" data-act="tab" data-a="${i}" title="${esc(c.name||c.label)}${CO.who.some(x=>x.tab===i)?' · 함께 편집하는 사람이 보는 중':''}">${coDot(i)}<span class="bd" style="background:${t};color:${onColor(t)}">${esc(c.label)}</span><span class="nmx">${esc(c.name||'이름 없음')}</span></button>`}).join('')}<button class="tb add" data-act="addChar" title="인물 추가"><span class="bd">+</span><span class="nmx">추가</span></button>`}
 let imgSel={};
 function resetSel(){imgSel={};stkSel=null;if(mk){mk=null;$('#markm').hidden=true}}
 function imgGrid(path,arr,addLabel){const sel=imgSel[path];const sk=sel!=null&&arr[sel]?sel:-1;
@@ -1636,6 +1641,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'coJoin':{const v=($('#coIn')||{}).value;b.disabled=true;await coJoin(v);b.disabled=false;return}
   case'coLeave':coLeave();return;
   case'coRestore':coRestore();return;
+  case'coLink':{const u=location.origin+location.pathname+'?join='+CO.code;try{await navigator.clipboard.writeText(u);toast('초대 링크를 복사했습니다 · 받은 사람이 열면 바로 참여 창이 뜹니다')}catch(e){toast('복사하지 못했습니다 · 코드를 직접 알려 주세요')}return}
   case'coCopy':try{await navigator.clipboard.writeText(CO.code);toast('초대 코드를 복사했습니다')}catch(e){toast('복사하지 못했습니다 · 코드를 직접 알려 주세요')}return;
   case'impOpen':closeMenus();imp={files:[],crop:true,busy:false,msg:''};$('#impm').hidden=false;impRender();impEngine().then(impRender);return;
   case'impPick':$('#impIn').click();return;
@@ -1960,7 +1966,7 @@ function fbAdapt(F){const docs=val=>Object.keys(val||{}).sort().map(k=>{const v=
     presence(code,fn){const me=F.ref(`rooms/${code}/on/${CO.tab}`),all=F.ref(`rooms/${code}/on`),con=F.ref('.info/connected');
       const c1=s=>{if(s.val()){me.onDisconnect().remove();me.set({t:Date.now()})}};const c2=s=>fn(Object.keys(s.val()||{}).length);con.on('value',c1);all.on('value',c2);
       return()=>{con.off('value',c1);all.off('value',c2);me.remove().catch(()=>{})}}}}
-const CO={fb:null,peers:0,pres:null,db:null,as:null,code:'',tab:uid(),sent:{},rx:{},unsub:null,ready:false,busy:false,again:false,t:0,last:0,err:'',ok:null,prev:false};
+const CO={who:[],fb:null,peers:0,pres:null,db:null,as:null,code:'',tab:uid(),sent:{},rx:{},unsub:null,ready:false,busy:false,again:false,t:0,last:0,err:'',ok:null,prev:false};
 const coPath=k=>`rooms/${CO.code}/p${k?'/'+k:''}`;
 /* no-server mode (GitHub Pages): browsers connect directly (PeerJS); whoever is online first relays for the others */
 const hsh=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
@@ -1971,43 +1977,49 @@ function p2Adapt(){const X={peer:null,host:false,hc:null,conns:new Set(),store:{
   const snapOf=keys=>{const docs=Object.keys(X.store).sort().map(k=>({id:k,exists:true,data:()=>X.store[k],metadata:{fromCache:false,hasPendingWrites:false}}));const ch=docs.filter(d=>keys.includes(d.id)).map(d=>({type:'modified',doc:d}));return{docs,empty:!docs.length,size:docs.length,docChanges:()=>ch,metadata:{fromCache:false,hasPendingWrites:false}}};
   const emit=keys=>X.subs.forEach(f=>{try{f(snapOf(keys))}catch(e){console.error(e)}});
   const bc=(m,skip)=>X.conns.forEach(c=>{if(c!==skip&&c.open)try{c.send(m)}catch(e){}});
-  const npush=()=>{X.n=X.conns.size+1;bc({t:'n',n:X.n});X.pres&&X.pres(X.n)};
+  const okT=t=>t==='doc'||(Number.isInteger(t)&&t>=0&&t<40);
+  const who=()=>{if(!X.host||!X.peer)return;const list=[{id:X.peer.id,tab:X.myTab}];X.conns.forEach(c=>{if(c.open)list.push({id:c.peer,tab:okT(c._tab)?c._tab:'doc'})});bc({t:'who',list});X.onWho&&X.onWho(list,X.peer.id)};
+  const npush=()=>{X.n=X.conns.size+1;bc({t:'n',n:X.n});X.pres&&X.pres(X.n);who()};
+  X.myTab='doc';X.me=t=>{if(!okT(t)||t===X.myTab&&X.meSent)return;X.myTab=t;X.meSent=true;if(X.host)who();else if(X.live&&X.hc&&X.hc.open)try{X.hc.send({t:'me',tab:t})}catch(e){}};
   const okA=a=>typeof a==='string'&&/^[\w-]{1,40}$/.test(a);
   const ack=(c,m)=>{if(m.id)try{c.send({t:'ack',id:m.id})}catch(e){}};
   const onHost=(c,m)=>{if(!m||typeof m!=='object')return;c._seen=Date.now();if(m.t==='set'&&KEY.test(m.k)&&m.v&&typeof m.v.j==='string'){X.store[m.k]=m.v;bc({t:'set',k:m.k,v:m.v},c);emit([m.k]);ack(c,m)}
     else if(m.t==='del'&&KEY.test(m.k)){delete X.store[m.k];bc({t:'del',k:m.k},c);emit([]);ack(c,m)}
     else if(m.t==='img'&&okA(m.a)&&okImg(m.u)){X.imgs[m.a]=m.u;bc({t:'img',a:m.a,u:m.u},c);X.wait[m.a]&&X.wait[m.a](m.u);ack(c,m)}
-    else if(m.t==='img?'&&okA(m.a)&&X.imgs[m.a])c.send({t:'img',a:m.a,u:X.imgs[m.a]})};
-  const onCli=m=>{if(!m||typeof m!=='object')return;X.seen=Date.now();if(m.t==='ack'){const f=X.acks[m.id];if(f){delete X.acks[m.id];f()}return}if(m.t==='all'&&m.store&&typeof m.store==='object'){X.store={};for(const k in m.store)if(KEY.test(k))X.store[k]=m.store[k];X.live=true;emit(Object.keys(X.store));if(X.ready){const r=X.ready;X.ready=null;r()}}
+    else if(m.t==='img?'&&okA(m.a)&&X.imgs[m.a])c.send({t:'img',a:m.a,u:X.imgs[m.a]});
+    else if(m.t==='me'&&okT(m.tab)){c._tab=m.tab;who()}
+    else if(m.t==='bye'){X.conns.delete(c);try{c.close()}catch(e){}npush()}};
+  const onCli=m=>{if(!m||typeof m!=='object')return;X.seen=Date.now();if(m.t==='bye'){lost(X.gen);return}if(m.t==='ack'){const f=X.acks[m.id];if(f){delete X.acks[m.id];f()}return}if(m.t==='all'&&m.store&&typeof m.store==='object'){X.store={};for(const k in m.store)if(KEY.test(k))X.store[k]=m.store[k];X.live=true;emit(Object.keys(X.store));if(X.ready){const r=X.ready;X.ready=null;r()}}
     else if(m.t==='set'&&KEY.test(m.k)&&m.v&&typeof m.v.j==='string'){X.store[m.k]=m.v;emit([m.k])}else if(m.t==='del'&&KEY.test(m.k)){delete X.store[m.k];emit([])}
-    else if(m.t==='img'&&okA(m.a)&&okImg(m.u)){X.imgs[m.a]=m.u;X.wait[m.a]&&X.wait[m.a](m.u)}else if(m.t==='n'&&m.n>0){X.n=m.n;X.pres&&X.pres(m.n)}};
+    else if(m.t==='img'&&okA(m.a)&&okImg(m.u)){X.imgs[m.a]=m.u;X.wait[m.a]&&X.wait[m.a](m.u)}else if(m.t==='n'&&m.n>0){X.n=m.n;X.pres&&X.pres(m.n)}else if(m.t==='who'&&Array.isArray(m.list)){X.onWho&&X.onWho(m.list.filter(x=>x&&typeof x.id==='string'&&okT(x.tab)).slice(0,20),X.peer&&X.peer.id)}};
   const lost=g=>{if(g!==X.gen||!X.live)return;X.live=false;X.hc=null;if(!CO.code)return;CO.err='상대와 연결이 끊겼습니다 · 다시 연결하는 중…';coStat();
-    setTimeout(()=>{if(!CO.code||g!==X.gen)return;X.start(CO.code,'auto').then(()=>{CO.err='';coStat();coSoon()},e=>{CO.err=String(e);coStat()})},700+Math.random()*2000)};
+    setTimeout(()=>{if(!CO.code||g!==X.gen)return;const go=()=>{if(!CO.code||X.live)return;X.start(CO.code,'auto').then(()=>{CO.err='';coStat();coSoon()},e=>{if(!CO.code)return;CO.err=String(e)+' · 잠시 후 다시 시도합니다';coStat();setTimeout(go,8000)})};go()},700+Math.random()*2000)};
   X.build=async()=>{for(const id in IM){const m=IM[id];if(m.a&&m.ar===X.code&&m.src!==BLANK)X.imgs[m.a]=m.src}const P=coParts(),n=S.chars.length,st={};
     for(const k in P)st[k]={j:P[k],im:await coImgs(coImgIds(k)),n,by:CO.tab,t:Date.now()};X.store=st;for(const k in P)CO.sent[k]=hsh(P[k])};
   const beat=g=>{clearInterval(X.hb);X.hb=setInterval(()=>{if(g!==X.gen){clearInterval(X.hb);return}const now=Date.now();
-      if(X.host){X.conns.forEach(c=>{if(now-(c._seen||now)>15000){X.conns.delete(c);try{c.close()}catch(e){}npush()}});bc({t:'p'})}
-      else if(X.live&&X.hc){try{X.hc.send({t:'p'})}catch(e){}if(now-X.seen>12000){try{X.hc.close()}catch(e){}lost(g)}}},4000)};
+      if(X.host){X.conns.forEach(c=>{if(now-(c._seen||now)>40000){X.conns.delete(c);try{c.close()}catch(e){}npush()}});bc({t:'p'})}
+      else if(X.live&&X.hc){try{X.hc.send({t:'p'})}catch(e){}if(now-X.seen>30000){try{X.hc.close()}catch(e){}lost(g)}}},4000)};
   X.start=(code,mode)=>new Promise(async(res,rej)=>{const g=++X.gen;beat(g);X.seen=Date.now();try{X.peer&&X.peer.destroy()}catch(e){}X.conns.clear();X.code=code;X.live=false;X.host=false;let Peer;
     try{Peer=await pjLoad()}catch(e){return rej('연결 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요')}
     const asClient=()=>{const p=new Peer();X.peer=p;let ok=false;const fail=()=>{if(ok||g!==X.gen)return;ok=true;try{p.destroy()}catch(e){}mode==='join'?rej('초대한 사람이 지금 접속해 있지 않습니다. 상대가 자료를 열어 둔 상태에서 참여하세요'):asHost()};
       const to=setTimeout(fail,12000);
-      p.on('open',()=>{const c=p.connect(hid(code),{reliable:true});X.hc=c;c.on('open',()=>{X.host=false;X.ready=()=>{ok=true;clearTimeout(to);res('client')}});c.on('data',onCli);c.on('close',()=>lost(g));c.on('error',()=>{})});
+      p.on('open',()=>{if(g!==X.gen){try{p.destroy()}catch(e){}return}const c=p.connect(hid(code),{reliable:true});X.hc=c;c.on('open',()=>{X.host=false;X.ready=()=>{ok=true;clearTimeout(to);try{c.send({t:'me',tab:X.myTab})}catch(e){}res('client')}});c.on('data',m=>{if(g===X.gen)onCli(m)});c.on('close',()=>lost(g));c.on('error',()=>{})});
       p.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(to);fail()}else if(!ok&&/network|server|socket|browser|webrtc/.test(e.type||'')){ok=true;clearTimeout(to);rej('연결하지 못했습니다. 네트워크를 확인하세요')}});
       p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})};
     const asHost=()=>{const p=new Peer(hid(code));X.peer=p;let up=false;
-      p.on('open',async()=>{if(up)return;up=true;X.host=true;try{await X.build()}catch(e){}X.live=true;res('host')});
+      p.on('open',async()=>{if(up)return;if(g!==X.gen){try{p.destroy()}catch(e){}return}up=true;X.host=true;try{await X.build()}catch(e){}X.live=true;res('host')});
       p.on('connection',c=>{c.on('open',()=>{c._seen=Date.now();X.conns.add(c);c.send({t:'all',store:X.store});npush()});c.on('data',m=>onHost(c,m));c.on('close',()=>{X.conns.delete(c);npush()});c.on('error',()=>{})});
-      p.on('error',e=>{if(e.type==='unavailable-id'){try{p.destroy()}catch(x){}if(mode==='create')rej('taken');else asClient()}else if(!up&&/network|server|socket|browser|webrtc/.test(e.type||''))rej('연결 서버에 닿지 못했습니다. 네트워크를 확인하세요')});
+      p.on('error',e=>{if(up){if(e.type==='unavailable-id'&&g===X.gen){try{p.destroy()}catch(x){}lost(g)}return}if(e.type==='unavailable-id'){try{p.destroy()}catch(x){}if(mode==='create')rej('taken');else asClient()}else if(!up&&/network|server|socket|browser|webrtc/.test(e.type||''))rej('연결 서버에 닿지 못했습니다. 네트워크를 확인하세요')});
       p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})};
     mode==='join'?asClient():asHost()});
-  X.stop=()=>{X.gen++;clearInterval(X.hb);X.live=false;X.subs.clear();try{X.peer&&X.peer.destroy()}catch(e){}X.peer=null;X.hc=null;X.conns.clear();X.store={};X.imgs={};X.n=1};
+  addEventListener('pagehide',()=>{if(!X.live)return;try{if(X.host)bc({t:'bye'});else if(X.hc&&X.hc.open)X.hc.send({t:'bye'})}catch(e){}});
+  X.stop=()=>{X.gen++;clearInterval(X.hb);X.onWho&&X.onWho([],'');X.live=false;X.subs.clear();try{X.peer&&X.peer.destroy()}catch(e){}X.peer=null;X.hc=null;X.conns.clear();X.store={};X.imgs={};X.n=1};
   const send=m=>{if(X.host){bc(m);return Promise.resolve()}if(!X.live||!X.hc||!X.hc.open)return Promise.reject({code:'unavailable'});const id=uid();
-    return new Promise((r,j)=>{X.acks[id]=r;try{X.hc.send(Object.assign({},m,{id}))}catch(e){delete X.acks[id];return j({code:'unavailable'})}setTimeout(()=>{if(X.acks[id]){delete X.acks[id];j({code:'unavailable'})}},m.t==='img'?30000:8000)})};
+    return new Promise((r,j)=>{X.acks[id]=r;try{X.hc.send(Object.assign({},m,{id}))}catch(e){delete X.acks[id];return j({code:'unavailable'})}setTimeout(()=>{if(X.acks[id]){delete X.acks[id];j({code:'unavailable'})}},m.t==='img'?180000:20000)})};
   X.db={doc:p=>{const k=p.split('/').pop();return{set:async d=>{X.store[k]=d;if(X.host)emit([k]);await send({t:'set',k,v:d})},delete:async()=>{delete X.store[k];await send({t:'del',k})}}},
     collection:()=>({onSnapshot:next=>{X.subs.add(next);setTimeout(()=>{if(X.subs.has(next)&&(X.live||Object.keys(X.store).length))next(snapOf(Object.keys(X.store)))},0);return()=>X.subs.delete(next)},limit:()=>({get:async()=>snapOf([])})})};
   X.as={upload:async bl=>{const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(bl)});const a=uid();X.imgs[a]=u;await send({t:'img',a,u});return{id:a}}};
-  X.img=a=>X.imgs[a]?Promise.resolve(X.imgs[a]):new Promise(r=>{if(X.host||!X.live)return r(null);X.wait[a]=u=>{delete X.wait[a];r(u)};try{X.hc.send({t:'img?',a})}catch(e){}setTimeout(()=>{if(X.wait[a]){delete X.wait[a];r(null)}},30000)});
+  X.img=a=>X.imgs[a]?Promise.resolve(X.imgs[a]):new Promise(r=>{if(X.host||!X.live)return r(null);X.wait[a]=u=>{delete X.wait[a];r(u)};try{X.hc.send({t:'img?',a})}catch(e){}setTimeout(()=>{if(X.wait[a]){delete X.wait[a];r(null)}},180000)});
   X.presence=(code,fn)=>{X.pres=fn;fn(X.n);return()=>{X.pres=null}};
   return X}
 async function coCaps(){if(CO.ok!==null)return CO.ok;CO.ok=false;try{if(window.claude&&claude.use){CO.db=await claude.use('db');CO.as=await claude.use('assets');CO.ok=!!CO.db}}catch(e){}
@@ -2028,25 +2040,29 @@ async function coPush(){if(!CO.code||!CO.ready)return;if(CO.busy){CO.again=true;
 const coFetch=(id,a)=>{const code=CO.code;CO.fb.img(a).then(u=>{if(okImg(u)&&IM[id]&&CO.code===code){IM[id].src=u;clearTimeout(CO.rp);CO.rp=setTimeout(()=>{renderPreview();saveNow()},200)}}).catch(()=>{})};
 const coIM=im=>{for(const id in im||{}){const v=im[id];if(!/^[\w-]+$/.test(id)||!v||!/^[\w.-]+$/.test(v.a||''))continue;
   if(CO.fb){const need=!IM[id]||IM[id].src===BLANK;if(!IM[id])IM[id]={id,src:BLANK,w:num(v.w,1,1,1e5),h:num(v.h,1,1,1e5),alpha:!!v.alpha};IM[id].a=v.a;IM[id].ar=CO.code;if(need)coFetch(id,v.a);continue}if(!IM[id])IM[id]={id,src:'/_blob/'+v.a,w:num(v.w,1,1,1e5),h:num(v.h,1,1,1e5),alpha:!!v.alpha,a:v.a};else IM[id].a=v.a}};
-function coPatch(T,k,j,n){const v=JSON.parse(j);if(k==='base'){const ch=T.chars||[],ex=T.ex;T=Object.assign({},v,{chars:ch,ex:ex||v.ex});if(n>=1&&n<=40){T.chars=ch.slice(0,n);while(T.chars.length<n){const r=CO.rx['c'+T.chars.length];T.chars.push(r?JSON.parse(r.j):newChar(T.chars.length))}}return T}
+function coPatch(T,k,j,n,pad){const v=JSON.parse(j);if(k==='base'){const ch=T.chars||[],ex=T.ex;T=Object.assign({},v,{chars:ch,ex:ex||v.ex});if(n>=1&&n<=40){T.chars=ch.slice(0,n);while(T.chars.length<n){const i=T.chars.length,r=CO.rx['c'+i];if(pad)pad.push('c'+i);T.chars.push(r?JSON.parse(r.j):newChar(i))}}return T}
   const i=+k.slice(1);if(T.chars&&i<T.chars.length)T.chars[i]=v;return T}
 function coOnSnap(sn){const first=!CO.ready;if(first&&sn.empty&&!sn.metadata.fromCache){toast('초대 코드에 해당하는 자료가 없습니다');coLeave(true);return}
   const docs=first?sn.docs.map(d=>({doc:d})):sn.docChanges().filter(c=>c.type!=='removed');if(!docs.length&&!first)return;
-  let T=JSON.parse(snap()),touched=[];const fresh=first&&!Object.keys(CO.sent).length,local=fresh?{}:hAll(coParts());
+  let T=JSON.parse(snap()),touched=[],pad=[];const fresh=first&&!Object.keys(CO.sent).length,local=fresh?{}:hAll(coParts());
   const order=docs.slice().sort((a,b)=>a.doc.id==='base'?-1:b.doc.id==='base'?1:0);
   for(const{doc}of order){const k=doc.id,v=doc.data();if(!v||typeof v.j!=='string'||!/^(base|c\d{1,2})$/.test(k))continue;CO.rx[k]=v;coIM(v.im);
     if(!fresh){if(!first&&v.by===CO.tab)continue;if(local[k]!==undefined&&(local[k]!==CO.sent[k]||hsh(v.j)===local[k]))continue}
-    try{T=coPatch(T,k,v.j,v.n);touched.push([k,v])}catch(e){}}
+    try{T=coPatch(T,k,v.j,v.n,pad);touched.push([k,v])}catch(e){}}
   if(first){CO.ready=!sn.metadata.fromCache;if(sn.metadata.fromCache)CO.ready=false}
   if(!touched.length){if(CO.ready)coSoon();coKeep();return}
-  S=sanitize(T);const P=hAll(coParts());touched.forEach(([k])=>CO.sent[k]=P[k]);if(fresh)CO.sent=P;coKeep();
+  S=sanitize(T);const P=hAll(coParts());touched.forEach(([k])=>CO.sent[k]=P[k]);pad.forEach(k=>{if(P[k])CO.sent[k]=P[k]});if(fresh)CO.sent=P;coKeep();
   const fix=s=>{try{let X=JSON.parse(s);touched.forEach(([k,v])=>X=coPatch(X,k,v.j,v.n));return JSON.stringify(sanitize(X))}catch(e){return s}};
   if(fresh){hist.length=0;fut.length=0}else{for(let i=0;i<hist.length;i++)hist[i]=fix(hist[i]);for(let i=0;i<fut.length;i++)fut[i]=fix(fut[i])}
-  lastSnap=snap();fixTab();const pk=tab==='doc'?'base':'c'+tab;if(fresh||touched.some(([k])=>k===pk||k==='base'))renderAll();else{renderPreview();renderPop();renderChrome()}saveNow();if(sn.metadata&&!sn.metadata.fromCache){CO.ready=true;CO.last=Date.now()}coStat()}
+  lastSnap=snap();fixTab();const pk=tab==='doc'?'base':'c'+tab;coDraw(fresh||touched.some(([k])=>k===pk||k==='base')?2:1);saveNow();if(sn.metadata&&!sn.metadata.fromCache){CO.ready=true;CO.last=Date.now()}coStat()}
+const coTyping=()=>{const a=document.activeElement;return a&&a!==document.body&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!a.closest('#com')};
+function coDraw(lv){if(coTyping()){const first=!CO.dlv;CO.dlv=Math.max(CO.dlv||0,lv);if(first)document.addEventListener('focusout',function f(){setTimeout(()=>{if(coTyping())return;document.removeEventListener('focusout',f);const l=CO.dlv;CO.dlv=0;coDraw(l)},0)});renderChrome();return}
+  if(lv>=2)renderAll();else{renderPreview();renderPop();renderChrome()}}
 const coKeep=()=>{try{if(CO.code)localStorage.setItem('cs-sent-'+CO.code,JSON.stringify(CO.sent))}catch(e){}};
 function coSub(){if(CO.unsub)CO.unsub();CO.ready=false;CO.rx={};const code=CO.code;try{CO.sent=Object.assign(JSON.parse(localStorage.getItem('cs-sent-'+code)||'{}'),CO.sent)}catch(e){}let tm=setTimeout(()=>{if(CO.code===code&&!CO.ready){CO.err='공동 작업 서버에 연결하지 못했습니다';coStat()}},10000);
   CO.unsub=CO.db.collection(coPath()).onSnapshot(sn=>{if(!sn.metadata.fromCache)clearTimeout(tm);coOnSnap(sn)},e=>{clearTimeout(tm);CO.err=e&&e.code==='revoked'?'공동 작업 연결이 끊어졌습니다':'공동 작업 연결에 실패했습니다';coStat()});
-  if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;if(CO.fb)CO.pres=CO.fb.presence(code,k=>{CO.peers=k;coStat()});
+  if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;let seenN=0;if(CO.fb)CO.pres=CO.fb.presence(code,k=>{if(seenN&&k>seenN)toast('함께 편집하는 사람이 들어왔습니다');else if(seenN&&k<seenN)toast('함께 편집하던 사람이 나갔습니다');seenN=k;CO.peers=k;coStat()});
+  if(CO.p2){CO.fb.onWho=(l,me)=>{CO.who=l.filter(x=>x.id!==me);renderTabs();coStat()};CO.fb.meSent=false;CO.fb.me(tab)}
   try{localStorage.setItem('cs-room',code)}catch(e){}coStat()}
 const coCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(v=>s+=A[v%A.length]);return s};
 async function coCreate(){if(!await coCaps())return toast('공동 편집을 쓸 수 없습니다');commit();
@@ -2058,22 +2074,26 @@ async function coJoin(raw){const code=String(raw||'').toUpperCase().replace(/[^A
   if(CO.p2){commit();CO.jw=1;coRender();try{await CO.fb.start(code,'join')}catch(e){CO.jw=0;coRender();return toast(String(e))}CO.jw=0;try{await DB.set('pre-room',{S,IM:usedImgs(),FONTS})}catch(e){}CO.code=code;CO.sent={};CO.err='';coSub();coRender();return}
   const g=await CO.db.collection(`rooms/${code}/p`).limit(1).get().catch(()=>null);if(!g||g.empty)return toast('초대 코드에 해당하는 자료가 없습니다');
   commit();try{await DB.set('pre-room',{S,IM:usedImgs(),FONTS})}catch(e){}CO.code=code;CO.err='';coSub();coRender()}
-function coLeave(quiet){if(CO.unsub)CO.unsub();CO.unsub=null;if(CO.p2)CO.fb.stop();try{localStorage.removeItem('cs-sent-'+CO.code)}catch(e){}if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;CO.code='';CO.ready=false;CO.sent={};CO.rx={};try{localStorage.removeItem('cs-room')}catch(e){}coStat();if(!quiet)toast('공동 편집에서 나왔습니다 · 지금 자료는 이 브라우저에 남습니다');coRender()}
+function coLeave(quiet){CO.who=[];if(CO.unsub)CO.unsub();CO.unsub=null;if(CO.p2)CO.fb.stop();try{localStorage.removeItem('cs-sent-'+CO.code)}catch(e){}if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;CO.code='';CO.ready=false;CO.sent={};CO.rx={};try{localStorage.removeItem('cs-room')}catch(e){}coStat();if(!quiet)toast('공동 편집에서 나왔습니다 · 지금 자료는 이 브라우저에 남습니다');coRender()}
 async function coRestore(){let d=null;try{d=await DB.get('pre-room')}catch(e){}if(!d||!d.S)return toast('되돌릴 자료가 없습니다');FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));Object.assign(IM,cleanIM(d.IM));commit();fixTab();renderAll();toast('참여 전 자료로 돌아왔습니다');$('#com').hidden=true}
-function coStat(){const b=$('#coBtn');if(b){b.classList.toggle('on',!!CO.code);const l=b.querySelector('.lbl');if(l)l.textContent=CO.code?`함께 편집 · ${CO.code}${CO.peers>1?` · ${CO.peers}명`:''}`:'함께 편집'}if(!$('#com').hidden)coRender()}
+function coStat(){const b=$('#coBtn');if(b){b.classList.toggle('on',!!CO.code);const dt=b.querySelector('.cod');if(dt){dt.className='cod'+(CO.code?(CO.err||!CO.ready?' warn':' ok'):'')}b.title=CO.code?(CO.err||(CO.ready?'함께 편집 중':'연결 중…')):'초대 코드로 함께 편집';const l=b.querySelector('.lbl');if(l)l.textContent=CO.code?`함께 편집 · ${CO.code}${CO.peers>1?` · ${CO.peers}명`:''}`:'함께 편집'}if(!$('#com').hidden)coRender()}
+const coTabName=t=>t==='doc'?'전체 설정 보는 중':S.chars[t]?`${S.chars[t].label} ${S.chars[t].name||'이름 없음'} 편집 중`:'편집 중';
 function coRender(){const box=$('#com .box');if($('#com').hidden)return;const hh=t=>{const d=new Date(t);return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
   box.innerHTML=`<div class="plh"><b>함께 편집</b></div><div class="bb co">${CO.code?`
    <p class="hint" style="margin:0 0 12px">이 코드를 받은 사람이 같은 자료를 함께 고칩니다. 각자 맡은 인물 탭을 채우면 실시간으로 합쳐집니다.</p>
-   <div class="cocode"><b>${esc(CO.code)}</b><button data-act="coCopy">코드 복사</button></div>
+   <div class="cocode"><b>${esc(CO.code)}</b><span class="cobtns">${CO.p2?`<button class="pri" data-act="coLink">초대 링크 복사</button>`:''}<button data-act="coCopy">코드 복사</button></span></div>
+   ${CO.p2?`<div class="comem"><div><i class="pd me"></i>나 · ${esc(coTabName(tab))}</div>${CO.who.map(x=>`<div><i class="pd"></i>함께 편집하는 사람 · ${esc(coTabName(x.tab))}</div>`).join('')||'<div class="mut">아직 아무도 들어오지 않았습니다 · 링크나 코드를 보내 주세요</div>'}</div>`:''}
    <div class="costat ${CO.err?'err':''}">${CO.err?esc(CO.err):!CO.ready?'연결 중…':CO.busy?'저장 중…':CO.last?`동기화됨 ${hh(CO.last)}`:'연결됨'}</div>
-   <p class="note" style="margin:12px 0 0">같은 칸을 동시에 고치면 나중에 저장된 쪽이 남습니다. ${CO.p2?`지금 ${Math.max(1,CO.peers)}명 접속 중 · 서로 열어 둔 동안 실시간으로 합쳐지고, 따로 고친 내용은 다시 만났을 때 합쳐집니다. 코드는 믿는 사람에게만 알려 주세요.`:CO.fb?`지금 ${Math.max(1,CO.peers)}명 접속 중 · 코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.`:'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`:`
+   <p class="note" style="margin:12px 0 0">같은 칸을 동시에 고치면 나중에 저장된 쪽이 남습니다. ${CO.p2?`서로 열어 둔 동안 실시간으로 합쳐지고, 따로 고친 내용은 다시 연결되면 합쳐집니다. 링크와 코드는 믿는 사람에게만 보내 주세요.`:CO.fb?`지금 ${Math.max(1,CO.peers)}명 접속 중 · 코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.`:'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`:`
    <p class="hint" style="margin:0 0 12px">초대 코드 하나로 두 사람 이상이 같은 자료를 함께 채웁니다. 한 사람이 코드를 만들고, 다른 사람은 코드를 입력해 참여하세요.</p>
    <button class="pri wide" data-act="coCreate" ${CO.wait?'disabled':''}>${CO.wait?'연결 중…':'지금 자료로 초대 코드 만들기'}</button>
    <div class="sub" style="margin-top:16px">코드로 참여</div><div class="cojoin"><input class="in" id="coIn" maxlength="12" placeholder="초대 코드 8자리" autocomplete="off" spellcheck="false"><button class="pri" data-act="coJoin" ${CO.jw?'disabled':''}>${CO.jw?'연결 중…':'참여'}</button></div>
    <p class="note" style="margin:12px 0 0">참여하면 지금 화면의 자료가 공동 자료로 바뀝니다. 바뀌기 전 자료는 보관되며, 나간 뒤 되돌릴 수 있습니다.<br>${!(window.claude&&claude.use)?'참여할 때는 코드를 만든 사람이 자료를 열어 두고 있어야 합니다. 코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.':'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`}</div>
    <div class="foot">${CO.code?`<button data-act="coLeave">나가기</button>`:`<button data-act="coRestore">참여 전 자료로 되돌리기</button>`}<button class="pri" data-act="modalClose">닫기</button></div>`}
-async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!await coCaps())return;const b=$('#coBtn');if(b)b.hidden=false;let c='';try{c=localStorage.getItem('cs-room')||''}catch(e){}if(!c||!/^[A-Z0-9]{6,12}$/.test(c)||!await coCaps())return;
-  if(CO.p2){CO.code=c;CO.sent={};try{CO.sent=JSON.parse(localStorage.getItem('cs-sent-'+c)||'{}')}catch(e){}CO.err='다시 연결하는 중…';coStat();CO.fb.start(c,'auto').then(()=>{if(CO.code!==c)return;CO.err='';coSub()},e=>{CO.err=String(e);coStat()});return}CO.code=c;coSub()}
+async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!await coCaps())return;const b=$('#coBtn');if(b)b.hidden=false;let c='';
+  let inv='';try{const u=new URL(location.href);inv=(u.searchParams.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(u.searchParams.has('join')){u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+  if(inv.length>=6){let cur='';try{cur=localStorage.getItem('cs-room')||''}catch(e){}if(cur!==inv){if(cur){try{localStorage.removeItem('cs-room')}catch(e){}}$('#com').hidden=false;coRender();const i=$('#coIn');if(i){i.value=inv;i.focus();i.closest('.cojoin').classList.add('hl')}toast('초대 링크로 열었습니다 · 참여를 누르면 함께 편집합니다');return}}try{c=localStorage.getItem('cs-room')||''}catch(e){}if(!c||!/^[A-Z0-9]{6,12}$/.test(c)||!await coCaps())return;
+  if(CO.p2){CO.code=c;CO.sent={};try{CO.sent=JSON.parse(localStorage.getItem('cs-sent-'+c)||'{}')}catch(e){}CO.err='다시 연결하는 중…';coStat();const go=()=>CO.fb.start(c,'auto').then(()=>{if(CO.code!==c)return;CO.err='';coSub()},e=>{if(CO.code!==c)return;CO.err=String(e)+' · 잠시 후 다시 시도합니다';coStat();setTimeout(go,10000)});go();return}CO.code=c;coSub()}
 async function start(){try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null;try{d=await DB.get('doc-v2')}catch(e){}
   if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS)await regFont(k,FONTS[k])}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
