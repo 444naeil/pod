@@ -561,6 +561,35 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .lyg .ly{min-height:30px;padding:2px 6px 2px 2px;font-size:12.5px}
 .lyg .ly:nth-child(odd){border-right:1px solid var(--line)}
 .lyg .ly .eye{width:24px;height:22px}
+
+/* ---- design pass: larger type, tinted cards, stronger headers ---- */
+.sh .crw .d,.sh .blk li,.sh .kvl .ce,.sh .blk.memo p{font-size:19px;line-height:1.5}
+.sh .chip{width:104px;height:44px;font-size:15.5px;border-radius:11px}
+.sh .ctab{gap:10px}.sh .crw{gap:18px}
+.sh .blk h4 .ce,.sh .kvl b,.sh .oh .on .ce{font-size:15.5px;padding:6px 18px}
+.sh .must{font-size:19px;padding:15px 22px;border-radius:16px}.sh .must b{font-size:13.5px}
+.sh .stl{font-size:18px;padding:8px 20px}.sh .tags{font-size:18px}
+.sh .n2{font-size:16px}.sh .badge{width:54px;height:54px;font-size:26px;border-radius:15px}
+.sh .cap{font-size:15px}.sh .eht{font-size:15px}.sh .eh>div{font-size:16.5px}
+.sh .cdot{font-size:16.5px}.sh .oh .onote{font-size:17px}
+.sh .sh-title{font-size:72px}.sh .sh-kw{font-size:22px}.sh .sh-foot,.sh .sh-note{font-size:15.5px}
+.sh .story{font-size:18px}
+.sh :is(.cu,.cu>.L,.cu>.R,.cu>.B)>:is(.ctab,.bl2,.duo,.kvl){background:var(--tcl);border-radius:20px;padding:20px 22px}
+.sh :is(.cu,.cu>.L,.cu>.R,.cu>.B)>.bl2{padding:20px 24px}
+.sh .duo .ctab,.sh .duo .bl2{background:none;padding:0}
+.sh .cu>.hd{padding-bottom:14px;border-bottom:3px solid var(--tc)}
+.sh .cu.mr>.hd{justify-content:flex-start}
+.tail .out{border-top:0;padding-top:0}
+.sh.edit .duo .crw>.eo{position:absolute;top:50%;transform:translateY(-50%);z-index:3;opacity:0;background:var(--sbg);border-radius:6px}
+.sh.edit .duo .crw:hover>.eo{opacity:1}.sh.edit .duo .crw>.eo.x{right:-8px}.sh.edit .duo .crw>.eo.pk{right:18px}.sh.edit .duo .crw>.eo.cmv{right:44px;margin:0}
+.tail>.tgrp{flex-direction:row;align-items:flex-start;gap:16px;background:var(--tcl);border-radius:22px;padding:22px 24px}
+.tail>.tgrp>.outs{flex:1;min-width:0}
+.tail .oimgs{justify-content:center;gap:20px 34px}
+.tail:not(.inmid) .oimgs .slot{height:300px!important;width:auto!important}
+.tail{border-top:0;padding-top:0}
+.tail.inmid{flex-direction:column;gap:20px;margin-top:0}
+.tail.inmid>.tgrp{flex-direction:column}
+.tail.inmid .oimgs .slot{height:200px!important;width:auto!important}
 </style>
 </head>
 <body>
@@ -938,7 +967,11 @@ const bgSize=(s,im,r)=>fitOf(s)==='cover'?(zOf(s)===1?'cover':`${(Math.max(1,(im
 /* a box may end up another shape than its ratio (stretched to line up), so zoom and marks are fitted to the real box */
 function imgsSync(root){const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;const I=U.map(u=>u.querySelector(':scope>.imgs'));if(I.some(x=>!x))return;
   I.forEach(x=>x.style.minHeight='');const h=Math.max(...I.map(x=>x.offsetHeight));if(Math.abs(I[0].offsetHeight-I[1].offsetHeight)<2)return;I.forEach(x=>x.style.minHeight=h+'px')}
-function layoutFix(root){if(!root)return;imgsSync(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+function midFill(root){const mid=root.querySelector('.grid>.mid'),tail=root.querySelector('.tail'),grid=root.querySelector('.grid');if(!mid||!tail||!grid)return;
+  const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;if(tail.parentElement===mid){grid.after(tail);tail.classList.remove('inmid')}
+  const uh=Math.max(...U.map(u=>u.offsetHeight));if(uh-mid.offsetHeight<240)return;mid.appendChild(tail);tail.classList.add('inmid');
+  if(mid.offsetHeight>uh+30){grid.after(tail);tail.classList.remove('inmid')}}
+function layoutFix(root){if(!root)return;imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -950,12 +983,12 @@ function slot(s,path,opt={}){const im=s.img&&IM[s.img];const fit=fitOf(s);const 
   return`<div class="slot ${im?'has':''} ${opt.fig||sd?'fig':''} ${sd?'sdph':''}" data-slot="${path}" data-sid="${esc(s.id||'')}" style="${st}">${inner}<button class="eo sx" data-act="slotDel" data-p="${path}" title="${im?'그림 빼기':'칸 빼기'}">✕</button></div>`}
 const fig=(s,path,opt={})=>`<figure data-opt>${slot(s,path,opt)}${opt.fig||(!s.img&&s.role==='sd')?'<i class="gnd"></i>':''}${ed(path+'.cap',s.cap,'설명','div','cap')}</figure>`;
 function heroIdx(c){for(const r of['main','full','face']){const k=c.images.findIndex(s=>s.role===r&&s.img);if(k>=0)return k}for(const r of['main','full','face']){const k=c.images.findIndex(s=>s.role===r);if(k>=0)return k}return-1}
-function charVars(c,T){const t=okHex(c.theme);return`--tc:${t};--tco:${onColor(t)}`}
+function charVars(c,T){const t=okHex(c.theme);const bg=okHex(((T||CT||{}).v||{}).sbg||'#ffffff');return`--tc:${t};--tco:${onColor(t)};--tcl:${mix(t,bg,lum(bg)<.4?.84:.93)};--tcb:${mix(t,bg,lum(bg)<.4?.7:.82)}`}
 const tx=v=>String(v||'').trim();
 function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=heroIdx(c);const rest=c.images.map((s,k)=>({s,k})).filter(o=>o.k!==h);const P={};
   P.hd=`<div class="hd" data-opt><span class="badge tf">${ed(p+'.label',c.label,'A')}</span><div class="nm">${ed(p+'.name',c.name,'캐릭터 이름','span','n1 tf')}${ed(p+'.en',c.en,'English name','span','n2')}</div></div>`;
   P.stl=`${H.stats?'':`<div class="stl" data-opt>${c.stats.map((s,j)=>`<span class="sv" data-need=".v"><i class="sep">/</i>${ed(`${p}.stats.${j}.v`,s.v,s.k||'값','span','v sv-ce')}${isNum(s.v)&&unitOf(s.k)?`<i class="unit">${esc(unitOf(s.k))}</i>`:''}</span>`).join('')}${edit?`<button class="eo ad" data-act="pop" data-k="stat" data-i="${i}" title="프로필 항목 추가">+</button>`:''}</div>`}`;
-  {const L=[...tx(c.name)].length;const fs=L<=6?30:L<=9?26:L<=12?22:19;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
+  {const L=[...tx(c.name)].length;const fs=L<=6?38:L<=9?33:L<=12?28:24;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
   P.tags=`<div class="tags" data-opt>${ed(p+'.tags',c.tags,'#해시태그 #성격')}</div>`;
   const th=rest.filter(o=>o.s.role==='main'||o.s.role==='face');
   P.thumbs=th.length?`<div class="thumbs" data-opt>${th.map(o=>fig(o.s,`${p}.images.${o.k}`)).join('')}</div>`:'';
@@ -1093,7 +1126,7 @@ function buildSheet(list,edit,forceLay){const n=list.length;const T=themeOf(list
   let body;
   if(lay==='rows')body=`<div class="rows">${list.map(i=>unitW(S.chars[i],i,T,edit)).join('')}</div>${band(1240)}`;
   else if(lay==='mirror'){const h=Math.ceil(n/2);const two=n===2;BOT=two?[]:null;const U=two?unitP:unitN;let mtt='';const ST=two?stageOf(list,edit):null;const SW=760;if(ST)ST.used.forEach(u=>LUSED.add(u));
-    if(two){const TL=[...tx(S.title)].length;mtt=`<div class="mtt" data-opt style="--tfs:${TL<=8?52:TL<=12?44:TL<=16?36:30}px">${ed('title',S.title,'페어 이름','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>`;top='';foot=`<div class="sh-foot" data-opt>${ed('note',S.note,'안내 문구','div','sh-note ml')}${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`}
+    if(two){const TL=[...tx(S.title)].length;mtt=`<div class="mtt" data-opt style="--tfs:${TL<=8?72:TL<=12?60:TL<=16?48:40}px">${ed('title',S.title,'페어 이름','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>`;top='';foot=`<div class="sh-foot" data-opt>${ed('note',S.note,'안내 문구','div','sh-note ml')}${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`}
     body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list)}${ST?'':lineupHtml(list,220)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
   else{const per=Math.max(1,Math.min(n,+S.perRow||4)),cw=400,gw=per*cw+(per-1)*56;body=`<div class="grid wrap" style="width:${gw}px;grid-template-columns:repeat(${per},${cw}px)">${list.map(i=>unitN(S.chars[i],i,T,edit)).join('')}</div>${band(per>=3?Math.max(1240,gw):Math.max(gw,900))}`}
   const stk=forceLay||n!==S.chars.length?'':stickersHtml(edit);
