@@ -1017,7 +1017,7 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   D.chars=(Array.isArray(D.chars)?D.chars:[]).filter(c=>c&&typeof c==='object');if(!D.chars.length)D.chars=[newChar(0)];
   D.style=one(D.style,STY,'clean');D.tint=hex(D.tint,'#eef0f3');D.layout=one(D.layout,LAYT,'auto');D.perRow=num(D.perRow,4,1,12);
   const fonts=[...Object.keys(GF),...Object.keys(FONTS)];if(!fonts.includes(D.font))D.font='Pretendard';if(!fonts.includes(D.tfont))D.tfont='Pretendard';
-  const ex=D.ex&&typeof D.ex==='object'?D.ex:{};D.ex={fmt:ex.fmt==='jpg'?'jpg':'png',scale:num(ex.scale,2,1,4),range:['all','each','split'].includes(ex.range)?ex.range:'all',parts:num(ex.parts,4,2,6),bg:ex.bg==='clear'?'clear':'fill'};
+  const ex=D.ex&&typeof D.ex==='object'?D.ex:{};D.ex={fmt:['jpg','webp'].includes(ex.fmt)?ex.fmt:'png',scale:[1,1.5,2,3,4].includes(+ex.scale)?+ex.scale:2,range:['all','each','split','one','pair'].includes(ex.range)?ex.range:'all',parts:num(ex.parts,4,2,6),bg:ex.bg==='clear'?'clear':'fill'};
   const H=D.hide&&typeof D.hide==='object'?D.hide:{};D.hide={};for(const k in H)if(/^\w+$/.test(k))D.hide[k]=!!H[k];
   ['title','kw','note','credit','story'].forEach(k=>D[k]=str(D[k]));
   const slotS=x=>{x=x&&typeof x==='object'?x:{};const o=Object.assign(slotObj(one(x.role,Object.entries(ROLES),'main')),{id:str(x.id).replace(/[^\w-]/g,'')||uid(),img:typeof x.img==='string'?x.img:null,cap:str(x.cap),credit:str(x.credit),fit:one(x.fit,FITS,'auto'),ratio:one(x.ratio,RATIOS,'auto'),px:num(x.px,50,0,100),py:num(x.py,50,0,100),z:num(x.z,1,1,5),lock:!!x.lock});
@@ -1829,13 +1829,13 @@ function charPanel(i){const c=S.chars[i],p=`chars.${i}`;const op=k=>OPEN.has(k)?
   <textarea class="in" rows="${Math.max(3,(b.type==='memo'?b.text.split('\n'):b.items).length+1)}" ${b.type==='memo'?`data-p="${p}.blocks.${j}.text"`:`data-pl="${p}.blocks.${j}.items"`} placeholder="${b.type==='memo'?'자유롭게 메모':'한 줄에 하나씩'}">${esc(b.type==='memo'?b.text:b.items.join('\n'))}</textarea></div>`).join('')}
   <div class="presets">${Object.entries(BT).map(([t,l])=>`<button data-act="addBlock" data-i="${i}" data-v="${t}">+ ${l}</button>`).join('')}</div></div></details></section>`}
 function renderPanel(){if(tab!=='doc'&&!S.chars[tab])tab='doc';renderTabs();const y=pbody.scrollTop;const c=S.chars[tab];$('#ptitle').innerHTML=tab==='doc'?'<b>자료 전체 설정</b>':`<b>${esc(c.label)} · ${esc(c.name||'이름 없음')}</b>&nbsp;속성`;pbody.innerHTML=tab==='doc'?docPanel():charPanel(tab);pbody.scrollTop=y;renderLayers()}
-function renderEx(){const e=S.ex;$('#expop').innerHTML=`<div><div class="lb">형식</div>${segs('ex.fmt',[['png','PNG'],['jpg','JPG']],e.fmt)}</div>
-  <div><div class="lb">배율</div>${segs('ex.scale',[[1,'1배'],[2,'2배'],[3,'3배'],[4,'4배']],e.scale)}</div>
-  <div><div class="lb">범위</div>${segs('ex.range',[['all','한 장으로'],['each','인물별로'],['split','나눠서']],e.range)}</div>
+function renderEx(){const e=S.ex;$('#expop').innerHTML=`<div><div class="lb">형식</div>${segs('ex.fmt',[['png','PNG'],['jpg','JPG'],['webp','WEBP']],e.fmt)}</div>
+  <div><div class="lb">배율</div>${segs('ex.scale',[[1,'1배'],[1.5,'1.5배'],[2,'2배'],[3,'3배'],[4,'4배']],e.scale)}</div>
+  <div><div class="lb">범위</div>${segs('ex.range',[['all','한 장으로'],['each','인물별로'],['split','나눠서'],['one','지금 인물만'],...(S.chars.length>1?[['pair','페어 부분만']]:[])],e.range)}</div>
   ${e.range==='split'?`<div><div class="lb">몇 장으로</div>${segs('ex.parts',[[2,'2장'],[3,'3장'],[4,'4장'],[6,'6장']],e.parts||4)}<p class="hint" style="margin:4px 0 0">위에서 아래로 분할합니다. 이미지와 텍스트가 잘리지 않는 위치에서 나눕니다.</p></div>`:''}
-  <div><div class="lb">배경</div>${e.fmt==='jpg'?'<p class="hint" style="margin:0">투명 배경은 PNG에서만 지원됩니다.</p>':segs('ex.bg',[['fill','배경색 포함'],['clear','투명']],e.bg||'fill')}</div>
+  <div><div class="lb">배경</div>${e.fmt==='jpg'?'<p class="hint" style="margin:0">투명 배경은 PNG·WEBP에서만 지원됩니다.</p>':segs('ex.bg',[['fill','배경색 포함'],['clear','투명']],e.bg||'fill')}</div>
   <div class="hint" id="exSize" style="margin:0"></div><button class="pri" data-act="saveImg">이 설정으로 저장</button>`;renderExSize()}
-function renderExSize(){const el=$('#exSize'),sh=$('#sheet');if(!el||!sh)return;const sc=+S.ex.scale||2;const N=+S.ex.parts||4;el.textContent=S.ex.range==='each'?`인물 ${S.chars.length}명을 각각 한 장씩 저장합니다`:S.ex.range==='split'?`${N}장 · 한 장 약 ${Math.round(sh.offsetWidth*sc)} × ${Math.round(sh.offsetHeight*sc/N)}px`:`약 ${Math.round(sh.offsetWidth*sc)} × ${Math.round(sh.offsetHeight*sc)}px`}
+function renderExSize(){const el=$('#exSize'),sh=$('#sheet');if(!el||!sh)return;const sc=+S.ex.scale||2;const N=+S.ex.parts||4;el.textContent=S.ex.range==='one'?`${(S.chars[typeof tab==='number'?tab:0]||{}).name||'첫 인물'} 한 명만 저장합니다`:S.ex.range==='pair'?'제목과 가운데 페어 부분(페어 그림·관계·서사·키 비교)만 저장합니다':S.ex.range==='each'?`인물 ${S.chars.length}명을 각각 한 장씩 저장합니다`:S.ex.range==='split'?`${N}장 · 한 장 약 ${Math.round(sh.offsetWidth*sc)} × ${Math.round(sh.offsetHeight*sc/N)}px`:`약 ${Math.round(sh.offsetWidth*sc)} × ${Math.round(sh.offsetHeight*sc)}px`}
 function renderAll(){[S.font,S.tfont].forEach(ensureFont);renderPanel();renderPreview();renderEx();renderPop();renderChrome();$('#vEdit').classList.toggle('on',view==='edit');$('#vClean').classList.toggle('on',view!=='edit')}
 
 /* actions */
@@ -1844,7 +1844,7 @@ function arm(b,msg){if(b.dataset.armed)return true;b.dataset.armed='1';b.textCon
 async function act(a,b){const d=b.dataset;const n=S.chars.length;
   switch(a){
   case'tab':tab=d.a==='doc'?'doc':+d.a;renderPanel();pbody.scrollTop=0;if(document.body.classList.contains('sl'))act('mshow',{dataset:{v:'edit'}});return;
-  case'set':setP(d.p,/^\d+$/.test(d.v)&&d.p!=='layout'?+d.v:d.v);if(d.p.startsWith('ex.')){renderEx();save();return}break;
+  case'set':setP(d.p,/^\d+(\.\d+)?$/.test(d.v)&&d.p!=='layout'?+d.v:d.v);if(d.p.startsWith('ex.')){renderEx();save();return}break;
   case'tog':{const ar=getP(d.p)||[];const k=ar.indexOf(d.v);k<0?ar.push(d.v):ar.splice(k,1);setP(d.p,ar);break}
   case'accReset':{const c=S.chars[+d.i];const keep=accOf(c);const f=newAcc();if(d.v==='ear'){keep.eL=f.eL;keep.eR=f.eR;keep.gem=''}else{keep.hL=f.hL;keep.hR=f.hR;keep.nail=''}c.acc=keep;break}
   case'accSide':accSide[d.k]=d.v;break;
@@ -2201,16 +2201,20 @@ function cutsOf(cl,N){const H=Math.ceil(cl.offsetHeight),top=cl.getBoundingClien
   const ys=[0];for(let j=1;j<N;j++){const t=Math.round(H*j/N),R=Math.round(H/N*.45);let y=-1;for(let d=0;d<=R;d++){if(t-d>ys[ys.length-1]+40&&!busy[t-d]){y=t-d;break}if(t+d<H-40&&!busy[t+d]){y=t+d;break}}
     if(y<0)y=t;else{let a=y,b=y;while(a>0&&!busy[a-1])a--;while(b<H&&!busy[b+1])b++;y=Math.round((Math.max(a,y-60)+Math.min(b,y+60))/2)}ys.push(y)}
   ys.push(H);return ys}
-async function capture(html,parts){const box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;z-index:-1;pointer-events:none';box.innerHTML=html;const cl=box.firstChild;prune(cl);document.body.appendChild(box);await artReady();layoutFix(cl);placeStickers(cl,1);if(S.ex.bg==='clear'&&S.ex.fmt!=='jpg')cl.style.background='transparent';
+async function capture(html,parts,only){const box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;z-index:-1;pointer-events:none';box.innerHTML=html;const cl=box.firstChild;prune(cl);
+  /* pair part only: drop the character columns and bottom row, keep the title and the shared middle */
+  if(only==='pair'){cl.querySelectorAll('.cu,.tail').forEach(e=>e.remove());cl.querySelectorAll('.grid').forEach(g=>{if(!g.children.length)g.remove();else{g.style.display='flex';g.style.justifyContent='center'}});cl.querySelectorAll('.band2').forEach(b=>{b.style.marginTop='0';b.style.borderTop='0'})}document.body.appendChild(box);await artReady();layoutFix(cl);placeStickers(cl,1);if(S.ex.bg==='clear'&&S.ex.fmt!=='jpg')cl.style.background='transparent';
   try{const W=cl.offsetWidth,H=cl.offsetHeight;const cap=/iP(hone|ad|od)/.test(navigator.userAgent)?16e6:60e6;let scale=+S.ex.scale||2;if(W*H*scale*scale>cap)scale=Math.sqrt(cap/(W*H));
     const cv=await html2canvas(cl,{scale,backgroundColor:null,logging:false,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(W,innerWidth),windowHeight:Math.max(H,innerHeight)});
-    const jpg=S.ex.fmt==='jpg',reduced=scale<(+S.ex.scale||2);const toB=c=>new Promise(r=>c.toBlob(r,jpg?'image/jpeg':'image/png',.95));
+    const jpg=S.ex.fmt==='jpg',reduced=scale<(+S.ex.scale||2);const toB=c=>new Promise(r=>c.toBlob(r,jpg?'image/jpeg':S.ex.fmt==='webp'?'image/webp':'image/png',.95));
     if(parts>1){const ys=cutsOf(cl,parts),k=cv.height/H,blobs=[];for(let j=0;j<ys.length-1;j++){const y0=Math.round(ys[j]*k),y1=Math.min(cv.height,Math.round(ys[j+1]*k));const c=document.createElement('canvas');c.width=cv.width;c.height=Math.max(1,y1-y0);c.getContext('2d').drawImage(cv,0,y0,cv.width,y1-y0,0,0,cv.width,y1-y0);const bl=await toB(c);if(!bl)throw 0;blobs.push(bl)}return{blobs,reduced}}
     const blob=await toB(cv);if(!blob)throw 0;return{blob,reduced}}finally{box.remove()}}
 let busy=false;async function saveImage(){if(busy)return;if(workNeed()){toast('2차 창작·드림은 원작을 입력해야 합니다');if(view!=='edit')act('view',{dataset:{v:'edit'}});const r=stage.querySelector('.sh-work .wk');pop={k:'work',i:0,x:r?r.getBoundingClientRect().left:300,y:r?r.getBoundingClientRect().bottom:200};renderPop();return}busy=true;const btn=$('#saveLbl');btn.textContent='만드는 중…';
-  try{await loadH2C();await document.fonts.ready;const ext=S.ex.fmt==='jpg'?'jpg':'png';let ok=0,red=false;
+  try{await loadH2C();await document.fonts.ready;const ext=S.ex.fmt==='jpg'?'jpg':S.ex.fmt==='webp'?'webp':'png';let ok=0,red=false;
     if(S.ex.range==='each'){for(const i of allIdx()){const c=S.chars[i];const lay=S.layout==='columns'?'columns':'rows';const r=await capture(buildSheet([i],false,lay));red=red||r.reduced;if(await download(fname(ext,c.name||c.label),r.blob))ok++;else break}}
     else if(S.ex.range==='split'){const r=await capture(buildSheet(allIdx(),false),+S.ex.parts||4);red=r.reduced;for(let j=0;j<r.blobs.length;j++){if(await download(fname(ext,`${j+1}_${r.blobs.length}`),r.blobs[j]))ok++;else break}}
+    else if(S.ex.range==='one'){const i=typeof tab==='number'&&S.chars[tab]?tab:0,c=S.chars[i];const r=await capture(buildSheet([i],false,S.layout==='columns'?'columns':'rows'));red=r.reduced;if(await download(fname(ext,c.name||c.label),r.blob))ok++}
+    else if(S.ex.range==='pair'){const r=await capture(buildSheet(allIdx(),false),0,'pair');red=r.reduced;if(await download(fname(ext,'페어'),r.blob))ok++}
     else{const r=await capture(buildSheet(allIdx(),false));red=r.reduced;if(await download(fname(ext),r.blob))ok++}
     if(ok)toast(red?'저장했습니다 (용량 제한으로 배율을 낮췄습니다)':ok>1?`${ok}장 저장했습니다`:'저장했습니다')}
   catch(e){toast('이미지 생성에 실패했습니다')}btn.textContent='이미지 저장';busy=false}
