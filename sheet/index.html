@@ -360,7 +360,10 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .cap{font-size:14px;color:var(--ssub);text-align:center;font-weight:600}
 .imgs{display:flex;gap:16px;align-items:stretch}
 .imgs>.hero{flex:2 1 0;min-width:0;display:flex;flex-direction:column}.imgs>.hero>.slot{flex:1 0 auto}.imgs>.side>.eh{flex:1 0 auto;align-content:center}.imgs>.side>.thumbs:only-child{flex:1 0 auto;align-content:space-between}
-.imgs>.side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.imgs>.side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.imgs>.side figure{margin:0;display:flex;flex-direction:column;align-items:stretch}
+.imgs>.side .slot{width:100%!important;height:auto!important;max-width:100%}
+.imgs>.side .figw{flex-direction:column;align-items:stretch}
 .side .eh{grid-template-columns:1fr;gap:14px;padding:16px 12px}
 .imgs>.side:only-child .eh{grid-template-columns:1fr 1fr;padding:14px 16px}
 .imgs>.side:only-child .eh svg.acc{height:86px}
@@ -933,13 +936,15 @@ function marksInner(ms,sel){const P=v=>(Math.max(-1,Math.min(2,v))*100).toFixed(
 const zOf=s=>fitOf(s)==='cover'?Math.max(1,Math.min(5,+s.z||1)):1;
 const bgSize=(s,im,r)=>fitOf(s)==='cover'?(zOf(s)===1?'cover':`${(Math.max(1,(im.w/im.h)/r)*100*zOf(s)).toFixed(3)}% auto`):'contain';
 /* a box may end up another shape than its ratio (stretched to line up), so zoom and marks are fitted to the real box */
-function layoutFix(root){if(!root)return;root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+function imgsSync(root){const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;const I=U.map(u=>u.querySelector(':scope>.imgs'));if(I.some(x=>!x))return;
+  I.forEach(x=>x.style.minHeight='');const h=Math.max(...I.map(x=>x.offsetHeight));if(Math.abs(I[0].offsetHeight-I[1].offsetHeight)<2)return;I.forEach(x=>x.style.minHeight=h+'px')}
+function layoutFix(root){if(!root)return;imgsSync(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
   return`<div class="mko"><div class="mki" style="left:${(ox/r*100).toFixed(3)}%;top:${(oy*100).toFixed(3)}%;width:${(w/r*100).toFixed(3)}%;height:${(h*100).toFixed(3)}%">${marksInner(ms,-1)}</div></div>`}
 function slot(s,path,opt={}){const im=s.img&&IM[s.img];const fit=fitOf(s);const r=ratioOf(s,im,opt);const sd=!im&&s.role==='sd';
-  let st=opt.h?`height:${opt.h}px;width:${Math.round(opt.h*r)}px`:`aspect-ratio:${r.toFixed(4)}`;
+  let st=opt.h?`height:${opt.h}px;width:${Math.round(opt.h*r)}px;aspect-ratio:${r.toFixed(4)}`:`aspect-ratio:${r.toFixed(4)}`;
   if(im)st+=`;background-image:url('${urlOf(s.img)}');background-size:${bgSize(s,im,r)};background-position:${s.px}% ${s.py}%`;
   const nm=(s.marks||[]).length;if(im)st+=`" data-geo="${im.w},${im.h},${fitOf(s)==='cover'?1:0},${zOf(s)},${s.px},${s.py}`;const inner=im?(marksBox(s,im,r)+(s.credit?`<span class="cr">© ${esc(s.credit)}</span>`:'')+`<button class="eo mkb" data-act="markOpen" data-p="${path}" title="그림 위에 동그라미·화살표·메모 표시">✎ 표시${nm?' '+nm:''}</button>`):sd?`<div class="sil ph" style="background-image:url('${(SIL[S.sil]||SIL.nana).src}')"></div><div class="ph"><span>+ SD</span></div>`:`<div class="ph"><span>+ ${ROLES[s.role]}</span><small>클릭 · 끌어놓기 · Ctrl+V</small></div>`;
   return`<div class="slot ${im?'has':''} ${opt.fig||sd?'fig':''} ${sd?'sdph':''}" data-slot="${path}" data-sid="${esc(s.id||'')}" style="${st}">${inner}<button class="eo sx" data-act="slotDel" data-p="${path}" title="${im?'그림 빼기':'칸 빼기'}">✕</button></div>`}
@@ -2161,7 +2166,7 @@ async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!a
 async function start(){try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null;try{d=await DB.get('doc-v2')}catch(e){}
   if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS)await regFont(k,FONTS[k])}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
-  lastSnap=snap();renderAll();coBoot();try{document.fonts.addEventListener('loadingdone',()=>placeStickers($('#sheet'),curZ));document.fonts.ready.then(()=>placeStickers($('#sheet'),curZ))}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
+  lastSnap=snap();renderAll();coBoot();try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
 start();
 }
 </script>
