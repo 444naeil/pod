@@ -752,14 +752,14 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
         <button data-act="redo">다시 실행 <kbd>Ctrl+Shift+Z</kbd></button><hr>
         <button data-act="addChar">인물 추가 <kbd>N</kbd></button>
         <button data-act="dupCur">지금 인물 복제 <kbd>Ctrl+D</kbd></button>
-        <button data-act="stkAdd">스티커 붙이기… <kbd>T</kbd></button><button data-act="stkText">텍스트 놓기</button><button data-act="stkBox">네모 칸 놓기</button>
+        <button data-act="stkAdd">스티커 붙이기… <kbd>T</kbd></button><button data-act="stkText">텍스트 놓기 <kbd>Shift+T</kbd></button><button data-act="stkBox">네모 칸 놓기 <kbd>B</kbd></button>
         <button data-act="tab" data-a="doc">자료 전체 설정 <kbd>0</kbd></button></div></div>
       <div class="mm"><button class="mb0" data-menu>표시(V)</button><div class="dd" hidden>
         <button data-act="view" data-v="edit">편집 보기 <kbd>R</kbd></button>
         <button data-act="view" data-v="clean">결과 보기 (저장될 모습) <kbd>R</kbd></button><button data-act="zen">패널 숨기기 <kbd>Tab</kbd></button><hr>
         <button data-act="zoom" data-v="+">확대 <kbd>Ctrl++</kbd></button>
         <button data-act="zoom" data-v="-">축소 <kbd>Ctrl+-</kbd></button>
-        <button data-act="zoom" data-v="fit">화면에 맞춤 <kbd>Ctrl+0</kbd></button><hr>
+        <button data-act="zoom" data-v="fit">화면에 맞춤 <kbd>Ctrl+0</kbd></button><button data-act="zoom1">실제 크기 <kbd>Shift+0</kbd></button><hr>
         <button data-act="theme">밝은 화면 / 어두운 화면</button></div></div>
       <div class="mm"><button class="mb0" data-menu>도움말(H)</button><div class="dd" hidden>
         <button data-act="help">사용법 보기</button><button data-act="keys">단축키 목록 <kbd>?</kbd></button><button data-act="podHome" id="podHome" hidden>꼬투리 · 다른 틀 보기</button></div></div>
@@ -1907,6 +1907,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
     <li><div><b>이미지 저장</b><small>'결과' 보기(R)에서 저장될 모습을 확인한 뒤 오른쪽 위 '이미지 저장'을 누릅니다. 색을 지정하지 않은 '미정' 항목은 결과에서 제외됩니다.<br>작업 내용은 이 브라우저에 자동 저장됩니다. 브라우저 데이터를 삭제하면 자동 저장본도 함께 삭제되므로, 중요한 작업은 '저장'으로 작업 파일을 보관하세요. 작업 파일은 다른 기기에서도 열 수 있습니다.</small></div></li></ol></div>
     <div class="foot">${S.sample?'<button data-act="newOpen">빈 자료로 시작</button>':''}<button class="pri" data-act="modalClose">${S.sample?'예시로 시작':'닫기'}</button></div>`;$('#helpm').hidden=false;return}
   case'dupCur':if(tab==='doc')return toast('인물을 먼저 선택하세요');return act('dupChar',{dataset:{i:tab}});
+  case'zoom1':zoom=1;closeMenus();fitZoom();return;
   case'zen':document.body.classList.toggle('zen');closeMenus();setTimeout(fitZoom,0);return;
   case'imgEdit':{const sl=getP(d.p);if(!sl||!IM[sl.img])return;ie={p:d.p};pop=null;renderPop();$('#imgm').hidden=false;renderIE();return}
   case'ieCrAll':{const v=(getP(ie.p).credit||'').trim();if(!v){toast('출처를 입력하세요');return}let n=0;const go=x=>{if(!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(go);return}if('img' in x&&x.img&&IM[x.img]&&!(x.credit||'').trim()){x.credit=v;n++}Object.values(x).forEach(w=>typeof w==='object'&&go(w))};go(S.chars);go(S.pairImgs);commit();renderPreview();toast(n?`이미지 ${n}개에 출처를 적용했습니다`:'출처가 비어 있는 이미지가 없습니다');return}
@@ -2239,21 +2240,26 @@ vw.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.re
 vw.addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('drop');const sl=e.target.closest('.slot');const ci=e.target.closest('[data-ci]');
   handleFiles(e.dataTransfer.files,sl?{slot:sl.dataset.slot}:ci?{path:`chars.${ci.dataset.ci}.images`}:{path:tab==='doc'?'pairImgs':`chars.${tab}.images`})});
 $('#panel').addEventListener('drop',e=>{e.preventDefault();const th=e.target.closest('.th');handleFiles(e.dataTransfer.files,th&&th.dataset.slot?{slot:th.dataset.slot}:{path:tab==='doc'?'pairImgs':`chars.${tab}.images`})});
-const KEYS=[['편집',[['Ctrl+Z','되돌리기'],['Ctrl+Shift+Z · Ctrl+Y','다시 실행'],['Ctrl+D','지금 인물 복제'],['N','인물 추가'],['Alt+↑ / Alt+↓','지금 인물 순서 옮기기'],['Ctrl+V','복사한 그림 붙여넣기'],['T','스티커 붙이기'],['Delete · 방향키','고른 스티커 지우기 · 옮기기 (Shift: 10px)']]],
-  ['파일',[['Ctrl+S','작업 파일 저장'],['Ctrl+O','작업 파일 열기'],['Ctrl+Shift+S','이미지 저장'],['Ctrl+Shift+C','텍스트로 복사 창']]],
-  ['보기',[['1 ~ 9','인물 고르기'],['0 · `','자료 전체 설정'],['[ · ]','이전 · 다음 인물'],['R','편집 ↔ 결과 보기'],['Tab','양쪽 패널 숨기기 / 보이기'],['Ctrl+휠 · Ctrl+ + / -','확대 · 축소'],['Ctrl+0','화면에 맞춤'],['Space+끌기 · 가운데 버튼 끌기','화면 옮기기']]],
-  ['기타',[['? · F1','단축키 목록'],['Esc','창 · 스포이드 닫기']]]];
+const KEYS=[['편집',[['Ctrl+Z','되돌리기'],['Ctrl+Shift+Z · Ctrl+Y','다시 실행'],['Ctrl+D','지금 인물 복제'],['N','인물 추가'],['Alt+↑ / Alt+↓','지금 인물 순서 옮기기'],['Ctrl+V','복사한 그림 붙여넣기'],['T','스티커 붙이기'],['Shift+T','텍스트 놓기'],['B','네모 칸 놓기']]],
+  ['고른 스티커',[['Delete','지우기'],['방향키','옮기기 (Shift: 10px)'],['Ctrl+D','복제'],[', · .','회전 5° (Shift: 15°)'],['H','좌우 뒤집기'],['Ctrl+[ · Ctrl+]','뒤로 · 앞으로']]],
+  ['그림 위에 마우스',[['F','꽉 채우기 ↔ 전체 보이기'],['L','위치 잠금'],['E · Enter','이미지 편집 창'],['Alt+휠','그 자리에서 확대']]],
+  ['이미지 편집 창',[['방향키','위치 옮기기 (Shift: 크게)'],['+ · -','확대 · 축소'],['F','맞춤 바꾸기'],['0','처음대로']]],
+  ['파일',[['Ctrl+S','작업 파일 저장'],['Ctrl+O','작업 파일 열기'],['Ctrl+Shift+S','이미지 저장'],['Ctrl+Shift+C','텍스트로 복사 창'],['Ctrl+E','이미지 저장 설정']]],
+  ['보기',[['1 ~ 9','인물 고르기'],['0 · `','자료 전체 설정'],['[ · ]','이전 · 다음 인물'],['R','편집 ↔ 결과 보기'],['Tab','양쪽 패널 숨기기 / 보이기'],['Ctrl+휠 · Ctrl+ + / -','확대 · 축소'],['Ctrl+0','화면에 맞춤'],['Shift+0','실제 크기 (100%)'],['Space+끌기 · 가운데 버튼 끌기','화면 옮기기']]],
+  ['기타',[['? · F1','단축키 목록'],['Esc','창 닫기 · 글 입력 끝내기 · 선택 풀기']]]];
 function keysHtml(){return`<div class="keys">${KEYS.map(([g,a])=>`<div><div class="sub">${g}</div>${a.map(([k,l])=>`<div class="kr"><span>${l}</span><span class="kk">${k.split(' · ').map(x=>`<kbd>${x}</kbd>`).join('<i>또는</i>')}</span></div>`).join('')}</div>`).join('')}</div><p class="hint" style="margin-top:10px">단일 키 단축키는 텍스트 입력 중에는 동작하지 않으며, 한글 입력 상태에서도 사용할 수 있습니다. Mac에서는 Ctrl 대신 ⌘를 사용합니다.</p>`}
 const anyModal=()=>!$('#imgm').hidden||!$('#txm').hidden||!$('#newm').hidden||!$('#helpm').hidden||!$('#markm').hidden;
 let spaceDown=false;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.code,mod=e.ctrlKey||e.metaKey;
   const typing=!!(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'));
   const inCE=!!(e.target.closest&&e.target.closest('.ce'));
-  if(e.key==='Escape'){if(stkSel&&!typing&&!anyModal()){stkSel=null;renderPreview();renderPanel()}if(!$('#markm').hidden&&mk&&mk.sel>=0&&!typing){mk.sel=-1;renderMk();return}$('#markm').hidden=true;if(!$('#imgm').hidden)ieClose();$('#txm').hidden=true;$('#newm').hidden=true;$('#helpm').hidden=true;$('#com').hidden=true;closeMenus();if(pop){pop=null;renderPop()}if(pick){pick=null;document.body.classList.remove('picking');toast('스포이드를 껐습니다')}$('#expop').hidden=true;if(inCE)e.target.blur();return}
+  if(e.key==='Escape'){if(stkSel&&!typing&&!anyModal()){stkSel=null;renderPreview();renderPanel()}if(!$('#markm').hidden&&mk&&mk.sel>=0&&!typing){mk.sel=-1;renderMk();return}$('#markm').hidden=true;if(!$('#imgm').hidden)ieClose();$('#txm').hidden=true;$('#newm').hidden=true;$('#helpm').hidden=true;$('#com').hidden=true;closeMenus();if(pop){pop=null;renderPop()}if(pick){pick=null;document.body.classList.remove('picking');toast('스포이드를 껐습니다')}$('#expop').hidden=true;if(inCE||e.target.isContentEditable)e.target.blur();return}
   if(e.isComposing)return;
   if(mod&&!e.altKey){
     if(c==='KeyS'){e.preventDefault();act(e.shiftKey?'saveImg':'saveJSON',{dataset:{}});return}
     if(c==='KeyO'){e.preventDefault();act('loadJSON',{dataset:{}});return}
+    if(c==='KeyE'){e.preventDefault();act('exOpen',{dataset:{}});return}
+    if((c==='BracketLeft'||c==='BracketRight')&&!typing&&stkSel&&view==='edit'){e.preventDefault();const j=(S.stickers||[]).findIndex(k=>k.id===stkSel);if(j>=0)act('stkZ',{dataset:{k:j,d:c==='BracketRight'?1:-1}});return}
     if(c==='KeyC'&&e.shiftKey){e.preventDefault();act('txt',{dataset:{}});return}
     if(k==='='||k==='+'||k==='-'||k==='0'||c==='Equal'||c==='Minus'||c==='Digit0'||c==='NumpadAdd'||c==='NumpadSubtract'){e.preventDefault();act('zoom',{dataset:{v:(c==='Digit0'||k==='0')?'fit':(k==='-'||c==='Minus'||c==='NumpadSubtract')?'-':'+'}});return}
     if(anyModal()&&(c==='KeyZ'||c==='KeyY'||c==='KeyD'))return;
@@ -2262,10 +2268,18 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.code,mod=e.ctrlKe
     if(c==='KeyD'&&!typing){e.preventDefault();{const j=(S.stickers||[]).findIndex(k=>k.id===stkSel);if(j>=0&&view==='edit')return act('stkDup',{dataset:{k:j}})}if(tab==='doc')return toast('인물을 먼저 선택하세요');act('dupChar',{dataset:{i:tab}});return}
     return}
   if(!$('#markm').hidden&&!typing&&mk&&mk.sel>=0&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();act('mkDel',{dataset:{k:mk.sel}});return}
+  /* image editor: arrows pan, + / - zoom, F fit, 0 back to start */
+  if(ie&&!$('#imgm').hidden&&!typing){const sl=getP(ie.p);if(sl){const st=e.shiftKey?5:1;let hit=true;
+    if(e.key.startsWith('Arrow')){const cl=v=>Math.max(0,Math.min(100,v));if(e.key==='ArrowLeft')sl.px=cl(sl.px+st);else if(e.key==='ArrowRight')sl.px=cl(sl.px-st);else if(e.key==='ArrowUp')sl.py=cl(sl.py+st);else sl.py=cl(sl.py-st);ieApply()}
+    else if(e.key==='+'||e.key==='='||e.key==='-'){if(fitOf(sl)!=='cover')sl.fit='cover';sl.z=Math.max(1,Math.min(4,+((sl.z||1)*(e.key==='-'?.9:1.1)).toFixed(3)));renderIE();ieApply()}
+    else if(c==='KeyF')act('ieFit',{dataset:{v:fitOf(sl)==='cover'?'contain':'cover'}});
+    else if(c==='Digit0'||c==='Numpad0')act('ieReset',{dataset:{}});else hit=false;if(hit){e.preventDefault();return}}}
   if(typing||anyModal()||!$('#spop').hidden||!$('#expop').hidden)return;
   if(stkSel&&view==='edit'){const j=(S.stickers||[]).findIndex(k=>k.id===stkSel);if(j>=0){const k=S.stickers[j];
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();act('stkDel',{dataset:{k:j}});return}
     if(e.key.startsWith('Arrow')&&!e.altKey){e.preventDefault();const st=e.shiftKey?10:1;const dx=e.key==='ArrowLeft'?-st:e.key==='ArrowRight'?st:0,dy=e.key==='ArrowUp'?-st:e.key==='ArrowDown'?st:0;k.x+=dx;k.y+=dy;if(k.ax!=null){k.ax+=dx;k.ay+=dy}schedPrev();commitSoon();return}
+    if(c==='KeyH'){e.preventDefault();act('stkFlip',{dataset:{k:j}});return}
+    if(c==='Comma'||c==='Period'){e.preventDefault();k.rot=Math.max(-360,Math.min(360,(+k.rot||0)+(c==='Comma'?-1:1)*(e.shiftKey?15:5)));schedPrev();commitSoon();return}
     if(e.key==='Escape'){stkSel=null;renderPreview();return}}}
   if(e.key==='F1'||(e.key==='?'||(c==='Slash'&&e.shiftKey))){e.preventDefault();act('keys',{dataset:{}});return}
   if(e.altKey){if((e.key==='ArrowUp'||e.key==='ArrowDown')&&tab!=='doc'){e.preventDefault();act('moveChar',{dataset:{i:tab,d:e.key==='ArrowUp'?-1:1}})}return}
@@ -2273,10 +2287,16 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.code,mod=e.ctrlKe
   const n=S.chars.length;
   if(c==='Space'){if(!spaceDown){spaceDown=true;document.body.classList.add('pan')}e.preventDefault();return}
   if(/^Digit[1-9]$/.test(c)||/^Numpad[1-9]$/.test(c)){const i=+c.slice(-1)-1;if(i<n){e.preventDefault();act('tab',{dataset:{a:i}})}return}
+  if(c==='Digit0'&&e.shiftKey){e.preventDefault();zoom=1;fitZoom();return}
   if(c==='Digit0'||c==='Numpad0'||c==='Backquote'){e.preventDefault();act('tab',{dataset:{a:'doc'}});return}
   if(c==='BracketLeft'||c==='BracketRight'){e.preventDefault();const seq=['doc',...S.chars.map((_,i)=>i)];const j=(seq.indexOf(tab)+(c==='BracketRight'?1:-1)+seq.length)%seq.length;act('tab',{dataset:{a:seq[j]}});return}
   if(c==='KeyR'){e.preventDefault();act('view',{dataset:{v:view==='edit'?'clean':'edit'}});toast(view==='edit'?'편집 보기':'결과 보기 (저장될 모습)');return}
-  if(c==='KeyT'){e.preventDefault();act('stkAdd',{dataset:{}});return}
+  if(hovSlot&&view==='edit'&&(getP(hovSlot)||{}).img&&IM[getP(hovSlot).img]){const pth=hovSlot;
+    if(c==='KeyF'){e.preventDefault();act('slotFit',{dataset:{p:pth}});return}
+    if(c==='KeyL'){e.preventDefault();act('slotLock',{dataset:{p:pth}});return}
+    if(c==='KeyE'||e.key==='Enter'){e.preventDefault();act('imgEdit',{dataset:{p:pth}});return}}
+  if(c==='KeyT'){e.preventDefault();act(e.shiftKey?'stkText':'stkAdd',{dataset:{}});return}
+  if(c==='KeyB'){e.preventDefault();act('stkBox',{dataset:{}});return}
   if(c==='KeyN'){e.preventDefault();if(n>=12)return toast('인물은 최대 12명까지 추가할 수 있습니다');act('addChar',{dataset:{}});toast('인물을 추가했습니다');return}
   if(c==='Tab'&&!e.shiftKey){e.preventDefault();document.body.classList.toggle('zen');setTimeout(fitZoom,0);return}
 });
