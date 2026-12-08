@@ -1806,11 +1806,32 @@ const sck=k=>SCK.find(x=>x[0]===k)||SCK[0];
 /* back view is optional: on when chosen, or (if never chosen) when a mark sits on the back */
 const backOf=B=>B.back!=null?!!B.back:B.pts.some(p=>p.v==='b');
 function bodyOf(c){if(!c.body||typeof c.body!=='object')c.body={t:'f',pts:[]};c.body.pts=c.body.pts||[];return c.body}
+/* missing limb: everything inside the figure past the cut line, found by filling from just past the cut.
+   Arms and legs are separated from the torso by gaps in the outline, so the fill stays in one limb;
+   if it spreads into the torso (cut on the body or at the shoulder) we return null and keep the old mark. */
+const LCACHE=new Map();let LSVG=null;
+function lossRegion(t,b,x,y,r){const key=[t,b,x,y,r||0].join('|');if(LCACHE.has(key))return LCACHE.get(key);let res=null;
+  try{if(!LSVG){LSVG=document.createElementNS('http://www.w3.org/2000/svg','svg');LSVG.setAttribute('style','position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden');LSVG.innerHTML='<path/>';document.body.appendChild(LSVG)}
+    const P=LSVG.firstChild;P.setAttribute('d',bodyPath(t,b));const sp=LSVG.createSVGPoint();const inF=(a,c)=>{sp.x=a;sp.y=c;return P.isPointInFill(sp)};
+    /* a mark placed a little off the outline snaps to the nearest point inside it */
+    if(!inF(x,y)){let best=null;for(let d=.5;d<=6&&!best;d+=.5)for(let k=0;k<24;k++){const A=k/24*Math.PI*2,X=x+Math.cos(A)*d,Y=y+Math.sin(A)*d;if(inF(X,Y)){best=[X,Y];break}}if(!best){LCACHE.set(key,null);return null}x=best[0];y=best[1]}
+    const ra=(r||0)*Math.PI/180,cs=Math.cos(ra),sn=Math.sin(ra),nx=-sn,ny=cs;const side=(a,c)=>(a-x)*nx+(c-y)*ny;
+    const s=.5,W=Math.round(110/s),H=Math.round(232/s),seen=new Uint8Array(W*H);const ix=a=>Math.round(a/s),cx=i=>i*s;
+    const sx=x+nx*1.2,sy=y+ny*1.2;if(inF(sx,sy)){const q=[ix(sx)+ix(sy)*W];seen[q[0]]=1;let n=0,ok=true,mnx=1e9,mxx=-1e9;
+      while(q.length){const c=q.pop();n++;if(n>9000){ok=false;break}const i=c%W,j=(c/W)|0;mnx=Math.min(mnx,cx(i));mxx=Math.max(mxx,cx(i));
+        for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,bb=j+dj;if(a<0||bb<0||a>=W||bb>=H)continue;const id=a+bb*W;if(seen[id])continue;const A=cx(a),C=cx(bb);if(side(A,C)<=0||!inF(A,C))continue;seen[id]=1;q.push(id)}}
+      if(ok&&n>6&&!(mnx<48.5&&mxx>51.5)){let rects='';for(let j=0;j<H;j++){let i=0;while(i<W){if(!seen[i+j*W]){i++;continue}let e=i;while(e<W&&seen[e+j*W])e++;rects+=`<rect x="${(cx(i)-s/2).toFixed(2)}" y="${(cx(j)-s/2).toFixed(2)}" width="${((e-i)*s).toFixed(2)}" height="${(s+.06).toFixed(2)}"/>`;i=e}}
+        /* cut line: across the limb along the cut direction */
+        let a1=0,a2=0;while(a1<20&&inF(x-cs*(a1+.5),y-sn*(a1+.5)))a1+=.5;while(a2<20&&inF(x+cs*(a2+.5),y+sn*(a2+.5)))a2+=.5;a1+=1.4;a2+=1.4;
+        res={rects,cut:[x-cs*a1,y-sn*a1,x+cs*a2,y+sn*a2]}}}}catch(e){res=null}
+  LCACHE.set(key,res);return res}
+let BMB=null;
 function bodyMark(pt,k,sel,part){const[,,col]=sck(pt.k);const X=pt.x+(pt.v==='b'?110:0),Y=pt.y,l=pt.l||6;let g='';
   if(pt.k==='scar'){const n=Math.max(2,Math.round(l/2.2));let t='';for(let j=0;j<=n;j++){const u=-l/2+l*j/n;t+=`M${u.toFixed(2)} -1.3V1.3`}g=`<g transform="translate(${X} ${Y}) rotate(${pt.r||0})"><path d="M${-l/2} 0H${l/2}" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/><path d="${t}" stroke="${col}" stroke-width=".8"/></g>`}
   else if(pt.k==='mole')g=`<circle cx="${X}" cy="${Y}" r="${Math.max(.8,l*.16).toFixed(2)}" fill="${col}"/>`;
   else if(pt.k==='tat')g=`<circle cx="${X}" cy="${Y}" r="${(l*.6).toFixed(2)}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width=".7" stroke-dasharray="1.4 1"/>`;
   else if(pt.k==='burn')g=`<ellipse cx="${X}" cy="${Y}" rx="${(l*.7).toFixed(2)}" ry="${(l*.48).toFixed(2)}" transform="rotate(${pt.r||0} ${X} ${Y})" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width=".6"/>`;
+  else if(pt.k==='loss'&&BMB&&lossRegion(BMB.t==='m'?'m':'f',BMB.build,pt.x,pt.y,pt.r)){const L=lossRegion(BMB.t==='m'?'m':'f',BMB.build,pt.x,pt.y,pt.r),o=pt.v==='b'?110:0;g=`<path d="M${(L.cut[0]+o).toFixed(2)} ${L.cut[1].toFixed(2)}L${(L.cut[2]+o).toFixed(2)} ${L.cut[3].toFixed(2)}" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/><path d="M${(L.cut[0]+o).toFixed(2)} ${L.cut[1].toFixed(2)}L${(L.cut[2]+o).toFixed(2)} ${L.cut[3].toFixed(2)}" transform="translate(0 1.6)" stroke="${col}" stroke-width=".6" stroke-dasharray="1 1"/>`}
   else if(pt.k==='loss'){const w=l,h=l*.8;let hs='';for(let c=-h;c<w;c+=1.6){const x1=Math.max(0,c),y1=x1-c,x2=Math.min(w,c+h),y2=x2-c;if(x2>x1)hs+=`M${(x1-w/2).toFixed(2)} ${(y1-h/2).toFixed(2)}L${(x2-w/2).toFixed(2)} ${(y2-h/2).toFixed(2)}`}
     g=`<g transform="translate(${X} ${Y}) rotate(${pt.r||0})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#fff" fill-opacity=".88"/><path d="${hs}" stroke="${col}" stroke-width=".45"/><path d="M${-w/2} ${-h/2}H${w/2}" stroke="${col}" stroke-width="1.1" stroke-dasharray="1.6 1"/></g>`}
   else if(pt.k==='pier')g=`<circle cx="${X}" cy="${Y}" r="1.3" fill="#fff" stroke="${col}" stroke-width=".9"/>`;
@@ -1819,7 +1840,9 @@ function bodyMark(pt,k,sel,part){const[,,col]=sck(pt.k);const X=pt.x+(pt.v==='b'
   const num=`<text x="${X+ox}" y="${Y-2.6}" text-anchor="middle" font-size="6.6" font-weight="800" fill="${col}" stroke="#fff" stroke-width="1.6" paint-order="stroke" font-family="sans-serif">${k+1}</text>`;if(part==='num')return num;
   return`<g data-pt="${k}" class="bpt">${sel?`<circle cx="${X}" cy="${Y}" r="${(l*.6+3).toFixed(2)}" fill="none" stroke="#3d7fe6" stroke-width=".8" stroke-dasharray="2 1.4"/>`:''}<circle cx="${X}" cy="${Y}" r="${Math.max(4,l*.6+1).toFixed(2)}" fill="transparent"/>${g}${part==='mark'?'':num}</g>`}
 let BSEQ=0;
-function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==null?1.2:o.sw;const fig=(dx,lab,v)=>`<g transform="translate(${dx} 0)"><path d="${bodyPath(t,B.build)}" fill="${bg}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/><path d="${head(t)}" fill="${bg}" stroke="${ink}" stroke-width="${w}"/><path d="${ears(t)}" fill="none" stroke="${ink}" stroke-width="${w*.85}" stroke-linecap="round"/><path d="${BDET[v][t]}${v==='f'?bustDet(t,B.bust,B.build):''}" fill="none" stroke="${ink}" stroke-width="${w*.6}" stroke-linecap="round" opacity=".7"/>${v==='b'?`<path d="M50 40V96" stroke="${ink}" stroke-width=".5" stroke-dasharray="1.5 2" opacity=".45"/>`:''}${lab?`<text x="50" y="223" text-anchor="middle" font-size="8" font-weight="700" fill="${ink}" font-family="sans-serif">${lab}</text>`:''}</g>`;
+function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==null?1.2:o.sw;BMB=B;
+  const lossOf=v=>{const R=B.pts.filter(pt=>pt.k==='loss'&&pt.v===v).map(pt=>lossRegion(t,B.build,pt.x,pt.y,pt.r)).filter(Boolean);if(!R.length)return null;const id='bl'+(++BSEQ),rs=R.map(x=>x.rects).join('');return{id,defs:`<defs><mask id="${id}m" maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="250"><rect x="-10" y="-10" width="130" height="250" fill="#fff"/><g fill="#000">${rs}</g></mask><clipPath id="${id}c">${rs}</clipPath></defs>`}};
+  const fig=(dx,lab,v)=>{const LS=lossOf(v),mk=LS?` mask="url(#${LS.id}m)"`:'';return`<g transform="translate(${dx} 0)">${LS?LS.defs:''}<path d="${bodyPath(t,B.build)}" fill="${bg}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"${mk}/>${LS?`<path d="${bodyPath(t,B.build)}" fill="none" stroke="${ink}" stroke-width="${(w*.7).toFixed(2)}" stroke-dasharray="2.2 1.8" opacity=".5" clip-path="url(#${LS.id}c)"/>`:''}<path d="${head(t)}" fill="${bg}" stroke="${ink}" stroke-width="${w}"/><path d="${ears(t)}" fill="none" stroke="${ink}" stroke-width="${w*.85}" stroke-linecap="round"/><path d="${BDET[v][t]}${v==='f'?bustDet(t,B.bust,B.build):''}" fill="none" stroke="${ink}" stroke-width="${w*.6}" stroke-linecap="round" opacity=".7"${mk}/>${v==='b'?`<path d="M50 40V96" stroke="${ink}" stroke-width=".5" stroke-dasharray="1.5 2" opacity=".45"/>`:''}${lab?`<text x="50" y="223" text-anchor="middle" font-size="8" font-weight="700" fill="${ink}" font-family="sans-serif">${lab}</text>`:''}</g>`};
   const bk=backOf(B),vis=(pt)=>bk||pt.v!=='b',one=bk?'':' one';
   const Z=o.call?B.pts.map((pt,k)=>({pt,k})).filter(x=>x.pt.z&&vis(x.pt)):[];
   const F=bk?fig(0,'앞','f')+fig(110,'뒤','b'):fig(0,'','f');
