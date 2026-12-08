@@ -660,6 +660,29 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .sh .tail>.tgrp.mr .out>.oh{direction:rtl}.sh .tail>.tgrp.mr .out>.oh>*{direction:ltr;text-align:right}
 .tpre{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.tpre button{font-size:15px;padding:6px 12px;border-radius:9px;border:1px solid var(--line,#8884);background:none;color:inherit;cursor:pointer}.tpre button:hover{border-color:#ff3d9a}
 .gstops{flex-wrap:wrap;gap:6px}.gbar{display:block;width:100%;height:10px;border-radius:5px;flex:1 0 100%;order:-1}
+
+/* ==== scale pass: bigger elements, tighter space ====
+   type: name 46 · body 22 · label 16 · caption 17 · label column 124 */
+.sh{padding:48px 48px 36px;--lc:112px;--lg:20px}
+.sh .grid{gap:40px}.sh .sh-top{margin-bottom:32px;padding-bottom:20px}
+.sh .cu.p,.sh .cu.w>.L,.sh .cu.w>.R{gap:26px}.sh .bl2{gap:22px}
+.sh .badge{width:56px;height:56px;font-size:27px;border-radius:14px}
+.sh .hd+.stl,.sh :is(.hd,.stl)+.tags{margin-left:70px}.sh .cu.mr .hd+.stl,.sh .cu.mr :is(.hd,.stl)+.tags{margin-left:0;margin-right:70px}
+.sh .hd+.stl{font-size:21px;margin-top:-14px}.sh :is(.hd,.stl)+.tags{font-size:19px;margin-top:-16px}.sh .n2{font-size:18px}
+.sh .crw .d,.sh .blk li,.sh .kvl .ce,.sh .blk.memo p,.sh .must .ce,.sh .oh .onote{font-size:22px;line-height:1.5}
+.sh .blk ul{gap:6px}.sh .ctab{gap:10px}
+.sh .blk h4 .ce,.sh .kvl b,.sh .must b,.sh .oh .on .ce{font-size:18px;line-height:33px;letter-spacing:.04em}
+.sh .chip{height:46px;font-size:16.5px;border-radius:10px}.sh .chip .ce{font-size:15.5px;font-weight:800;letter-spacing:.02em}
+.sh .cap,.sh .eht,.sh .faces .fc>span{font-size:17px}.sh .eh>div{font-size:18px}.sh .eh svg.acc{height:110px}
+.sh .cdot{font-size:19px}
+.sh .story{font-size:21px;line-height:1.65}.sh .hch{font-size:18px}.sh .hcmp{font-size:16px}
+.sh .arr .pl{font-size:19px;padding:7px 18px}.sh .gl .pl{font-size:16px;max-width:190px}
+.sh .arr{min-height:52px}.sh .arr .ln{top:25px}.sh .arr .ah{top:19px}
+.sh .rleg li{font-size:18px}
+.sh .sh-kw{font-size:24px}.sh .sh-foot,.sh .sh-note{font-size:17px}
+.sh .mid{gap:26px}.sh .imgs{gap:14px}.sh .imgs>.side{gap:12px}
+.sh .tail{margin-top:30px}.sh .tail:not(.inmid){padding-top:24px}
+.sh .tail:not(.inmid) .oimgs .slot{height:330px!important}
 </style>
 </head>
 <body>
@@ -1062,7 +1085,7 @@ const tx=v=>String(v||'').trim();
 function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=heroIdx(c);const rest=c.images.map((s,k)=>({s,k})).filter(o=>o.k!==h);const P={};
   P.hd=`<div class="hd" data-opt><span class="badge tf">${ed(p+'.label',c.label,'A')}</span><div class="nm">${ed(p+'.name',c.name,'캐릭터 이름','span','n1 tf')}${ed(p+'.en',c.en,'English name','span','n2')}</div></div>`;
   P.stl=`${H.stats?'':`<div class="stl" data-opt>${c.stats.map((s,j)=>`<span class="sv" data-need=".v"><i class="sep">/</i>${ed(`${p}.stats.${j}.v`,s.v,s.k||'값','span','v sv-ce')}${isNum(s.v)&&unitOf(s.k)?`<i class="unit">${esc(unitOf(s.k))}</i>`:''}</span>`).join('')}${edit?`<button class="eo ad" data-act="pop" data-k="stat" data-i="${i}" title="프로필 항목 추가">+</button>`:''}</div>`}`;
-  {const L=[...tx(c.name)].length;const fs=L<=6?38:L<=9?33:L<=12?28:24;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
+  {const L=[...tx(c.name)].length;const fs=L<=6?46:L<=9?40:L<=12?34:29;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
   P.tags=`<div class="tags" data-opt>${ed(p+'.tags',c.tags,'#해시태그 #성격')}</div>`;
   const th=rest.filter(o=>o.s.role==='main'||o.s.role==='face');
   P.thumbs=th.length?`<div class="thumbs" data-opt>${th.map(o=>fig(o.s,`${p}.images.${o.k}`)).join('')}</div>`:'';
@@ -1072,7 +1095,7 @@ function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=he
   {const FL=fg.filter(o=>o.s.role==='full'),SD=fg.filter(o=>o.s.role==='sd');const one=(L,h,cls)=>L.length?`<div class="figs ${cls}" data-opt>${L.map(o=>fig(o.s,`${p}.images.${o.k}`,{h,fig:1})).join('')}</div>`:'';
     P.figs=fg.length?`<div class="figw" data-opt>${one(FL,kind==='w'?640:kind==='p'?780:600,'fullb')}${one(SD,210,'')}</div>`:''}
   P.must=`<div class="must" data-opt><b>필수</b>${ed(p+'.must',c.must,'꼭 지켜야 할 특징')}</div>`;
-  const FC=c.faces||[];P.expr=`<div class="kvl" data-opt><b>표정</b>${FC.length?`<div class="faces" data-keep data-accp="face" data-i="${i}" title="눌러서 표정 고치기">${FC.map(f=>`<div class="fc">${faceSVG(f,54)}${tx(f.l)?`<span>${esc(f.l)}</span>`:''}</div>`).join('')}</div>`:(edit?`<button class="eo ad" data-act="faceOpen" data-i="${i}">+ 표정 그림</button>`:'')}${ed(p+'.expr',c.expr,FC.length?'표정 설명 (선택)':'기본 표정')}</div>`;
+  const FC=c.faces||[];P.expr=`<div class="kvl" data-opt><b>표정</b>${FC.length?`<div class="faces" data-keep data-accp="face" data-i="${i}" title="눌러서 표정 고치기">${FC.map(f=>`<div class="fc">${faceSVG(f,68)}${tx(f.l)?`<span>${esc(f.l)}</span>`:''}</div>`).join('')}</div>`:(edit?`<button class="eo ad" data-act="faceOpen" data-i="${i}">+ 표정 그림</button>`:'')}${ed(p+'.expr',c.expr,FC.length?'표정 설명 (선택)':'기본 표정')}</div>`;
   const A=accOf(c),ink=CT.v.ssub,bg=CT.v.box;
   {const B=bodyOf(c),has=B.pts.length||bodyNote(B);const small=edit?`<div class="bodyc" data-opt data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 표시">${bodySVG(c,CT.v.sink,bg)}<span class="eht eo">흉터 · 점 · 결손 위치<br>눌러서 표시</span><button class="eo bhide" data-act="bodyHide" title="흉터·점 칸 숨기기">숨기기</button></div>`:'';
     P.body=has||kind==='n'?'':small;
