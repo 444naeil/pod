@@ -808,6 +808,7 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 #rzh::before{content:'';position:absolute;inset:5px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;border-radius:0 0 3px 0}
 #rzh[data-w]::after{content:attr(data-w);position:absolute;left:28px;top:0;white-space:nowrap;font:600 12px/22px sans-serif;color:#fff;background:#222c;padding:0 7px;border-radius:6px}
 body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
+#errbox{position:fixed;z-index:9999;left:50%;bottom:24px;transform:translateX(-50%);max-width:560px;background:#2a1418;color:#fff;border:1px solid #ff5a7a;border-radius:10px;padding:14px 16px;font:13px/1.5 sans-serif;box-shadow:0 6px 24px #0008}#errbox .em{margin:6px 0 10px;padding:6px 8px;background:#0005;border-radius:6px;font:12px/1.4 monospace;word-break:break-all;user-select:text}#errbox .eb{display:flex;gap:6px;margin-bottom:6px}#errbox button{background:#ff5a7a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}#errbox small{opacity:.7}
 </style>
 </head>
 <body>
@@ -1136,7 +1137,7 @@ const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('commissi
   async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
 let st,saveWarned=false;const saveFail=()=>{if(saveWarned)return;saveWarned=true;toast('자동 저장에 실패했습니다 · 파일 메뉴에서 작업 파일로 저장하세요')};
 const svst=t=>{const el=$('#svst');if(el){el.textContent=t;el.classList.toggle('bad',t.startsWith('자동 저장 안'))}};
-function saveNow(){clearTimeout(st);try{return DB.set('doc-v2',{S,IM:usedImgs(),FONTS}).then(()=>{saveWarned=false;const d=new Date();svst(`자동 저장됨 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)},()=>{svst('자동 저장 안 됨');saveFail()})}catch(e){svst('자동 저장 안 됨');saveFail()}}
+let noSave=0;function saveNow(){clearTimeout(st);if(noSave){svst('자동 저장 멈춤 · 저장된 작업 보호 중');return Promise.resolve()}try{return DB.set('doc-v2',{S,IM:usedImgs(),FONTS}).then(()=>{saveWarned=false;const d=new Date();svst(`자동 저장됨 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)},()=>{svst('자동 저장 안 됨');saveFail()})}catch(e){svst('자동 저장 안 됨');saveFail()}}
 function save(){clearTimeout(st);svst('저장 중…');st=setTimeout(saveNow,700);coSoon()}
 const flush=()=>{if(ct){commit()}if(st)saveNow()};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 
@@ -1284,7 +1285,7 @@ function rzApply(root){const Z=S.rz||{};
   root.querySelectorAll('.slot[data-sid]').forEach(sl=>{if(!sl.dataset.sid)return;const k='i:'+sl.dataset.sid;sl.dataset.rz=k;if(Z[k])rzSet(sl,Z[k])});
   root.querySelectorAll('.bodyb[data-i] .bbw>svg,.bodyc[data-i]>svg').forEach(sv=>{const c=S.chars[+sv.closest('[data-i]').dataset.i];if(!c||!c.id)return;const k='b:'+c.id;sv.dataset.rz=k;if(Z[k])rzSet(sv,Z[k])});
   root.querySelectorAll('.hcmp>svg').forEach(sv=>{sv.dataset.rz='h';if(Z.h)rzSet(sv,Z.h)})}
-function layoutFix(root){if(!root)return;rzApply(root);soloCols(root);drawArts(root);topSync(root);sideSync(root);imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+function layoutFix(root){if(!root)return;[rzApply,soloCols,drawArts,topSync,sideSync,imgsSync,midFill].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -1966,7 +1967,12 @@ function renderEx(){const e=S.ex;$('#expop').innerHTML=`<div><div class="lb">형
   <div><div class="lb">배경</div>${e.fmt==='jpg'?'<p class="hint" style="margin:0">투명 배경은 PNG·WEBP에서만 지원됩니다.</p>':segs('ex.bg',[['fill','배경색 포함'],['clear','투명']],e.bg||'fill')}</div>
   <div class="hint" id="exSize" style="margin:0"></div><button class="pri" data-act="saveImg">이 설정으로 저장</button>`;renderExSize()}
 function renderExSize(){const el=$('#exSize'),sh=$('#sheet');if(!el||!sh)return;const sc=+S.ex.scale||2;const N=+S.ex.parts||4;el.textContent=S.ex.range==='one'?`${(S.chars[typeof tab==='number'?tab:0]||{}).name||'첫 인물'} 한 명만 저장합니다`:S.ex.range==='pair'?'제목과 가운데 페어 부분(페어 그림·관계·서사·키 비교)만 저장합니다':S.ex.range==='each'?`인물 ${S.chars.length}명을 각각 한 장씩 저장합니다`:S.ex.range==='split'?`${N}장 · 한 장 약 ${Math.round(sh.offsetWidth*sc)} × ${Math.round(sh.offsetHeight*sc/N)}px`:`약 ${Math.round(sh.offsetWidth*sc)} × ${Math.round(sh.offsetHeight*sc)}px`}
-function renderAll(){[S.font,S.tfont].forEach(ensureFont);renderPanel();renderPreview();renderEx();renderPop();renderChrome();$('#vEdit').classList.toggle('on',view==='edit');$('#vClean').classList.toggle('on',view!=='edit')}
+/* one failing part must never blank the whole app: each part renders on its own and errors are shown */
+let bootErrShown=0;function bootErr(e){try{console.error(e);if(bootErrShown++)return;let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';document.body.appendChild(b)}
+  b.innerHTML='<b>화면 일부를 그리다 오류가 났습니다</b><div class="em"></div><div class="eb"><button data-x="rz">크기 조절 초기화</button><button data-x="reload">새로고침</button><button data-x="close">닫기</button></div><small>작업 내용은 그대로 저장되어 있습니다. 계속되면 위 오류 문구를 알려 주세요.</small>';b.querySelector('.em').textContent=String(e&&e.message||e)+(e&&e.stack?' @ '+(e.stack.split('\n')[1]||'').trim():'');
+  b.onclick=ev=>{const x=ev.target.dataset&&ev.target.dataset.x;if(!x)return;if(x==='rz'){S.rz={};commit();saveNow();bootErrShown=0;b.remove();renderAll()}else if(x==='reload'){flush();location.reload()}else{b.remove()}}}catch(_){}}
+addEventListener('error',e=>{if(e.error instanceof Error&&!/ResizeObserver/.test(e.message))bootErr(e.error)});
+function renderAll(){[()=>[S.font,S.tfont].forEach(ensureFont),renderPanel,renderPreview,renderEx,renderPop,renderChrome].forEach(f=>{try{f()}catch(e){bootErr(e)}});$('#vEdit').classList.toggle('on',view==='edit');$('#vClean').classList.toggle('on',view!=='edit')}
 
 /* actions */
 function remapRels(fn){S.rels=S.rels.map(r=>({...r,a:fn(r.a),b:fn(r.b)})).filter(r=>r.a>=0&&r.b>=0&&r.a!==r.b)}
@@ -2628,9 +2634,9 @@ async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!a
   if(inv.length>=6){let cur='';try{cur=localStorage.getItem('cs-room')||''}catch(e){}if(cur!==inv){if(cur){try{localStorage.removeItem('cs-room')}catch(e){}}$('#com').hidden=false;coRender();const i=$('#coIn');if(i){i.value=inv;i.focus();i.closest('.cojoin').classList.add('hl')}toast('초대 링크로 열었습니다 · 참여를 누르면 함께 편집합니다');return}}try{c=localStorage.getItem('cs-room')||''}catch(e){}if(!c||!/^[A-Z0-9]{6,12}$/.test(c)||!await coCaps())return;
   if(CO.p2){CO.code=c;CO.sent={};try{CO.sent=JSON.parse(localStorage.getItem('cs-sent-'+c)||'{}')}catch(e){}CO.err='다시 연결하는 중…';coStat();const go=()=>CO.fb.start(c,'auto').then(()=>{if(CO.code!==c)return;CO.err='';coSub()},e=>{if(CO.code!==c)return;CO.err=String(e)+' · 잠시 후 다시 시도합니다';coStat();setTimeout(go,10000)});go();return}CO.code=c;coSub()}
 async function start(){try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null;try{d=await DB.get('doc-v2')}catch(e){}
-  if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS)await regFont(k,FONTS[k])}else sample();
+  if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){try{FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS){try{await regFont(k,FONTS[k])}catch(e){}}}catch(e){noSave=1;bootErr(e);sample()}}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
-  lastSnap=snap();renderAll();coBoot();try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
+  lastSnap=snap();renderAll();try{coBoot()}catch(e){bootErr(e)}try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
 start();
 }
 </script>
