@@ -1962,19 +1962,68 @@ function fbAdapt(F){const docs=val=>Object.keys(val||{}).sort().map(k=>{const v=
       return()=>{con.off('value',c1);all.off('value',c2);me.remove().catch(()=>{})}}}}
 const CO={fb:null,peers:0,pres:null,db:null,as:null,code:'',tab:uid(),sent:{},rx:{},unsub:null,ready:false,busy:false,again:false,t:0,last:0,err:'',ok:null,prev:false};
 const coPath=k=>`rooms/${CO.code}/p${k?'/'+k:''}`;
+/* no-server mode (GitHub Pages): browsers connect directly (PeerJS); whoever is online first relays for the others */
+const hsh=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const hAll=o=>{const r={};for(const k in o)r[k]=hsh(o[k]);return r};
+let pjP=null;const pjLoad=()=>pjP||(pjP=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>r(window.Peer);s.onerror=()=>{pjP=null;j()};document.head.appendChild(s)}));
+function p2Adapt(){const X={peer:null,host:false,hc:null,conns:new Set(),store:{},imgs:{},subs:new Set(),wait:{},acks:{},code:'',n:1,pres:null,live:false,ready:null,gen:0,seen:0,hb:0};
+  const hid=c=>'kkotturi-sheet-'+c,KEY=/^(base|c\d{1,2})$/;
+  const snapOf=keys=>{const docs=Object.keys(X.store).sort().map(k=>({id:k,exists:true,data:()=>X.store[k],metadata:{fromCache:false,hasPendingWrites:false}}));const ch=docs.filter(d=>keys.includes(d.id)).map(d=>({type:'modified',doc:d}));return{docs,empty:!docs.length,size:docs.length,docChanges:()=>ch,metadata:{fromCache:false,hasPendingWrites:false}}};
+  const emit=keys=>X.subs.forEach(f=>{try{f(snapOf(keys))}catch(e){console.error(e)}});
+  const bc=(m,skip)=>X.conns.forEach(c=>{if(c!==skip&&c.open)try{c.send(m)}catch(e){}});
+  const npush=()=>{X.n=X.conns.size+1;bc({t:'n',n:X.n});X.pres&&X.pres(X.n)};
+  const okA=a=>typeof a==='string'&&/^[\w-]{1,40}$/.test(a);
+  const ack=(c,m)=>{if(m.id)try{c.send({t:'ack',id:m.id})}catch(e){}};
+  const onHost=(c,m)=>{if(!m||typeof m!=='object')return;c._seen=Date.now();if(m.t==='set'&&KEY.test(m.k)&&m.v&&typeof m.v.j==='string'){X.store[m.k]=m.v;bc({t:'set',k:m.k,v:m.v},c);emit([m.k]);ack(c,m)}
+    else if(m.t==='del'&&KEY.test(m.k)){delete X.store[m.k];bc({t:'del',k:m.k},c);emit([]);ack(c,m)}
+    else if(m.t==='img'&&okA(m.a)&&okImg(m.u)){X.imgs[m.a]=m.u;bc({t:'img',a:m.a,u:m.u},c);X.wait[m.a]&&X.wait[m.a](m.u);ack(c,m)}
+    else if(m.t==='img?'&&okA(m.a)&&X.imgs[m.a])c.send({t:'img',a:m.a,u:X.imgs[m.a]})};
+  const onCli=m=>{if(!m||typeof m!=='object')return;X.seen=Date.now();if(m.t==='ack'){const f=X.acks[m.id];if(f){delete X.acks[m.id];f()}return}if(m.t==='all'&&m.store&&typeof m.store==='object'){X.store={};for(const k in m.store)if(KEY.test(k))X.store[k]=m.store[k];X.live=true;emit(Object.keys(X.store));if(X.ready){const r=X.ready;X.ready=null;r()}}
+    else if(m.t==='set'&&KEY.test(m.k)&&m.v&&typeof m.v.j==='string'){X.store[m.k]=m.v;emit([m.k])}else if(m.t==='del'&&KEY.test(m.k)){delete X.store[m.k];emit([])}
+    else if(m.t==='img'&&okA(m.a)&&okImg(m.u)){X.imgs[m.a]=m.u;X.wait[m.a]&&X.wait[m.a](m.u)}else if(m.t==='n'&&m.n>0){X.n=m.n;X.pres&&X.pres(m.n)}};
+  const lost=g=>{if(g!==X.gen||!X.live)return;X.live=false;X.hc=null;if(!CO.code)return;CO.err='상대와 연결이 끊겼습니다 · 다시 연결하는 중…';coStat();
+    setTimeout(()=>{if(!CO.code||g!==X.gen)return;X.start(CO.code,'auto').then(()=>{CO.err='';coStat();coSoon()},e=>{CO.err=String(e);coStat()})},700+Math.random()*2000)};
+  X.build=async()=>{for(const id in IM){const m=IM[id];if(m.a&&m.ar===X.code&&m.src!==BLANK)X.imgs[m.a]=m.src}const P=coParts(),n=S.chars.length,st={};
+    for(const k in P)st[k]={j:P[k],im:await coImgs(coImgIds(k)),n,by:CO.tab,t:Date.now()};X.store=st;for(const k in P)CO.sent[k]=hsh(P[k])};
+  const beat=g=>{clearInterval(X.hb);X.hb=setInterval(()=>{if(g!==X.gen){clearInterval(X.hb);return}const now=Date.now();
+      if(X.host){X.conns.forEach(c=>{if(now-(c._seen||now)>15000){X.conns.delete(c);try{c.close()}catch(e){}npush()}});bc({t:'p'})}
+      else if(X.live&&X.hc){try{X.hc.send({t:'p'})}catch(e){}if(now-X.seen>12000){try{X.hc.close()}catch(e){}lost(g)}}},4000)};
+  X.start=(code,mode)=>new Promise(async(res,rej)=>{const g=++X.gen;beat(g);X.seen=Date.now();try{X.peer&&X.peer.destroy()}catch(e){}X.conns.clear();X.code=code;X.live=false;X.host=false;let Peer;
+    try{Peer=await pjLoad()}catch(e){return rej('연결 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요')}
+    const asClient=()=>{const p=new Peer();X.peer=p;let ok=false;const fail=()=>{if(ok||g!==X.gen)return;ok=true;try{p.destroy()}catch(e){}mode==='join'?rej('초대한 사람이 지금 접속해 있지 않습니다. 상대가 자료를 열어 둔 상태에서 참여하세요'):asHost()};
+      const to=setTimeout(fail,12000);
+      p.on('open',()=>{const c=p.connect(hid(code),{reliable:true});X.hc=c;c.on('open',()=>{X.host=false;X.ready=()=>{ok=true;clearTimeout(to);res('client')}});c.on('data',onCli);c.on('close',()=>lost(g));c.on('error',()=>{})});
+      p.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(to);fail()}else if(!ok&&/network|server|socket|browser|webrtc/.test(e.type||'')){ok=true;clearTimeout(to);rej('연결하지 못했습니다. 네트워크를 확인하세요')}});
+      p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})};
+    const asHost=()=>{const p=new Peer(hid(code));X.peer=p;let up=false;
+      p.on('open',async()=>{if(up)return;up=true;X.host=true;try{await X.build()}catch(e){}X.live=true;res('host')});
+      p.on('connection',c=>{c.on('open',()=>{c._seen=Date.now();X.conns.add(c);c.send({t:'all',store:X.store});npush()});c.on('data',m=>onHost(c,m));c.on('close',()=>{X.conns.delete(c);npush()});c.on('error',()=>{})});
+      p.on('error',e=>{if(e.type==='unavailable-id'){try{p.destroy()}catch(x){}if(mode==='create')rej('taken');else asClient()}else if(!up&&/network|server|socket|browser|webrtc/.test(e.type||''))rej('연결 서버에 닿지 못했습니다. 네트워크를 확인하세요')});
+      p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})};
+    mode==='join'?asClient():asHost()});
+  X.stop=()=>{X.gen++;clearInterval(X.hb);X.live=false;X.subs.clear();try{X.peer&&X.peer.destroy()}catch(e){}X.peer=null;X.hc=null;X.conns.clear();X.store={};X.imgs={};X.n=1};
+  const send=m=>{if(X.host){bc(m);return Promise.resolve()}if(!X.live||!X.hc||!X.hc.open)return Promise.reject({code:'unavailable'});const id=uid();
+    return new Promise((r,j)=>{X.acks[id]=r;try{X.hc.send(Object.assign({},m,{id}))}catch(e){delete X.acks[id];return j({code:'unavailable'})}setTimeout(()=>{if(X.acks[id]){delete X.acks[id];j({code:'unavailable'})}},m.t==='img'?30000:8000)})};
+  X.db={doc:p=>{const k=p.split('/').pop();return{set:async d=>{X.store[k]=d;if(X.host)emit([k]);await send({t:'set',k,v:d})},delete:async()=>{delete X.store[k];await send({t:'del',k})}}},
+    collection:()=>({onSnapshot:next=>{X.subs.add(next);setTimeout(()=>{if(X.subs.has(next)&&(X.live||Object.keys(X.store).length))next(snapOf(Object.keys(X.store)))},0);return()=>X.subs.delete(next)},limit:()=>({get:async()=>snapOf([])})})};
+  X.as={upload:async bl=>{const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(bl)});const a=uid();X.imgs[a]=u;await send({t:'img',a,u});return{id:a}}};
+  X.img=a=>X.imgs[a]?Promise.resolve(X.imgs[a]):new Promise(r=>{if(X.host||!X.live)return r(null);X.wait[a]=u=>{delete X.wait[a];r(u)};try{X.hc.send({t:'img?',a})}catch(e){}setTimeout(()=>{if(X.wait[a]){delete X.wait[a];r(null)}},30000)});
+  X.presence=(code,fn)=>{X.pres=fn;fn(X.n);return()=>{X.pres=null}};
+  return X}
 async function coCaps(){if(CO.ok!==null)return CO.ok;CO.ok=false;try{if(window.claude&&claude.use){CO.db=await claude.use('db');CO.as=await claude.use('assets');CO.ok=!!CO.db}}catch(e){}
-  if(!CO.ok&&FB_CFG){try{const A=fbAdapt(await fbLoad());CO.db=A.db;CO.as=A.as;CO.fb=A;CO.ok=true}catch(e){CO.ok=null;return false}}return CO.ok}
+  if(!CO.ok&&FB_CFG){try{const A=fbAdapt(await fbLoad());CO.db=A.db;CO.as=A.as;CO.fb=A;CO.ok=true}catch(e){CO.ok=null;return false}}
+  if(!CO.ok&&!(window.claude&&claude.use)){const A=p2Adapt();CO.db=A.db;CO.as=A.as;CO.fb=A;CO.p2=true;CO.ok=true}return CO.ok}
 const coImgIds=k=>{const o=[];const add=s=>{if(s&&s.img&&IM[s.img])o.push(s.img)};if(k==='base'){S.pairImgs.forEach(add);(S.stickers||[]).forEach(add)}else{const c=S.chars[+k.slice(1)];if(c){c.images.forEach(add);(c.outfits||[]).forEach(f=>f.images.forEach(add))}}return[...new Set(o)]};
 function coParts(){const b=Object.assign({},S);delete b.chars;delete b.ex;const o={base:JSON.stringify(b)};S.chars.forEach((c,i)=>o['c'+i]=JSON.stringify(c));return o}
 async function coImgs(ids){const o={};for(const id of ids){const m=IM[id];if(!m)continue;if(!m.a&&/^\/_blob\//.test(m.src))m.a=m.src.slice(7);
   if(!m.a||(CO.fb&&m.ar!==CO.code&&m.src!==BLANK)){if(!CO.as)throw{code:'noasset'};const bl=await (await fetch(m.src)).blob();const r=await CO.as.upload(bl);m.a=r.id;m.ar=CO.code}o[id]={a:m.a,w:m.w,h:m.h,alpha:!!m.alpha}}return o}
 const coSoon=()=>{if(!CO.code)return;clearTimeout(CO.t);CO.t=setTimeout(coPush,800)};
 async function coPush(){if(!CO.code||!CO.ready)return;if(CO.busy){CO.again=true;return}CO.busy=true;coStat();const code=CO.code;
-  try{const P=coParts(),n=S.chars.length;for(const k in P){if(P[k]===CO.sent[k])continue;const im=await coImgs(coImgIds(k));if(CO.code!==code)return;
-      await CO.db.doc(coPath(k)).set({j:P[k],im,n,by:CO.tab,t:Date.now()});CO.sent[k]=P[k]}
+  try{const P=coParts(),n=S.chars.length;for(const k in P){const h=hsh(P[k]);if(h===CO.sent[k])continue;const im=await coImgs(coImgIds(k));if(CO.code!==code)return;
+      await CO.db.doc(coPath(k)).set({j:P[k],im,n,by:CO.tab,t:Date.now()});CO.sent[k]=h}
     for(const k in CO.sent)if(!(k in P)){await CO.db.doc(coPath(k)).delete();delete CO.sent[k]}
-    CO.err='';CO.last=Date.now()}
-  catch(e){CO.err=e&&e.code==='noasset'?'이미지를 올릴 권한이 없습니다. 편집자로 초대받아야 합니다.':e&&e.code==='invalid_argument'?'이 자료를 고칠 권한이 없습니다. 주인에게 편집자로 초대해 달라고 하세요.':e&&e.code==='quota_exceeded'?'공동 작업 저장 공간이 가득 찼습니다.':'공동 작업 저장에 실패했습니다. 잠시 후 다시 시도합니다.';if(!e||!/invalid|noasset|quota/.test(e.code||''))CO.again=true;toast(CO.err)}
+    CO.err='';CO.last=Date.now();coKeep()}
+  catch(e){CO.err=e&&e.code==='noasset'?'이미지를 올릴 권한이 없습니다. 편집자로 초대받아야 합니다.':e&&e.code==='invalid_argument'?'이 자료를 고칠 권한이 없습니다. 주인에게 편집자로 초대해 달라고 하세요.':e&&e.code==='quota_exceeded'?'공동 작업 저장 공간이 가득 찼습니다.':'공동 작업 저장에 실패했습니다. 잠시 후 다시 시도합니다.';if(!e||!/invalid|noasset|quota/.test(e.code||''))CO.again=true;if(CO.p2&&e&&e.code==='unavailable')CO.err='상대와 연결이 끊겼습니다 · 다시 연결하는 중…';else toast(CO.err)}
   finally{CO.busy=false;coStat();if(CO.again){CO.again=false;setTimeout(coSoon,1500)}}}
 const coFetch=(id,a)=>{const code=CO.code;CO.fb.img(a).then(u=>{if(okImg(u)&&IM[id]&&CO.code===code){IM[id].src=u;clearTimeout(CO.rp);CO.rp=setTimeout(()=>{renderPreview();saveNow()},200)}}).catch(()=>{})};
 const coIM=im=>{for(const id in im||{}){const v=im[id];if(!/^[\w-]+$/.test(id)||!v||!/^[\w.-]+$/.test(v.a||''))continue;
@@ -1983,30 +2032,33 @@ function coPatch(T,k,j,n){const v=JSON.parse(j);if(k==='base'){const ch=T.chars|
   const i=+k.slice(1);if(T.chars&&i<T.chars.length)T.chars[i]=v;return T}
 function coOnSnap(sn){const first=!CO.ready;if(first&&sn.empty&&!sn.metadata.fromCache){toast('초대 코드에 해당하는 자료가 없습니다');coLeave(true);return}
   const docs=first?sn.docs.map(d=>({doc:d})):sn.docChanges().filter(c=>c.type!=='removed');if(!docs.length&&!first)return;
-  let T=JSON.parse(snap()),touched=[];const local=first?{}:coParts();
+  let T=JSON.parse(snap()),touched=[];const fresh=first&&!Object.keys(CO.sent).length,local=fresh?{}:hAll(coParts());
   const order=docs.slice().sort((a,b)=>a.doc.id==='base'?-1:b.doc.id==='base'?1:0);
   for(const{doc}of order){const k=doc.id,v=doc.data();if(!v||typeof v.j!=='string'||!/^(base|c\d{1,2})$/.test(k))continue;CO.rx[k]=v;coIM(v.im);
-    if(!first){if(v.by===CO.tab)continue;if(local[k]!==undefined&&local[k]!==CO.sent[k])continue}
+    if(!fresh){if(!first&&v.by===CO.tab)continue;if(local[k]!==undefined&&(local[k]!==CO.sent[k]||hsh(v.j)===local[k]))continue}
     try{T=coPatch(T,k,v.j,v.n);touched.push([k,v])}catch(e){}}
   if(first){CO.ready=!sn.metadata.fromCache;if(sn.metadata.fromCache)CO.ready=false}
-  if(!touched.length){if(CO.ready)coSoon();return}
-  S=sanitize(T);const P=coParts();touched.forEach(([k])=>CO.sent[k]=P[k]);if(first)CO.sent=Object.assign({},P);
+  if(!touched.length){if(CO.ready)coSoon();coKeep();return}
+  S=sanitize(T);const P=hAll(coParts());touched.forEach(([k])=>CO.sent[k]=P[k]);if(fresh)CO.sent=P;coKeep();
   const fix=s=>{try{let X=JSON.parse(s);touched.forEach(([k,v])=>X=coPatch(X,k,v.j,v.n));return JSON.stringify(sanitize(X))}catch(e){return s}};
-  if(first){hist.length=0;fut.length=0}else{for(let i=0;i<hist.length;i++)hist[i]=fix(hist[i]);for(let i=0;i<fut.length;i++)fut[i]=fix(fut[i])}
-  lastSnap=snap();fixTab();const pk=tab==='doc'?'base':'c'+tab;if(first||touched.some(([k])=>k===pk||k==='base'))renderAll();else{renderPreview();renderPop();renderChrome()}saveNow();if(sn.metadata&&!sn.metadata.fromCache){CO.ready=true;CO.last=Date.now()}coStat()}
-function coSub(){if(CO.unsub)CO.unsub();CO.ready=false;CO.sent={};CO.rx={};const code=CO.code;let tm=setTimeout(()=>{if(CO.code===code&&!CO.ready){CO.err='공동 작업 서버에 연결하지 못했습니다';coStat()}},10000);
+  if(fresh){hist.length=0;fut.length=0}else{for(let i=0;i<hist.length;i++)hist[i]=fix(hist[i]);for(let i=0;i<fut.length;i++)fut[i]=fix(fut[i])}
+  lastSnap=snap();fixTab();const pk=tab==='doc'?'base':'c'+tab;if(fresh||touched.some(([k])=>k===pk||k==='base'))renderAll();else{renderPreview();renderPop();renderChrome()}saveNow();if(sn.metadata&&!sn.metadata.fromCache){CO.ready=true;CO.last=Date.now()}coStat()}
+const coKeep=()=>{try{if(CO.code)localStorage.setItem('cs-sent-'+CO.code,JSON.stringify(CO.sent))}catch(e){}};
+function coSub(){if(CO.unsub)CO.unsub();CO.ready=false;CO.rx={};const code=CO.code;try{CO.sent=Object.assign(JSON.parse(localStorage.getItem('cs-sent-'+code)||'{}'),CO.sent)}catch(e){}let tm=setTimeout(()=>{if(CO.code===code&&!CO.ready){CO.err='공동 작업 서버에 연결하지 못했습니다';coStat()}},10000);
   CO.unsub=CO.db.collection(coPath()).onSnapshot(sn=>{if(!sn.metadata.fromCache)clearTimeout(tm);coOnSnap(sn)},e=>{clearTimeout(tm);CO.err=e&&e.code==='revoked'?'공동 작업 연결이 끊어졌습니다':'공동 작업 연결에 실패했습니다';coStat()});
   if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;if(CO.fb)CO.pres=CO.fb.presence(code,k=>{CO.peers=k;coStat()});
   try{localStorage.setItem('cs-room',code)}catch(e){}coStat()}
 const coCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(8));r.forEach(v=>s+=A[v%A.length]);return s};
-async function coCreate(){if(!await coCaps())return toast('공동 편집은 Claude에서 연 자료에서만 쓸 수 있습니다');commit();
+async function coCreate(){if(!await coCaps())return toast('공동 편집을 쓸 수 없습니다');commit();
+  if(CO.p2){try{await DB.set('pre-room',{S,IM:usedImgs(),FONTS})}catch(e){}CO.err='';for(let t=0;t<4;t++){const c=coCode();CO.code=c;CO.sent={};CO.wait=1;coRender();try{await CO.fb.start(c,'create');break}catch(e){CO.code='';if(e!=='taken'){CO.wait=0;coRender();return toast(String(e))}}}CO.wait=0;if(!CO.code)return toast('코드를 만들지 못했습니다. 다시 시도하세요');coSub();coRender();return}
   let code='';for(let t=0;t<4;t++){const c=coCode();const g=await CO.db.collection(`rooms/${c}/p`).limit(1).get().catch(()=>null);if(g&&g.empty){code=c;break}}if(!code)return toast('코드를 만들지 못했습니다. 다시 시도하세요');
   try{await DB.set('pre-room',{S,IM:usedImgs(),FONTS})}catch(e){}
   CO.code=code;CO.ready=true;CO.sent={};CO.err='';coStat();await coPush();if(CO.err){CO.code='';coStat();return}coSub();coRender()}
-async function coJoin(raw){const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<6)return toast('초대 코드를 확인하세요');if(!await coCaps())return toast('공동 편집은 Claude에서 연 자료에서만 쓸 수 있습니다');
+async function coJoin(raw){const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<6)return toast('초대 코드를 확인하세요');if(!await coCaps())return toast('공동 편집을 쓸 수 없습니다');
+  if(CO.p2){commit();CO.jw=1;coRender();try{await CO.fb.start(code,'join')}catch(e){CO.jw=0;coRender();return toast(String(e))}CO.jw=0;try{await DB.set('pre-room',{S,IM:usedImgs(),FONTS})}catch(e){}CO.code=code;CO.sent={};CO.err='';coSub();coRender();return}
   const g=await CO.db.collection(`rooms/${code}/p`).limit(1).get().catch(()=>null);if(!g||g.empty)return toast('초대 코드에 해당하는 자료가 없습니다');
   commit();try{await DB.set('pre-room',{S,IM:usedImgs(),FONTS})}catch(e){}CO.code=code;CO.err='';coSub();coRender()}
-function coLeave(quiet){if(CO.unsub)CO.unsub();CO.unsub=null;if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;CO.code='';CO.ready=false;CO.sent={};CO.rx={};try{localStorage.removeItem('cs-room')}catch(e){}coStat();if(!quiet)toast('공동 편집에서 나왔습니다 · 지금 자료는 이 브라우저에 남습니다');coRender()}
+function coLeave(quiet){if(CO.unsub)CO.unsub();CO.unsub=null;if(CO.p2)CO.fb.stop();try{localStorage.removeItem('cs-sent-'+CO.code)}catch(e){}if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;CO.code='';CO.ready=false;CO.sent={};CO.rx={};try{localStorage.removeItem('cs-room')}catch(e){}coStat();if(!quiet)toast('공동 편집에서 나왔습니다 · 지금 자료는 이 브라우저에 남습니다');coRender()}
 async function coRestore(){let d=null;try{d=await DB.get('pre-room')}catch(e){}if(!d||!d.S)return toast('되돌릴 자료가 없습니다');FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));Object.assign(IM,cleanIM(d.IM));commit();fixTab();renderAll();toast('참여 전 자료로 돌아왔습니다');$('#com').hidden=true}
 function coStat(){const b=$('#coBtn');if(b){b.classList.toggle('on',!!CO.code);const l=b.querySelector('.lbl');if(l)l.textContent=CO.code?`함께 편집 · ${CO.code}${CO.peers>1?` · ${CO.peers}명`:''}`:'함께 편집'}if(!$('#com').hidden)coRender()}
 function coRender(){const box=$('#com .box');if($('#com').hidden)return;const hh=t=>{const d=new Date(t);return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -2014,13 +2066,14 @@ function coRender(){const box=$('#com .box');if($('#com').hidden)return;const hh
    <p class="hint" style="margin:0 0 12px">이 코드를 받은 사람이 같은 자료를 함께 고칩니다. 각자 맡은 인물 탭을 채우면 실시간으로 합쳐집니다.</p>
    <div class="cocode"><b>${esc(CO.code)}</b><button data-act="coCopy">코드 복사</button></div>
    <div class="costat ${CO.err?'err':''}">${CO.err?esc(CO.err):!CO.ready?'연결 중…':CO.busy?'저장 중…':CO.last?`동기화됨 ${hh(CO.last)}`:'연결됨'}</div>
-   <p class="note" style="margin:12px 0 0">같은 칸을 동시에 고치면 나중에 저장된 쪽이 남습니다. ${CO.fb?`지금 ${Math.max(1,CO.peers)}명 접속 중 · 코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.`:'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`:`
+   <p class="note" style="margin:12px 0 0">같은 칸을 동시에 고치면 나중에 저장된 쪽이 남습니다. ${CO.p2?`지금 ${Math.max(1,CO.peers)}명 접속 중 · 서로 열어 둔 동안 실시간으로 합쳐지고, 따로 고친 내용은 다시 만났을 때 합쳐집니다. 코드는 믿는 사람에게만 알려 주세요.`:CO.fb?`지금 ${Math.max(1,CO.peers)}명 접속 중 · 코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.`:'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`:`
    <p class="hint" style="margin:0 0 12px">초대 코드 하나로 두 사람 이상이 같은 자료를 함께 채웁니다. 한 사람이 코드를 만들고, 다른 사람은 코드를 입력해 참여하세요.</p>
-   <button class="pri wide" data-act="coCreate">지금 자료로 초대 코드 만들기</button>
-   <div class="sub" style="margin-top:16px">코드로 참여</div><div class="cojoin"><input class="in" id="coIn" maxlength="12" placeholder="초대 코드 8자리" autocomplete="off" spellcheck="false"><button class="pri" data-act="coJoin">참여</button></div>
-   <p class="note" style="margin:12px 0 0">참여하면 지금 화면의 자료가 공동 자료로 바뀝니다. 바뀌기 전 자료는 보관되며, 나간 뒤 되돌릴 수 있습니다.<br>${CO.fb||!(window.claude&&claude.use)?'코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.':'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`}</div>
+   <button class="pri wide" data-act="coCreate" ${CO.wait?'disabled':''}>${CO.wait?'연결 중…':'지금 자료로 초대 코드 만들기'}</button>
+   <div class="sub" style="margin-top:16px">코드로 참여</div><div class="cojoin"><input class="in" id="coIn" maxlength="12" placeholder="초대 코드 8자리" autocomplete="off" spellcheck="false"><button class="pri" data-act="coJoin" ${CO.jw?'disabled':''}>${CO.jw?'연결 중…':'참여'}</button></div>
+   <p class="note" style="margin:12px 0 0">참여하면 지금 화면의 자료가 공동 자료로 바뀝니다. 바뀌기 전 자료는 보관되며, 나간 뒤 되돌릴 수 있습니다.<br>${!(window.claude&&claude.use)?'참여할 때는 코드를 만든 사람이 자료를 열어 두고 있어야 합니다. 코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.':'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`}</div>
    <div class="foot">${CO.code?`<button data-act="coLeave">나가기</button>`:`<button data-act="coRestore">참여 전 자료로 되돌리기</button>`}<button class="pri" data-act="modalClose">닫기</button></div>`}
-async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(fbOnly&&!FB_CFG)return;if(!fbOnly&&!await coCaps())return;const b=$('#coBtn');if(b)b.hidden=false;let c='';try{c=localStorage.getItem('cs-room')||''}catch(e){}if(c&&await coCaps()){CO.code=c;coSub()}}
+async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!await coCaps())return;const b=$('#coBtn');if(b)b.hidden=false;let c='';try{c=localStorage.getItem('cs-room')||''}catch(e){}if(!c||!/^[A-Z0-9]{6,12}$/.test(c)||!await coCaps())return;
+  if(CO.p2){CO.code=c;CO.sent={};try{CO.sent=JSON.parse(localStorage.getItem('cs-sent-'+c)||'{}')}catch(e){}CO.err='다시 연결하는 중…';coStat();CO.fb.start(c,'auto').then(()=>{if(CO.code!==c)return;CO.err='';coSub()},e=>{CO.err=String(e);coStat()});return}CO.code=c;coSub()}
 async function start(){try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null;try{d=await DB.get('doc-v2')}catch(e){}
   if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS)await regFont(k,FONTS[k])}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
