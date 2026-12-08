@@ -797,6 +797,12 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .sh .cu.mr .bodyb>.bbh{text-align:right}
 
 .sh .bbw>.bleg{flex:none}
+
+/* SD and outfit pictures grow with the sheet */
+.sh .tail:not(.inmid) .oimgs .slot{height:440px!important}
+.sh .tail.inmid .oimgs .slot{height:340px!important}
+.sh .tail .oimgs{gap:24px 40px}
+.sh .tail .oh .on .ce{font-size:24px}.sh .tail .cdot{font-size:21px}
 </style>
 </head>
 <body>
@@ -1291,7 +1297,7 @@ function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=he
   P.det=dt.length?`<div class="detw" data-opt><b>디테일</b><div class="det" data-opt>${dt.map(o=>fig(o.s,`${p}.images.${o.k}`,{def:1})).join('')}</div></div>`:'';
   const fg=rest.filter(o=>(o.s.role==='full'||o.s.role==='sd')&&!LUSED.has(i+'.'+o.k));
   {const FL=fg.filter(o=>o.s.role==='full'),SD=fg.filter(o=>o.s.role==='sd');const one=(L,h,cls)=>L.length?`<div class="figs ${cls}" data-opt>${L.map(o=>fig(o.s,`${p}.images.${o.k}`,{h,fig:1})).join('')}</div>`:'';
-    P.figs=fg.length?`<div class="figw" data-opt>${one(FL,kind==='w'?640:kind==='p'?780:600,'fullb')}${one(SD,210,'')}</div>`:''}
+    P.figs=fg.length?`<div class="figw" data-opt>${one(FL,kind==='w'?640:kind==='p'?780:600,'fullb')}${one(SD,330,'')}</div>`:''}
   P.must=`<div class="must" data-opt><b>필수</b>${ed(p+'.must',c.must,'꼭 지켜야 할 특징')}</div>`;
   const FC=c.faces||[];P.expr=`<div class="kvl" data-opt><b>표정</b>${FC.length?`<div class="faces" data-keep data-accp="face" data-i="${i}" title="눌러서 표정 고치기">${FC.map(f=>`<div class="fc">${faceSVG(f,92)}${tx(f.l)?`<span>${esc(f.l)}</span>`:''}</div>`).join('')}</div>`:(edit?`<button class="eo ad" data-act="faceOpen" data-i="${i}">+ 표정 그림</button>`:'')}${ed(p+'.expr',c.expr,FC.length?'표정 설명 (선택)':'기본 표정')}</div>`;
   const A=accOf(c),ink=CT.v.ssub,bg=CT.v.box;
@@ -1419,7 +1425,7 @@ function stageHtml(ST,list,edit,W){const mx=Math.max(0,...ST.it.map(o=>o.h||0));
     inner=`<div class="stf${ST.fulls.some(o=>!o.c.images[o.f].img)?' emp':''}">${ST.fulls.map((o,j)=>`<div class="stc" data-opt>${slot(o.c.images[o.f],`chars.${o.i}.images.${o.f}`,{h:Math.round(hs[j]),fig:1})}</div>`).join('')}</div>`}
   else{const o=ST.pair[0],im=IM[o.s.img],r=ratioOf(o.s,im,{def:.8});H=Math.round(Math.min(1180,W/r));
     inner=`<div class="stp">${slot(o.s,'pairImgs.'+o.k,{h:H,def:.8})}${(S.hide||{}).rels?'':'<i class="fade"></i>'}</div>`}
-  const sdH=Math.round(Math.max(230,Math.min(340,H*.3)));
+  const sdH=Math.round(Math.max(300,Math.min(440,H*.38)));
   const sd=ST.sds.map(o=>{const s=o.c.images[o.d],side=list.indexOf(o.i)===0?'l':'r';return`<div class="sts ${side}" data-opt>${slot(s,`chars.${o.i}.images.${o.d}`,{h:Math.round(sdH*(.82+.18*by(o))),fig:1})}</div>`}).join('');
   const more=ST.pair.slice(1).map(o=>`<div data-opt>${slot(o.s,'pairImgs.'+o.k,{def:.8})}</div>`).join('');
   return`<div class="stage ${ST.mode}" data-opt>${inner}${sd}</div>${more?`<div class="pimg" data-opt>${more}</div>`:''}`}
@@ -1427,12 +1433,12 @@ function buildSheet(list,edit,forceLay){const n=list.length;const T=themeOf(list
   CT=T;LUSED=new Set(lineupItems(list).map(o=>o.i+'.'+o.k));const vars=Object.entries(T.v).map(([k,v])=>`--${k}:${v}`).join(';')+`;--bf:${fam(S.font)};--tf:${fam(S.tfont)};--rad:${S.rad==null?18:S.rad}px`;
   let top=`<div class="sh-top" data-opt><div>${ed('title',S.title,'페어 / 자료 제목','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>${ed('note',S.note,'안내 문구','div','sh-note ml')}</div>`;
   let foot=`<div class="sh-foot" data-opt>${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`;
-  const band=(bw)=>n>1||S.pairImgs.length?`<div class="band2" data-opt${bw?` style="width:${bw}px"`:''}>${pairHtml()}<div class="ptxt" data-opt>${relsHtml(list,edit,600)}${n>1?storyHtml():''}</div>${hcmpHtml(list,440)}${lineupHtml(list,240)}</div>`:'';
+  const band=(bw)=>n>1||S.pairImgs.length?`<div class="band2" data-opt${bw?` style="width:${bw}px"`:''}>${pairHtml()}<div class="ptxt" data-opt>${relsHtml(list,edit,600)}${n>1?storyHtml():''}</div>${hcmpHtml(list,440)}${lineupHtml(list,320)}</div>`:'';
   let body;
   if(lay==='rows')body=`<div class="rows">${list.map(i=>unitW(S.chars[i],i,T,edit)).join('')}</div>${band(1240)}`;
   else if(lay==='mirror'){const h=Math.ceil(n/2);const two=n===2;BOT=two?[]:null;const U=two?unitP:unitN;let mtt='';const ST=two?stageOf(list,edit):null;const SW=760;if(ST)ST.used.forEach(u=>LUSED.add(u));
     if(two){const TL=[...tx(S.title)].length;mtt=`<div class="mtt" data-opt style="--tfs:${TL<=8?72:TL<=12?60:TL<=16?48:40}px">${ed('title',S.title,'페어 이름','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>`;top='';foot=`<div class="sh-foot" data-opt>${ed('note',S.note,'안내 문구','div','sh-note ml')}${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`}
-    body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list,ST?SW:400)}${ST?'':lineupHtml(list,220)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
+    body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list,ST?SW:400)}${ST?'':lineupHtml(list,300)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
   else{const per=Math.max(1,Math.min(n,+S.perRow||4)),cw=400,gw=per*cw+(per-1)*56;body=`<div class="grid wrap" style="width:${gw}px;grid-template-columns:repeat(${per},${cw}px)">${list.map(i=>unitN(S.chars[i],i,T,edit)).join('')}</div>${band(per>=3?Math.max(1240,gw):Math.max(gw,900))}`}
   const stk=forceLay||n!==S.chars.length?'':stickersHtml(edit);
   return`<div class="sh ${edit?'edit':''}" id="sheet" style="${esc(vars)}">${top}${body}${foot}${stk}</div>`}
