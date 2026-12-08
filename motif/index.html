@@ -134,6 +134,10 @@ input[type=range]{accent-color:var(--acc)}
 .modal .bb p{margin:0}
 .modal .foot{display:flex;justify-content:flex-end;gap:6px;padding:12px 18px;border-top:1px solid var(--line)}
 .mtab{display:none}
+body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.zen #panel{display:none!important}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}.keys .sub:first-child{margin-top:0}.keys .kr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.keys .kk{display:flex;gap:4px;align-items:center;flex:none}.keys .kk i{font-style:normal;font-size:11px;color:var(--sub)}
+.keys kbd{display:inline-block;font-family:inherit;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;padding:3px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--soft);color:var(--ink)}
+@media(max-width:640px){.keys{grid-template-columns:1fr}}
 .lyr{display:grid;gap:3px;margin-bottom:7px;padding-left:8px;border-left:2px solid var(--line)}.lyr .tr{font-size:12.5px;min-height:26px;color:var(--sub)}
 #lyrm .box{width:min(620px,100%)}
 .lyq{display:flex;gap:6px}
@@ -296,16 +300,44 @@ input[type=range]{accent-color:var(--acc)}
 .sk-player .mc .ly{border-color:var(--glassl)}
 .sk-player .mc .mo .pi{border-radius:26px}
 .sk-player .ft{border-top:0;background:transparent}
-/* 모노 — black field, white type, colour only in the details */
-.sk-mono .mc .bn{background:var(--mono);color:var(--monoi)}
-.sk-mono .mc .ep{color:var(--a3);opacity:1}
-.sk-mono .mc .tg{color:var(--a3)}
-.sk-mono .mc .por{border-radius:0}
-.sk-mono .mc .mo .pi,.sk-mono .mc .cv{border-radius:0}
-.sk-mono .mc .cv{background:var(--mono)}
-.sk-mono .mc .cv .disc{border-color:var(--a3)}
-.sk-mono .mc .nm{text-transform:none}
-.sk-mono .mc .sg{border-top:6px solid var(--ink2)}
+/* 모노 — magazine spread: song title as headline, tall b/w portrait, film strips, numbered list */
+.sk-mono .mc{background:var(--gr)}
+.sk-mono .mg-l{position:absolute;left:56px;top:60px;bottom:40px;width:560px;display:flex;flex-direction:column}
+.sk-mono .mg-r{position:absolute;right:0;top:0;bottom:0;width:432px;display:flex;flex-direction:column}
+.sk-mono .mc.r .mg-l{left:auto;right:56px}
+.sk-mono .mc.r .mg-r{right:auto;left:0}
+.sk-mono .mg-k{font-size:17px;color:var(--sub2);display:flex;align-items:center;gap:10px}
+.sk-mono .mg-k i{width:28px;height:2px;background:var(--a3)}
+.sk-mono .mg-h{font-size:54px;font-weight:var(--hw);font-family:var(--hf);line-height:1.06;letter-spacing:-.035em;margin-top:14px}
+.sk-mono .mg-a{font-size:20px;color:var(--sub2);margin-top:10px}
+.sk-mono .mo{flex:1;display:grid;gap:12px;margin-top:30px;min-height:0}
+.sk-mono .mo .k{position:relative;min-height:0}
+.sk-mono .mo .pi{position:absolute;inset:0;background:var(--tint);overflow:hidden}
+.sk-mono .mo .pi .im,.sk-mono .mo .pi .pt{position:absolute;inset:0}
+.sk-mono .mo .pi .ini{font-size:70px;color:var(--ink2);opacity:.75}
+.sk-mono .mo .n{position:absolute;left:10px;top:8px;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sk-mono .mg-nb{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:30px}
+.sk-mono .mg-nm{font-size:74px;font-weight:var(--hw);font-family:var(--hf);line-height:1.04;letter-spacing:-.035em}
+.sk-mono .mg-sb{font-size:19px;color:var(--sub2);margin-top:8px}
+.sk-mono .mg-tg{font-size:18px;line-height:1.5;color:var(--ink2);text-align:right;flex:none;padding-bottom:6px}
+.sk-mono .mg-li{margin-top:22px;border-top:2px solid var(--ink2)}
+.sk-mono .mg-li div{display:flex;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:20px}
+.sk-mono .mg-li b{width:22px;color:var(--a3);font-weight:800;flex:none}
+.sk-mono .mg-li span{flex:1;font-weight:700}
+.sk-mono .mg-li em{font-style:normal;color:var(--sub2);font-size:18px;text-align:right}
+.sk-mono .mc.r .mg-nb{flex-direction:row-reverse}.sk-mono .mc.r .mg-nb>div:last-child{text-align:right}.sk-mono .mc.r .mg-tg{text-align:left}
+.sk-mono .mc.r .mg-l{text-align:right}.sk-mono .mc.r .mg-k{justify-content:flex-end}
+.sk-mono .por{position:relative;left:auto;top:auto;width:432px;height:780px;border-radius:0;flex:none;background:var(--tint)}
+.sk-mono .por .ini{color:var(--ink2);opacity:.7}
+.sk-mono .mg-ly{padding:34px 44px 0 40px;display:flex;flex-direction:column;gap:12px;font-size:19px;line-height:1.38;color:var(--sub2)}
+.sk-mono .mc.r .mg-ly{padding:34px 40px 0 44px;text-align:right}
+.sk-mono .mg-ly .cur{color:var(--ink2);font-weight:700}
+.sk-mono .mg-ly .t{font-size:15px;opacity:.85;margin-top:2px}
+.sk-mono .mg-ly .o{max-height:52px;overflow:hidden}
+.sk-mono .mg-q{margin:auto 44px 40px 40px;font-size:24px;font-weight:700;line-height:1.4;border-top:2px solid var(--a3);padding-top:16px}
+.sk-mono .mc.r .mg-q{margin:auto 40px 40px 44px;text-align:right}
+.sk-mono .ft{border-top:1px solid var(--line2)}
+.board.pair.sk-mono .mid{display:none}
 </style>
 </head>
 <body>
@@ -318,23 +350,31 @@ input[type=range]{accent-color:var(--acc)}
         <button data-act="open">작업 파일 열기… <kbd>Ctrl+O</kbd></button>
         <button data-act="saveJSON">작업 파일 저장 <kbd>Ctrl+S</kbd></button><hr>
         <button data-act="saveImg">이미지로 저장 <kbd>Ctrl+Shift+S</kbd></button>
-        <button data-act="exOpen">이미지 저장 옵션…</button></div></div>
+        <button data-act="exOpen">이미지 저장 옵션… <kbd>Ctrl+Shift+E</kbd></button></div></div>
       <div class="mm"><button class="mb0" data-menu>편집(E)</button><div class="dd" hidden>
         <button data-act="undo">되돌리기 <kbd>Ctrl+Z</kbd></button>
         <button data-act="redo">다시 실행 <kbd>Ctrl+Shift+Z</kbd></button><hr>
-        <button data-act="mode" data-v="solo">1인 판으로</button>
-        <button data-act="mode" data-v="pair">페어 판으로</button>
-        <button data-act="swap">왼쪽 · 오른쪽 바꾸기</button><hr>
+        <button data-act="mode" data-v="solo">1인 판으로 <kbd>P</kbd></button>
+        <button data-act="mode" data-v="pair">페어 판으로 <kbd>P</kbd></button>
+        <button data-act="swap">왼쪽 · 오른쪽 바꾸기 <kbd>X</kbd></button><hr>
+        <button data-act="keyPick">대표 그림 올리기 <kbd>I</kbd></button>
+        <button data-act="keyMotif">모티브 카드 추가 <kbd>M</kbd></button>
+        <button data-act="keyLyrics">노래 · 가사 찾기 <kbd>L</kbd></button><hr>
         <button data-act="tab" data-a="doc">판 전체 설정 <kbd>0</kbd></button></div></div>
       <div class="mm"><button class="mb0" data-menu>표시(V)</button><div class="dd" hidden>
         <button data-act="view" data-v="edit">편집 보기 <kbd>R</kbd></button>
         <button data-act="view" data-v="clean">결과 보기 (저장될 모습) <kbd>R</kbd></button><hr>
         <button data-act="zoom" data-v="+">확대 <kbd>Ctrl++</kbd></button>
         <button data-act="zoom" data-v="-">축소 <kbd>Ctrl+-</kbd></button>
-        <button data-act="zoom" data-v="fit">화면에 맞춤 <kbd>Ctrl+0</kbd></button><hr>
+        <button data-act="zoom" data-v="fit">화면에 맞춤 <kbd>Ctrl+0</kbd></button>
+        <button data-act="zen">패널 숨기기 <kbd>Tab</kbd></button><hr>
+        <button data-act="keyLook" data-v="skin">다음 스타일 <kbd>S</kbd></button>
+        <button data-act="keyLook" data-v="font">다음 제목 글꼴 <kbd>F</kbd></button>
+        <button data-act="keyLook" data-v="pat">다음 무늬 <kbd>G</kbd></button>
+        <button data-act="ground" data-v="toggle">밝은 / 어두운 바탕 <kbd>D</kbd></button><hr>
         <button data-act="theme">밝은 화면 / 어두운 화면</button></div></div>
       <div class="mm"><button class="mb0" data-menu>도움말(H)</button><div class="dd" hidden>
-        <button data-act="help">사용법 보기</button><button data-act="home">꼬투리 · 다른 틀 보기</button></div></div>
+        <button data-act="help">사용법 보기</button><button data-act="keys">단축키 목록 <kbd>?</kbd></button><button data-act="home">꼬투리 · 다른 틀 보기</button></div></div>
     </nav>
     <div class="mtitle" id="mtitle"></div>
   </div>
@@ -349,12 +389,13 @@ input[type=range]{accent-color:var(--acc)}
       <button class="ib" data-act="redo" title="다시 실행 (Ctrl+Shift+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h4"/></svg></button>
     </div>
     <div class="grp">
-      <div class="vseg" role="group" aria-label="판"><button data-act="mode" data-v="solo" id="mSolo" title="1인 판 · 1080×1350"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/></svg><span class="lbl">1인</span></button><button data-act="mode" data-v="pair" id="mPair" title="페어 판 · 2160×1350"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="9" height="16" rx="2"/><rect x="13" y="4" width="9" height="16" rx="2"/></svg><span class="lbl">페어</span></button></div>
+      <div class="vseg" role="group" aria-label="판"><button data-act="mode" data-v="solo" id="mSolo" title="1인 판 · 1080×1350 (P)"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/></svg><span class="lbl">1인</span></button><button data-act="mode" data-v="pair" id="mPair" title="페어 판 · 2160×1350 (P)"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="4" width="9" height="16" rx="2"/><rect x="13" y="4" width="9" height="16" rx="2"/></svg><span class="lbl">페어</span></button></div>
     </div>
     <div class="grp">
-      <div class="vseg" role="group" aria-label="보기"><button data-act="view" data-v="edit" id="vEdit" title="빈 칸 안내가 보이는 화면"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="lbl">편집</span></button><button data-act="view" data-v="clean" id="vClean" title="저장될 모습 미리보기"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">결과</span></button></div>
+      <div class="vseg" role="group" aria-label="보기"><button data-act="view" data-v="edit" id="vEdit" title="빈 칸 안내가 보이는 화면 (R)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="lbl">편집</span></button><button data-act="view" data-v="clean" id="vClean" title="저장될 모습 미리보기 (R)"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">결과</span></button></div>
     </div>
     <span class="sp"></span>
+    <button class="tb2 hide-m" data-act="keys" title="단축키 목록 (?)"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg><span class="lbl">단축키</span></button>
     <button class="tb2 hide-m" data-act="help" title="사용법"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span class="lbl">사용법</span></button>
     <div class="exw"><button class="pri" data-act="saveImg" id="saveBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span id="saveLbl">이미지 저장</span></button><button class="pri" data-act="exOpen" aria-label="저장 옵션" title="저장 옵션">▾</button><div id="expop" hidden></div></div>
   </div>
@@ -380,8 +421,10 @@ input[type=range]{accent-color:var(--acc)}
   <p><b>그림</b> · 패널의 칸이나 판의 빈 그림 칸을 누르면 그림을 올릴 수 있어요. 판 위에서 그림을 끌면 위치가, 패널의 슬라이더로 확대가 바뀝니다.</p>
   <p><b>가사</b> · 테마곡의 <b>노래 · 가사 찾기</b>로 노래를 찾고 넣을 줄을 고르면 제목, 가수, 길이가 채워지고 뜻도 자동 번역으로 채워져요. 원어 + 뜻 / 원어만 / 뜻만 중에서 고를 수 있어요.</p>
   <p><b>꾸밈</b> · <b>전체</b> 탭에서 스타일(포스터 · SNS · 플레이어 · 모노), 무늬, 제목 글꼴, 모서리를 바꿔요. 인물마다 대표 색과 포인트 색이 있고, 그림이 없는 칸은 이름 첫 글자로 채워져요. 아무거나를 누르면 무작위로 골라 줘요.</p>
+  <p><b>단축키</b> · <kbd>?</kbd>를 누르면 목록이 열려요. S로 스타일, F로 글꼴, G로 무늬, D로 바탕을 바로 바꿔 볼 수 있어요.</p>
   <p><b>저장</b> · 이미지 저장 옆 ▾에서 배율과 “빈 칸 안내도 저장”(빈 틀 배포용)을 고를 수 있어요. 작업은 이 브라우저에 자동 저장되니, 기기를 옮기기 전에는 작업 파일로 저장해 두세요.</p>
 </div><div class="foot"><button class="pri" data-act="closeHelp">닫기</button></div></div></div>
+<div id="keym" class="modal" hidden><div class="box" role="dialog" aria-label="단축키" style="width:min(760px,100%)"><div class="plh"><b>단축키</b></div><div class="bb" id="keyb"></div><div class="foot"><button class="pri" data-act="closeKeys">닫기</button></div></div></div>
 <div id="lyrm" class="modal" hidden><div class="box" role="dialog" aria-label="노래 · 가사 찾기"><div class="plh"><b>노래 · 가사 찾기</b></div><div class="bb" id="lyb"></div><div class="foot" id="lyf"></div></div></div>
 <div id="toast"></div>
 <script>
@@ -412,11 +455,11 @@ const RADII={sharp:0,soft:8,round:24};
 const SKINS={poster:'포스터',sns:'SNS',player:'플레이어',mono:'모노'};
 const PATS={none:'없음',dots:'물방울',grid:'격자',stripe:'사선',check:'체크',star:'반짝이',heart:'하트'};
 function palette(P){const d=S.ground==='dark',L=S.look,c=P.color,sk=L.skin;
-  const gr=sk==='player'?(d?mix(c,'#0c0c10',.86):mix(c,'#ffffff',.9)):sk==='mono'||sk==='sns'?(d?'#121214':'#ffffff'):(d?mix(c,'#111114',.9):mix(c,'#ffffff',.93));
+  const gr=sk==='player'?(d?mix(c,'#0c0c10',.86):mix(c,'#ffffff',.9)):sk==='mono'?(d?'#0e0e0f':'#f4f4f1'):sk==='sns'?(d?'#121214':'#ffffff'):(d?mix(c,'#111114',.9):mix(c,'#ffffff',.93));
   const ink=d?'#f1f1f3':'#18181b',ft=FONTS[L.font]||FONTS.base,mono=d?'#f2f2f2':'#111111';
   const readable=(col,bg)=>{const lb=lum(bg);let x=col;for(let k=0;k<6&&Math.abs(lum(x)-lb)<95;k++)x=mix(x,lb>128?'#000000':'#ffffff',.25);return x};
-  return{'--a':c,'--on':lum(c)>165?'#18181b':'#ffffff','--a2':readable(c,gr),'--ac':readable(c2of(P),gr),'--a3':readable(c,mono),
-    '--tint':d?mix(c,'#121214',.66):mix(c,'#ffffff',.76),'--gr':gr,'--ink2':ink,'--sub2':d?'#a3a3ab':'#6b6b73','--line2':sk==='mono'||sk==='sns'?(d?'#34343a':'#dcdce0'):d?mix(c,'#111114',.72):mix(c,'#ffffff',.72),
+  return{'--a':c,'--on':lum(c)>165?'#18181b':'#ffffff','--a2':readable(c,gr),'--ac':readable(c2of(P),gr),'--a3':readable(c,sk==='mono'?(d?'#0e0e0f':'#f4f4f1'):mono),
+    '--tint':sk==='mono'?(d?'#2a2a2c':'#dcdcd8'):d?mix(c,'#121214',.66):mix(c,'#ffffff',.76),'--gr':gr,'--ink2':ink,'--sub2':d?'#a3a3ab':'#6b6b73','--line2':sk==='mono'||sk==='sns'?(d?'#34343a':'#dcdce0'):d?mix(c,'#111114',.72):mix(c,'#ffffff',.72),
     '--glass':d?'rgba(255,255,255,.07)':'rgba(255,255,255,.72)','--glassl':d?'rgba(255,255,255,.14)':'rgba(0,0,0,.08)','--mono':mono,'--monoi':d?'#111111':'#ffffff',
     '--tape':rgba(c2of(P),.45),'--hl':rgba(c2of(P),.35),'--hf':ft.f,'--hw':ft.w,'--r2':(RADII[L.radius]??8)+'px'}}
 const vars=o=>Object.entries(o).map(([k,v])=>k+':'+v).join(';');
@@ -500,12 +543,35 @@ function cardSNS(i,show){
     </div>
     <div class="mo" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${mo}</div>
   </div>`}
+function cardMono(i,show,right){
+  const P=S.p[i],C=palette(P),path='p.'+i,L=S.look,sg=P.song,lm=sg.mode||'both';
+  const n=P.motifs.length,songOn=sg.show!==false&&(sg.title||sg.artist||show);
+  const head=songOn?`<div class="mg-k"><i></i>테마곡</div><div class="mg-h">${T(sg.title,'노래 제목',show)}</div><div class="mg-a">${T(sg.artist,'가수',show)}</div>`:`<div class="mg-k"><i></i>모티브</div><div class="mg-h">${T(P.title,'칭호 · 수식어',show)}</div>`;
+  const strips=P.motifs.map((m,j)=>`<div class="k"><div class="pi">${m.img?`<div class="im" data-gray="1" data-ref="${path}.motifs.${j}.img"></div>`:`${ptDiv(L.pat,'rgba(0,0,0,.08)')}<div class="ini">${esc(first(m.char)||first(m.work))}</div>`}</div><div class="n">${j+1}</div></div>`).join('');
+  const list=P.motifs.map((m,j)=>`<div><b>${j+1}</b><span>${T(m.char,'캐릭터 이름',show)}</span><em>${T(m.work,'작품 이름',show)}</em></div>`).join('');
+  const tags=P.tags.filter(Boolean).map(esc).join('<br>')||(show?'<span class="ph">키워드<br>키워드<br>키워드</span>':'');
+  const lyl=songOn?[0,1,2].map(j=>{const o=sg.ly[j]||'',t=(sg.tr||[])[j]||'';const same=t.trim().toLowerCase()===o.trim().toLowerCase(),main=lm==='tr'?(t||o):o,sub=lm==='both'&&!same?t:'';
+    if(!main&&!sub)return show?`<div class="${j===1?'cur':''}"><div class="o">${T('',LYP[j],true)}</div></div>`:'';return `<div class="${j===1?'cur':''}"><div class="o">${esc(main)}</div>${sub?`<div class="t">${esc(sub)}</div>`:''}</div>`}).join(''):'';
+  return `<div class="mc${right?' r':''}" style="${vars(C)}">
+    <div class="mg-l">${head}
+      <div class="mo" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${strips}</div>
+      <div class="mg-nb"><div><div class="mg-nm">${T(P.name,'캐릭터 이름',show)}</div>${P.sub||show?`<div class="mg-sb">${T(P.sub,'영문 · 원어 이름',show)}</div>`:''}</div><div class="mg-tg">${tags}</div></div>
+      <div class="mg-li">${list}</div></div>
+    <div class="mg-r"><div class="por"><div ${P.art?`data-gray="1" data-ref="${path}.art"`:''} style="position:absolute;inset:0">${P.art?'':`<div class="ini">${esc(first(P.name))}</div>`}</div></div>
+      ${lyl?`<div class="mg-ly">${lyl}</div>`:''}
+      ${P.showQuote!==false&&(P.quote||show)?`<div class="mg-q">${T(P.quote,'캐릭터를 보여 주는 한 줄 대사',show)}</div>`:''}</div>
+  </div>`}
+/* black-and-white copies for the mono style, made once per picture */
+const GRAY={};
+function grayOf(id){if(GRAY[id])return GRAY[id];const im=IM[id];if(!im)return null;GRAY[id]='pending';const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=im.w;c.height=im.h;const x=c.getContext('2d');x.drawImage(i,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){const v=a[k]*.3+a[k+1]*.59+a[k+2]*.11,w=Math.max(0,Math.min(255,(v-128)*1.12+128));a[k]=a[k+1]=a[k+2]=w}x.putImageData(d,0,0);GRAY[id]=c.toDataURL('image/jpeg',.9);render()};i.src=im.src;return'pending'}
 /* shrink text that would overflow its box (long names, long quotes) */
 function fitText(root){root.querySelectorAll('.mc').forEach(mc=>{
   const hdi=mc.querySelector('.hdi');if(hdi){const box=hdi.parentElement,nm=hdi.querySelector('.nm');let f=94;nm.style.fontSize='';while(hdi.offsetHeight>box.clientHeight&&f>44){f-=6;nm.style.fontSize=f+'px'}
     const fx=hdi.querySelector('.fx');if(fx&&hdi.offsetHeight>box.clientHeight)fx.style.gridTemplateColumns='repeat(3,auto)'}
   const sh=(el,max,min,lines,lh)=>{if(!el)return;let f=max;el.style.fontSize='';while(el.offsetHeight>f*lh*lines+2&&f>min){f-=2;el.style.fontSize=f+'px'}};
   sh(mc.querySelector('.qx'),33,22,2,1.36);sh(mc.querySelector('.bd .si .st'),31,22,2,1.18);
+  sh(mc.querySelector('.mg-h'),54,32,2,1.06);sh(mc.querySelector('.mg-nm'),74,40,1,1.04);
   const sn=mc.querySelector('.sn-nm span');if(sn){let f=50;sn.parentElement.style.fontSize='';while(sn.parentElement.scrollWidth>sn.parentElement.clientWidth+1&&f>30){f-=3;sn.parentElement.style.fontSize=f+'px'}}
   const bio=mc.querySelector('.sn-bio');if(bio){let f=24;bio.style.fontSize='';while(bio.offsetHeight>f*1.45*4+2&&f>17){f-=1;bio.style.fontSize=f+'px'}}})}
 function board(show){
@@ -514,14 +580,15 @@ function board(show){
   const gp=L.gpat,sns=L.skin==='sns';
   return `<div class="board sk-${L.skin}${pair?' pair':''}" style="${vars(C)};width:${pair?2160:1080}px;height:1350px;display:flex;flex-direction:column">
     ${ptDiv(gp,rgba(d?'#ffffff':S.p[0].color,d?.06:.1),'gp')}
-    <div class="cards">${sns?cardSNS(0,show):card(0,show,false)}${pair?(sns?cardSNS(1,show):card(1,show,true)):''}</div>
+    <div class="cards">${sns?cardSNS(0,show):L.skin==='mono'?cardMono(0,show,false):card(0,show,false)}${pair?(sns?cardSNS(1,show):L.skin==='mono'?cardMono(1,show,true):card(1,show,true)):''}</div>
     ${pair&&!sns?`<div class="mid"></div>${S.pair.name||S.pair.line||show?`<div class="rb"><div class="pn">${T(S.pair.name,'페어 이름',show)}</div>${S.pair.line||show?`<div class="pl">${T(S.pair.line,'두 사람의 관계 한 줄',show)}</div>`:''}</div>`:''}`:''}
     <div class="ft">${sns&&pair?`<span class="pn">${T(S.pair.name,'페어 이름',show)}</span><span>${T(S.pair.line,'두 사람의 관계 한 줄',show)}</span><span>${cr}</span>`:`<span>${cr}</span><span></span>`}</div>
   </div>`}
 /* fit each image into its frame with explicit px (the exporter ignores object-fit) */
 function fitOne(el){const r=getP(el.dataset.ref),im=r&&IM[r.id];if(!im){el.style.backgroundImage='';return}
+  let src=im.src;if(el.dataset.gray){const g=grayOf(r.id);if(g&&g!=='pending')src=g}
   const W=el.offsetWidth,H=el.offsetHeight;if(!W||!H)return;const s=Math.max(W/im.w,H/im.h)*(r.z||1),bw=im.w*s,bh=im.h*s;
-  el.style.backgroundImage=`url("${im.src}")`;el.style.backgroundRepeat='no-repeat';el.style.backgroundSize=`${bw}px ${bh}px`;
+  el.style.backgroundImage=`url("${src}")`;el.style.backgroundRepeat='no-repeat';el.style.backgroundSize=`${bw}px ${bh}px`;
   el.style.backgroundPosition=`${(W-bw)*r.x}px ${(H-bh)*r.y}px`}
 const fitAll=root=>root.querySelectorAll('[data-ref]').forEach(fitOne);
 
@@ -697,7 +764,11 @@ function act(a,d,el){const P=tab==='doc'?null:S.p[tab];
   switch(a){
   case'tab':tab=d.a==='doc'?'doc':+d.a;renderTabs();renderPanel();pbody.scrollTop=0;if(document.body.classList.contains('sv'))act('mshow',{v:'edit'});return;
   case'mode':if(S.mode===d.v)return;S.mode=d.v;if(d.v==='pair'&&tab===0&&el&&el.classList.contains('add'))tab=1;if(d.v==='solo'&&tab===1)tab=0;fitMode=true;renderAll();commit();return;
-  case'ground':S.ground=d.v;break;
+  case'ground':S.ground=d.v==='toggle'?(S.ground==='dark'?'light':'dark'):d.v;break;
+  case'keyPick':pick(`p.${tab==='doc'?0:tab}.art`);return;
+  case'keyMotif':{const q=S.p[tab==='doc'?0:tab];if(q.motifs.length>=6)return toast('모티브 카드는 6장까지예요');q.motifs.push(newM());break}
+  case'keyLyrics':lyOpen(tab==='doc'?0:tab);return;
+  case'keyLook':{const o={skin:SKINS,font:Object.fromEntries(Object.entries(FONTS).map(([k,v])=>[k,v.n])),pat:PATS}[d.v];lookKey(d.v,o,false,{skin:'스타일',font:'제목 글꼴',pat:'무늬'}[d.v]);return}
   case'swap':if(S.mode!=='pair')return toast('페어 판에서 쓸 수 있습니다');S.p.reverse();break;
   case'col':P.color=d.v;break;
   case'col2auto':P.color2='';break;
@@ -722,7 +793,9 @@ function act(a,d,el){const P=tab==='doc'?null:S.p[tab];
   case'exOpen':{const p=$('#expop');if(p.hidden){renderEx();p.hidden=false}else p.hidden=true;return}
   case'scale':S.scale=+d.v;renderEx();renderChrome();commit();return;
   case'theme':{const r=document.documentElement;r.dataset.theme=(r.dataset.theme||'dark')==='dark'?'light':'dark';try{localStorage.setItem('cs-theme',r.dataset.theme)}catch(e){}return}
-  case'help':$('#helpm').hidden=false;return;case'closeHelp':$('#helpm').hidden=true;try{localStorage.setItem('mo-seen','1')}catch(e){}return;
+  case'help':$('#helpm').hidden=false;return;
+  case'keys':$('#keyb').innerHTML=keysHtml();$('#keym').hidden=false;return;case'closeKeys':$('#keym').hidden=true;return;
+  case'zen':document.body.classList.toggle('zen');closeMenus();setTimeout(()=>{fitMode=true;applyZoom()},0);return;case'closeHelp':$('#helpm').hidden=true;try{localStorage.setItem('mo-seen','1')}catch(e){}return;
   case'home':location.href='../';return;
   case'mshow':document.body.classList.toggle('sv',d.v==='view');document.querySelectorAll('.mtab button').forEach(x=>x.classList.toggle('on',x.dataset.v===d.v));if(d.v==='view'){fitMode=true;applyZoom()}return;
   default:return}
@@ -730,20 +803,47 @@ function act(a,d,el){const P=tab==='doc'?null:S.p[tab];
 document.addEventListener('click',e=>{const mb=e.target.closest('[data-menu]');if(mb){const m=mb.parentElement;m.classList.contains('open')?closeMenus():openMenu(m);return}
   const b=e.target.closest('[data-act]');if(b&&!b.closest('#stage')){closeMenus();act(b.dataset.act,b.dataset,b);return}
   if(!e.target.closest('.mm'))closeMenus();if(!e.target.closest('.exw'))$('#expop').hidden=true;
-  if(e.target.id==='helpm')$('#helpm').hidden=true;if(e.target.id==='lyrm')$('#lyrm').hidden=true});
+  if(e.target.id==='helpm')$('#helpm').hidden=true;if(e.target.id==='lyrm')$('#lyrm').hidden=true;if(e.target.id==='keym')$('#keym').hidden=true});
 $('.menus').addEventListener('mouseover',e=>{const mb=e.target.closest('[data-menu]');if(mb&&document.querySelector('.mm.open')&&!mb.parentElement.classList.contains('open'))openMenu(mb.parentElement)});
-document.addEventListener('keydown',e=>{const typing=e.target.closest('input,textarea,select'),c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
-  if(e.key==='Escape'){closeMenus();$('#expop').hidden=true;$('#helpm').hidden=true;$('#lyrm').hidden=true;return}
-  if(c&&k==='s'){e.preventDefault();act(e.shiftKey?'saveImg':'saveJSON',{});return}
-  if(c&&k==='o'){e.preventDefault();act('open',{});return}
-  if(c&&k==='0'){e.preventDefault();fitZoom();return}
-  if(c&&(k==='='||k==='+'||k==='-')){e.preventDefault();act('zoom',{v:k==='-'?'-':'+'});return}
-  if(typing)return;
-  if(c&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
-  if(c&&k==='y'){e.preventDefault();redo();return}
-  if(!c&&k==='r'){act('view',{v:view==='edit'?'clean':'edit'});return}
-  if(!c&&k==='0'){act('tab',{a:'doc'});return}
-  if(!c&&(k==='1'||k==='2')&&(+k<=(S.mode==='pair'?2:1)))act('tab',{a:String(+k-1)})});
+/* shortcuts: matched on e.code so they work with the Korean keyboard on */
+const KEYS=[['파일',[['Ctrl+O','작업 파일 열기'],['Ctrl+S','작업 파일 저장'],['Ctrl+Shift+S','이미지로 저장'],['Ctrl+Shift+E','이미지 저장 옵션']]],
+  ['편집',[['Ctrl+Z','되돌리기'],['Ctrl+Shift+Z · Ctrl+Y','다시 실행'],['P','1인 / 페어 바꾸기'],['X','왼쪽 · 오른쪽 바꾸기'],['I','대표 그림 올리기'],['M','모티브 카드 추가'],['L','노래 · 가사 찾기']]],
+  ['꾸밈',[['S · Shift+S','다음 / 이전 스타일'],['F · Shift+F','다음 / 이전 제목 글꼴'],['G · Shift+G','다음 / 이전 무늬'],['C','모서리 바꾸기'],['D','밝은 / 어두운 바탕'],['A','꾸밈 아무거나']]],
+  ['보기 · 이동',[['R','편집 보기 / 결과 보기'],['Tab','패널 숨기기 / 보이기'],['Ctrl++ · Ctrl+-','확대 / 축소'],['Ctrl+0','화면에 맞춤'],['0','판 전체 설정'],['1 · 2','인물 A / B'],['?','단축키 목록'],['Esc','창 · 메뉴 닫기']]]];
+function keysHtml(){return`<div class="keys">${KEYS.map(([g,a])=>`<div><div class="sub">${g}</div>${a.map(([k,l])=>`<div class="kr"><span>${l}</span><span class="kk">${k.split(' · ').map(x=>`<kbd>${x}</kbd>`).join('<i>또는</i>')}</span></div>`).join('')}</div>`).join('')}</div><p class="hint" style="margin-top:10px">한 글자 단축키는 글을 입력하는 중에는 동작하지 않고, 한글 입력 상태에서도 쓸 수 있어요. Mac에서는 Ctrl 대신 ⌘를 눌러요.</p>`}
+const cyc=(k,o,back)=>{const ks=Object.keys(o),i=ks.indexOf(S.look[k]);S.look[k]=ks[(i+(back?-1:1)+ks.length)%ks.length];return o[S.look[k]]};
+function lookKey(k,o,back,lab){const n=cyc(k,o,back);renderAll();commit();toast(lab+' · '+n)}
+const anyOpen=()=>!$('#helpm').hidden||!$('#lyrm').hidden||!$('#keym').hidden;
+document.addEventListener('keydown',e=>{const typing=e.target.closest('input,textarea,select'),c=e.ctrlKey||e.metaKey,code=e.code,sh=e.shiftKey;
+  if(e.key==='Escape'){closeMenus();$('#expop').hidden=true;$('#helpm').hidden=true;$('#lyrm').hidden=true;$('#keym').hidden=true;if(typing)e.target.blur();return}
+  if(c&&code==='KeyS'){e.preventDefault();act(sh?'saveImg':'saveJSON',{});return}
+  if(c&&code==='KeyO'){e.preventDefault();act('open',{});return}
+  if(c&&sh&&code==='KeyE'){e.preventDefault();act('exOpen',{});return}
+  if(c&&(code==='Digit0'||code==='Numpad0')){e.preventDefault();fitZoom();return}
+  if(c&&(code==='Equal'||code==='NumpadAdd'||code==='Minus'||code==='NumpadSubtract')){e.preventDefault();act('zoom',{v:code==='Minus'||code==='NumpadSubtract'?'-':'+'});return}
+  if(typing||anyOpen())return;
+  if(c&&code==='KeyZ'){e.preventDefault();sh?redo():undo();return}
+  if(c&&code==='KeyY'){e.preventDefault();redo();return}
+  if(c||e.altKey)return;
+  const P=tab==='doc'?0:tab;
+  switch(code){
+  case'KeyR':act('view',{v:view==='edit'?'clean':'edit'});break;
+  case'Tab':e.preventDefault();act('zen',{});break;
+  case'Digit0':case'Numpad0':act('tab',{a:'doc'});break;
+  case'Digit1':case'Numpad1':act('tab',{a:'0'});break;
+  case'Digit2':case'Numpad2':if(S.mode==='pair')act('tab',{a:'1'});break;
+  case'Slash':if(sh)act('keys',{});break;
+  case'KeyP':act('mode',{v:S.mode==='pair'?'solo':'pair'});toast(S.mode==='pair'?'페어 판':'1인 판');break;
+  case'KeyX':act('swap',{});break;
+  case'KeyI':pick(`p.${P}.art`);break;
+  case'KeyM':if(S.p[P].motifs.length>=6){toast('모티브 카드는 6장까지예요');break}if(tab==='doc'){tab=P}S.p[P].motifs.push(newM());renderAll();commit();toast(`모티브 카드 ${S.p[P].motifs.length}장`);break;
+  case'KeyL':lyOpen(P);e.preventDefault();break;
+  case'KeyS':lookKey('skin',SKINS,sh,'스타일');break;
+  case'KeyF':lookKey('font',Object.fromEntries(Object.entries(FONTS).map(([k,v])=>[k,v.n])),sh,'제목 글꼴');break;
+  case'KeyG':lookKey('pat',PATS,sh,'무늬');break;
+  case'KeyC':lookKey('radius',{sharp:'각지게',soft:'살짝',round:'둥글게'},sh,'모서리');break;
+  case'KeyD':S.ground=S.ground==='dark'?'light':'dark';renderAll();commit();toast(S.ground==='dark'?'어두운 바탕':'밝은 바탕');break;
+  case'KeyA':act('dice',{});toast('꾸밈 · '+SKINS[S.look.skin]+' · '+FONTS[S.look.font].n);break}});
 
 /* ---------- start ---------- */
 (async()=>{try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}
