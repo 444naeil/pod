@@ -575,6 +575,15 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .sh .sh-title{font-size:72px}.sh .sh-kw{font-size:22px}.sh .sh-foot,.sh .sh-note{font-size:15.5px}
 .sh .story{font-size:18px}
 .sh .cu.p{gap:26px}
+/* flat look: no grey panels behind text or drawings */
+.sh :is(.eh,.bodyb,.bodyc,.figs,.story,.lineup,.hcmp){background:none;border-radius:0}
+.sh .eh{padding:4px 0}.sh .bodyb,.sh .bodyc{padding:0}.sh .figs{padding:0}.sh .lineup{padding:8px 0 0}.sh .hcmp{padding:0}
+.sh .story{padding:0 8px;border-left:0}
+.sh .mid{gap:34px}
+.sh .imgs>.side{justify-content:flex-start}.sh .imgs>.side>.eh{flex:0 0 auto}
+.sh .mid .hch{justify-content:center}
+.sh .kvl b{min-width:104px;text-align:center;box-sizing:border-box}
+.sh .cu.mr .duo .ctab,.sh .cu.mr .ctab{align-items:stretch}
 .sh .duo .ctab,.sh .duo .bl2{background:none;padding:0}
 .sh .hd+.stl{margin-top:-18px;margin-left:68px;background:none;padding:0;border-radius:0;font-size:17.5px;font-weight:600;color:var(--sink)}
 .sh .stl .sep{color:var(--tc);opacity:.9;margin:0 9px;font-style:normal}
