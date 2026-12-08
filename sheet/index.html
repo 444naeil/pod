@@ -803,6 +803,11 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .sh .tail.inmid .oimgs .slot{height:340px!important}
 .sh .tail .oimgs{gap:24px 40px}
 .sh .tail .oh .on .ce{font-size:24px}.sh .tail .cdot{font-size:21px}
+
+#rzh{position:fixed;z-index:60;width:22px;height:22px;border-radius:6px;background:#ff3d9a;box-shadow:0 1px 4px #0006;cursor:nwse-resize;touch-action:none}
+#rzh::before{content:'';position:absolute;inset:5px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;border-radius:0 0 3px 0}
+#rzh[data-w]::after{content:attr(data-w);position:absolute;left:28px;top:0;white-space:nowrap;font:600 12px/22px sans-serif;color:#fff;background:#222c;padding:0 7px;border-radius:6px}
+body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 </style>
 </head>
 <body>
@@ -1094,7 +1099,7 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   D.chars=(Array.isArray(D.chars)?D.chars:[]).filter(c=>c&&typeof c==='object');if(!D.chars.length)D.chars=[newChar(0)];
   D.style=one(D.style,STY,'clean');D.tint=hex(D.tint,'#eef0f3');D.layout=one(D.layout,LAYT,'auto');D.perRow=num(D.perRow,4,1,12);
   const fonts=[...Object.keys(GF),...Object.keys(FONTS)];if(!fonts.includes(D.font))D.font='Pretendard';if(!fonts.includes(D.tfont))D.tfont='Pretendard';
-  const ex=D.ex&&typeof D.ex==='object'?D.ex:{};D.ex={fmt:['jpg','webp'].includes(ex.fmt)?ex.fmt:'png',scale:[1,1.5,2,3,4].includes(+ex.scale)?+ex.scale:2,range:['all','each','split','one','pair'].includes(ex.range)?ex.range:'all',parts:num(ex.parts,4,2,6),bg:ex.bg==='clear'?'clear':'fill'};
+  const ex=D.ex&&typeof D.ex==='object'?D.ex:{};{const z=D.rz&&typeof D.rz==='object'?D.rz:{};D.rz={};Object.keys(z).slice(0,300).forEach(k=>{if(/^(i:[\w-]+|b:[\w-]+|h)$/.test(k)&&isFinite(+z[k]))D.rz[k]=Math.round(Math.max(40,Math.min(3000,+z[k])))})}D.ex={fmt:['jpg','webp'].includes(ex.fmt)?ex.fmt:'png',scale:[1,1.5,2,3,4].includes(+ex.scale)?+ex.scale:2,range:['all','each','split','one','pair'].includes(ex.range)?ex.range:'all',parts:num(ex.parts,4,2,6),bg:ex.bg==='clear'?'clear':'fill'};
   const H=D.hide&&typeof D.hide==='object'?D.hide:{};D.hide={};for(const k in H)if(/^\w+$/.test(k))D.hide[k]=!!H[k];
   ['title','kw','note','credit','story'].forEach(k=>D[k]=str(D[k]));
   const slotS=x=>{x=x&&typeof x==='object'?x:{};const o=Object.assign(slotObj(one(x.role,Object.entries(ROLES),'main')),{id:str(x.id).replace(/[^\w-]/g,'')||uid(),img:typeof x.img==='string'?x.img:null,cap:str(x.cap),credit:str(x.credit),fit:one(x.fit,FITS,'auto'),ratio:one(x.ratio,RATIOS,'auto'),px:num(x.px,50,0,100),py:num(x.py,50,0,100),z:num(x.z,1,1,5),lock:!!x.lock});
@@ -1272,7 +1277,14 @@ function midFill(root){const mid=root.querySelector('.grid>.mid'),tail=root.quer
   const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;if(tail.parentElement===mid){grid.after(tail);tail.classList.remove('inmid')}
   const uh=Math.max(...U.map(u=>u.offsetHeight));if(uh-mid.offsetHeight<240)return;mid.appendChild(tail);tail.classList.add('inmid');
   if(mid.offsetHeight>uh+30){grid.after(tail);tail.classList.remove('inmid')}}
-function layoutFix(root){if(!root)return;soloCols(root);drawArts(root);topSync(root);sideSync(root);imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+/* sizes the user dragged: a width in px per item, kept in S.rz
+   i:<slot id> pictures · b:<char id> body chart · h height chart */
+const rzSet=(el,w)=>{const hp=el.parentElement;if(hp&&hp.classList.contains('hero')&&hp.parentElement.classList.contains('imgs')){const im=hp.parentElement,sd=im.querySelector(':scope>.side');const mx=sd?im.clientWidth-150-14:im.clientWidth;w=Math.max(120,Math.min(w,mx||w));hp.style.setProperty('flex','0 0 '+w+'px','important');el.style.removeProperty('width');return w}el.style.setProperty('width',w+'px','important');el.style.setProperty('height','auto','important');el.style.setProperty('max-width','none','important');el.style.setProperty('flex','none','important');return w};
+function rzApply(root){const Z=S.rz||{};
+  root.querySelectorAll('.slot[data-sid]').forEach(sl=>{if(!sl.dataset.sid)return;const k='i:'+sl.dataset.sid;sl.dataset.rz=k;if(Z[k])rzSet(sl,Z[k])});
+  root.querySelectorAll('.bodyb[data-i] .bbw>svg,.bodyc[data-i]>svg').forEach(sv=>{const c=S.chars[+sv.closest('[data-i]').dataset.i];if(!c||!c.id)return;const k='b:'+c.id;sv.dataset.rz=k;if(Z[k])rzSet(sv,Z[k])});
+  root.querySelectorAll('.hcmp>svg').forEach(sv=>{sv.dataset.rz='h';if(Z.h)rzSet(sv,Z.h)})}
+function layoutFix(root){if(!root)return;rzApply(root);soloCols(root);drawArts(root);topSync(root);sideSync(root);imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -2140,6 +2152,17 @@ $('#spop').addEventListener('click',e=>{if(!pop||(pop.k!=='ear'&&pop.k!=='hand')
   if(!hit)return;const A=accOf(S.chars[pop.i]),P=A[hit.sd].pts;const j=P.findIndex(q=>Math.hypot(q[0]-hit.x,q[1]-hit.y)<4.5);if(j>=0)P.splice(j,1);else P.push([hit.x,hit.y,st]);renderAll();commit()});
 let bdrag=null;
 const bodyPt=(sv,e)=>{const m=sv.getScreenCTM();if(!m)return null;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return q};
+/* resize handle: follows the hovered item in edit view; drag to resize, double-click to reset */
+{const H=document.createElement('div');H.id='rzh';H.title='끌어서 크기 조절 · 두 번 눌러 원래 크기';H.hidden=true;document.body.appendChild(H);let cur=null,tm=0,rd=null;
+  const place=()=>{if(!cur||!document.contains(cur)){H.hidden=true;return}const r=cur.getBoundingClientRect();H.style.left=(r.right-11)+'px';H.style.top=(r.bottom-11)+'px';H.hidden=false};
+  stage.addEventListener('pointermove',e=>{if(rd)return;if(view!=='edit'||drag||pick){H.hidden=true;cur=null;return}const el=e.target.closest('[data-rz]');if(el){clearTimeout(tm);cur=el;place()}else if(cur){clearTimeout(tm);tm=setTimeout(()=>{if(!rd&&!H.matches(':hover')){H.hidden=true;cur=null}},250)}});
+  H.addEventListener('pointerleave',()=>{if(!rd){tm=setTimeout(()=>{H.hidden=true;cur=null},250)}});H.addEventListener('pointerenter',()=>clearTimeout(tm));
+  H.addEventListener('pointerdown',e=>{if(!cur)return;e.preventDefault();e.stopPropagation();H.setPointerCapture(e.pointerId);rd={el:cur,k:cur.dataset.rz,w0:cur.getBoundingClientRect().width/curZ,x0:e.clientX,w:0};document.body.classList.add('rzing')});
+  H.addEventListener('pointermove',e=>{if(!rd)return;rd.w=Math.round(Math.max(40,Math.min(3000,rd.w0+(e.clientX-rd.x0)/curZ)));rd.w=rzSet(rd.el,rd.w);place();H.dataset.w=rd.w+'px'});
+  const end=()=>{if(!rd)return;const r=rd;rd=null;document.body.classList.remove('rzing');delete H.dataset.w;if(r.w){S.rz=S.rz||{};S.rz[r.k]=r.w;commit();renderAll()}};
+  H.addEventListener('pointerup',end);H.addEventListener('pointercancel',end);
+  H.addEventListener('dblclick',()=>{if(!cur)return;const k=cur.dataset.rz;if(S.rz&&S.rz[k]){delete S.rz[k];commit();renderAll();toast('원래 크기로 되돌렸습니다')}H.hidden=true;cur=null});
+  scroller.addEventListener('scroll',()=>{if(cur&&!H.hidden)place()},{passive:true})}
 const bodyRe=()=>{const w=$('#spop .bodyed');if(w&&pop)w.innerHTML=bodySVG(S.chars[pop.i],'#222','#fff',{sel:pop.sel,sw:.9})};
 $('#spop').addEventListener('pointerdown',e=>{if(!pop||pop.k!=='body')return;const w=e.target.closest('.bodyed');if(!w)return;const sv=w.querySelector('svg'),q=bodyPt(sv,e);if(!q)return;e.preventDefault();
   const B=bodyOf(S.chars[pop.i]);const g=e.target.closest('[data-pt]');
