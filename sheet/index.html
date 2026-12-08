@@ -1477,7 +1477,7 @@ function stickersHtml(edit){return(S.stickers||[]).map((k,j)=>{const T=k.type===
 const allIdx=()=>S.chars.map((_,i)=>i);
 const CLAMP='.tags .ce,.kvl .ce,.crw .d,.blk li .it,.eh .ce,.cap,.sh-kw,.stl,.n1,.n2,.must .ce,.blk.memo p,.story .ce,.arr .pl,.gl .pl,.rleg .ce,.sh-title,.sh-note,.chip .ce';
 function markOver(){stage.querySelectorAll(CLAMP).forEach(el=>{const o=el.scrollHeight>el.clientHeight+3;el.classList.toggle('over',o);if(o)el.title='내용이 칸을 넘습니다. 넘친 부분은 결과 이미지에서 잘립니다';else el.removeAttribute('title')})}
-function renderPreview(){stage.innerHTML=buildSheet(allIdx(),view==='edit');if(view!=='edit')prune(stage.firstChild);else{markOver();markLow()}fitZoom();navSync()}
+let rpBusy=0;function renderPreview(){if(rpBusy)return;{const a=document.activeElement;if(a&&a!==document.body&&stage.contains(a)){rpBusy=1;try{a.blur()}finally{rpBusy=0}}}rpBusy=1;try{stage.innerHTML=buildSheet(allIdx(),view==='edit')}finally{rpBusy=0}if(view!=='edit')prune(stage.firstChild);else{markOver();markLow()}fitZoom();navSync()}
 /* warn when a picture has fewer pixels than its slot needs at the chosen export scale */
 function markLow(){const sc=+S.ex.scale||2;stage.querySelectorAll('.slot.has[data-geo]').forEach(el=>{const[iw,ih,cov,z]=el.dataset.geo.split(',').map(Number);const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||!iw||!ih)return;
   const k=(cov?Math.max(w/iw,h/ih)*(z||1):Math.min(w/iw,h/ih))*sc;el.classList.toggle('low',k>1.35);if(k>1.35)el.title=`이미지가 작아 저장 시 흐려질 수 있습니다 (필요 약 ${Math.round(iw*k)}px, 현재 ${iw}px)`;else if(el.title.startsWith("이미지가 작아"))el.title=""})}
