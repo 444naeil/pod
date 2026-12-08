@@ -762,6 +762,41 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 .bbw svg.bodys.one:not(.big){width:min(200px,100%)}.bbw svg.bodys.big.one{width:min(411px,100%)}
 .bodyed svg.bodys.one{width:50%;margin:0 auto}.bodyed svg.bodys.big.one{width:70%}
 .bopt>.btog:first-child{margin-bottom:8px}
+
+/* ==== scale pass 2: the sheet is ~2000px wide, so text and small parts grow with it ====
+   type: name 58 · body 27 · label 22 · caption 21 · label column 140 */
+.sh{--lc:140px;--lg:24px}
+.sh .cu.p,.sh .cu.w>.L,.sh .cu.w>.R{gap:32px}
+.sh .badge{width:66px;height:66px;font-size:32px;border-radius:16px}
+.sh .hd+.stl,.sh :is(.hd,.stl)+.tags{margin-left:82px}.sh .cu.mr .hd+.stl,.sh .cu.mr :is(.hd,.stl)+.tags{margin-left:0;margin-right:82px}
+.sh .hd+.stl{font-size:25px}.sh .stl .sk{font-size:16px}.sh .stl .sv{padding:0 22px}.sh .stl .sv:first-of-type{padding-left:0}.sh .stl .sv:last-of-type{padding-right:0}
+.sh :is(.hd,.stl)+.tags{font-size:23px}.sh .n2{font-size:22px}
+.sh .crw .d,.sh .blk li,.sh .kvl .ce,.sh .blk.memo p,.sh .must .ce,.sh .oh .onote{font-size:27px;line-height:1.48}
+.sh .blk h4 .ce,.sh .kvl b,.sh .must b,.sh .oh .on .ce,.sh .detw>b{font-size:22px;line-height:40px}
+.sh .chip{height:56px;border-radius:12px}.sh .chip .ce{font-size:19px}.sh .cols2 .chip{width:var(--lc)}
+.sh .ctab{gap:14px}.sh .eyei{width:56px;height:56px}
+.sh .cap,.sh .eht,.sh .faces .fc>span{font-size:21px}.sh .eh>div{font-size:22px}.sh .eh svg.acc{height:140px}
+.sh .cdot{font-size:23px}
+.sh .story{font-size:26px}.sh .hch{font-size:22px}.sh .hch span{font-size:17px}
+.sh .arr .pl{font-size:23px;padding:9px 22px}.sh .gl .pl{font-size:19px;max-width:230px}
+.sh .arr{min-height:60px}.sh .arr .ln{top:29px}.sh .arr .ah{top:23px}
+.sh .rleg li{font-size:22px}.sh .sh-kw{font-size:28px}.sh .sh-foot,.sh .sh-note{font-size:20px}
+/* body chart and detail cuts use the column instead of a small fixed box */
+.sh .bbw svg.bodys{width:min(760px,100%)}.sh .bbw svg.bodys:not(.big){width:min(560px,100%)}
+.sh .bbw svg.bodys.one:not(.big){width:min(300px,100%)}.sh .bbw svg.bodys.big.one{width:min(560px,100%)}
+.sh .bodyb .bleg{font-size:20px;gap:8px}.sh .bodyb .bleg i{width:26px;height:26px;font-size:15px}
+.sh .detw>.det{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+
+.sh .cols2.solo{grid-template-columns:minmax(0,1fr)}.sh .cols2.solo>.c2:empty{display:none}
+.sh .crw .d{max-height:none;overflow:visible}
+
+.sh .cols2:not(.solo) .chip{width:104px}
+
+.sh .bodyb>.bbh{display:block;font-size:22px;font-weight:800;color:var(--tc);letter-spacing:.04em;line-height:40px;border-bottom:1.5px solid var(--sline);margin-bottom:12px}
+.sh .bodyb>.bbh span{font-size:18px;font-weight:600;color:var(--ssub);margin-left:10px;letter-spacing:0}
+.sh .cu.mr .bodyb>.bbh{text-align:right}
+
+.sh .bbw>.bleg{flex:none}
 </style>
 </head>
 <body>
@@ -1216,6 +1251,8 @@ const bgSize=(s,im,r)=>fitOf(s)==='cover'?(zOf(s)===1?'cover':`${(Math.max(1,(im
 /* a box may end up another shape than its ratio (stretched to line up), so zoom and marks are fitted to the real box */
 /* two-person sheet: the n-th item in A's side column and the n-th in B's share a row height, so thumbnails and ear/hand rows line up across the sheet */
 /* two-person sheet: A's picture, the middle pair picture and B's picture start on one line */
+/* a two-column row whose other side ended up empty takes the full width */
+function soloCols(root){root.querySelectorAll('.cols2').forEach(c=>{const k=[...c.children].filter(x=>x.children.length||x.textContent.trim());c.classList.toggle('solo',k.length<2)})}
 function topSync(root){const U=[...root.querySelectorAll('.grid>.cu.p')],mid=root.querySelector('.grid>.mid');if(U.length!==2||!mid)return;
   const E=U.map(u=>u.querySelector(':scope>.imgs')).filter(Boolean);const st=mid.querySelector(':scope>.stage,:scope>.pimg');if(st)E.push(st);if(E.length<2)return;
   E.forEach(e=>e.style.marginTop='');const k=root.getBoundingClientRect().width/root.offsetWidth||1;const T=E.map(e=>e.getBoundingClientRect().top),mx=Math.max(...T);
@@ -1229,7 +1266,7 @@ function midFill(root){const mid=root.querySelector('.grid>.mid'),tail=root.quer
   const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;if(tail.parentElement===mid){grid.after(tail);tail.classList.remove('inmid')}
   const uh=Math.max(...U.map(u=>u.offsetHeight));if(uh-mid.offsetHeight<240)return;mid.appendChild(tail);tail.classList.add('inmid');
   if(mid.offsetHeight>uh+30){grid.after(tail);tail.classList.remove('inmid')}}
-function layoutFix(root){if(!root)return;drawArts(root);topSync(root);sideSync(root);imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+function layoutFix(root){if(!root)return;soloCols(root);drawArts(root);topSync(root);sideSync(root);imgsSync(root);midFill(root);root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -1246,7 +1283,7 @@ const tx=v=>String(v||'').trim();
 function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=heroIdx(c);const rest=c.images.map((s,k)=>({s,k})).filter(o=>o.k!==h);const P={};
   P.hd=`<div class="hd" data-opt><span class="badge tf">${ed(p+'.label',c.label,'A')}</span><div class="nm">${ed(p+'.name',c.name,'캐릭터 이름','span','n1 tf')}${ed(p+'.en',c.en,'English name','span','n2')}</div></div>`;
   P.stl=`${H.stats?'':`<div class="stl" data-opt>${c.stats.map((s,j)=>`<span class="sv" data-need=".v"><i class="sep">/</i>${tx(s.k)?`<small class="sk">${esc(s.k)}</small>`:''}<span class="vv">${ed(`${p}.stats.${j}.v`,s.v,s.k||'값','span','v sv-ce')}${isNum(s.v)&&unitOf(s.k)?`<i class="unit">${esc(unitOf(s.k))}</i>`:''}</span></span>`).join('')}${edit?`<button class="eo ad" data-act="pop" data-k="stat" data-i="${i}" title="프로필 항목 추가">+</button>`:''}</div>`}`;
-  {const L=[...tx(c.name)].length;const fs=L<=6?46:L<=9?40:L<=12?34:29;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
+  {const L=[...tx(c.name)].length;const fs=L<=6?58:L<=9?50:L<=12?42:36;P.hd=P.hd.replace('class="ce n1 tf"',`class="ce n1 tf" style="font-size:${fs}px"`)}
   P.tags=`<div class="tags" data-opt>${ed(p+'.tags',c.tags,'#해시태그 #성격')}</div>`;
   const th=rest.filter(o=>o.s.role==='main'||o.s.role==='face');
   P.thumbs=th.length?`<div class="thumbs" data-opt>${th.map(o=>fig(o.s,`${p}.images.${o.k}`)).join('')}</div>`:'';
@@ -1256,7 +1293,7 @@ function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=he
   {const FL=fg.filter(o=>o.s.role==='full'),SD=fg.filter(o=>o.s.role==='sd');const one=(L,h,cls)=>L.length?`<div class="figs ${cls}" data-opt>${L.map(o=>fig(o.s,`${p}.images.${o.k}`,{h,fig:1})).join('')}</div>`:'';
     P.figs=fg.length?`<div class="figw" data-opt>${one(FL,kind==='w'?640:kind==='p'?780:600,'fullb')}${one(SD,210,'')}</div>`:''}
   P.must=`<div class="must" data-opt><b>필수</b>${ed(p+'.must',c.must,'꼭 지켜야 할 특징')}</div>`;
-  const FC=c.faces||[];P.expr=`<div class="kvl" data-opt><b>표정</b>${FC.length?`<div class="faces" data-keep data-accp="face" data-i="${i}" title="눌러서 표정 고치기">${FC.map(f=>`<div class="fc">${faceSVG(f,68)}${tx(f.l)?`<span>${esc(f.l)}</span>`:''}</div>`).join('')}</div>`:(edit?`<button class="eo ad" data-act="faceOpen" data-i="${i}">+ 표정 그림</button>`:'')}${ed(p+'.expr',c.expr,FC.length?'표정 설명 (선택)':'기본 표정')}</div>`;
+  const FC=c.faces||[];P.expr=`<div class="kvl" data-opt><b>표정</b>${FC.length?`<div class="faces" data-keep data-accp="face" data-i="${i}" title="눌러서 표정 고치기">${FC.map(f=>`<div class="fc">${faceSVG(f,92)}${tx(f.l)?`<span>${esc(f.l)}</span>`:''}</div>`).join('')}</div>`:(edit?`<button class="eo ad" data-act="faceOpen" data-i="${i}">+ 표정 그림</button>`:'')}${ed(p+'.expr',c.expr,FC.length?'표정 설명 (선택)':'기본 표정')}</div>`;
   const A=accOf(c),ink=CT.v.ssub,bg=CT.v.box;
   {const B=bodyOf(c),has=B.pts.length||bodyNote(B);const small=edit?`<div class="bodyc" data-opt data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 표시">${bodySVG(c,CT.v.sink,bg)}<span class="eht eo">흉터 · 점 · 결손 위치<br>눌러서 표시</span><button class="eo bhide" data-act="bodyHide" title="흉터·점 칸 숨기기">숨기기</button></div>`:'';
     P.body=has||kind==='n'?'':small;
@@ -1289,8 +1326,8 @@ let BOT=null;
 function botTake(c,P,mr){if(!BOT)return;const ks=arrOn()?S.arr.filter(a=>a[1]==='bot').map(a=>a[0]):['outs'];const h=ks.map(k=>{const v=P[k]||'';P[k]='';return v}).join('');if(h)BOT.push(`<div class="tgrp${mr?' mr':''}" data-opt style="${charVars(c)}">${mini(c)}${h}</div>`)}
 function botHtml(){return BOT&&BOT.length?`<div class="tail" data-opt>${BOT.join('')}</div>`:''}
 /* colours beside a single block, so neither leaves half the column empty */
-function duo(P,only){const L=only?(P.colors||''):(P.colors||'')+(P.expr||''),R=only?(P.blocks||''):(P.blocks||'')+(P.bodyB||'');if(!L||!R)return;
-  P.colors=`<div class="cols2" data-opt><div class="c2" data-opt>${L}</div><div class="c2" data-opt>${R}</div></div>`;P.blocks='';if(!only){P.expr='';P.bodyB=''}}
+function duo(P,only){const L=only?(P.colors||''):(P.colors||'')+(P.expr||''),R=P.blocks||'';if(!L||!R)return;
+  P.colors=`<div class="cols2" data-opt><div class="c2" data-opt>${L}</div><div class="c2" data-opt>${R}</div></div>`;P.blocks='';if(!only){P.expr=''}}
 function duoOld(P){if(P.colors&&P.blocks&&(P.blocks.match(/class="blk /g)||[]).length===1){P.colors=`<div class="duo" data-opt>${P.colors}${P.blocks}</div>`;P.blocks=''}}
 function arrDef(){const mb=layoutOf(S.chars.length)==='mirror'&&S.chars.length===2;return[['hd','R'],['stl','R'],['tags','R'],['must','R',0],['colors','R',1],['blocks','R',1],['expr','R'],['bodyB','R'],['figs','L'],['outs',mb?'bot':'L'],['det','L']]}
 /* sections flagged "half" sit two to a row; consecutive halves pair up, an odd one keeps half width */
