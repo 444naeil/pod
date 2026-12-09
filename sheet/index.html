@@ -813,6 +813,15 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 .sh .stl .sv.ls{padding-left:0!important;border-left:0!important}.sh .stl .sv.le{padding-right:0!important}
 .chip .ce{overflow-wrap:anywhere;max-width:100%}
 .sh .tg1{display:inline-block;max-width:100%;overflow-wrap:anywhere;text-indent:0}
+.sh .mfill{margin-top:34px;padding-top:26px;border-top:1.5px solid var(--sline);gap:30px}
+.sh .mfill>.tgrp{display:flex;flex-direction:column;align-items:stretch;gap:12px}.sh .mfill>.tgrp>.mb{align-self:center}
+.sh .mfill .detw>.det{display:flex!important;flex-wrap:wrap;justify-content:center;gap:18px}.sh .mfill .detw>.det>figure{width:300px;max-width:100%;margin:0}
+.sh .mfill .detw>b,.sh .mfill .oh,.sh .mfill .bbh{text-align:center!important;justify-content:center}
+.sh .mfill .oimgs .slot{height:340px!important;width:auto!important}
+.sh .cols2.auto .detw>.det{display:flex!important;flex-wrap:wrap;gap:14px}.sh .cu.mr .cols2.auto .detw>.det{flex-direction:row-reverse}
+.sh .cols2.auto .detw>.det>figure{flex:1 1 220px;max-width:100%;margin:0}
+.sh .tail:not(.inmid)>.tgrp>:is(.detw,.bodyb,.figs){flex:none;width:420px;max-width:45%}
+.sh .tail:not(.inmid)>.tgrp .detw>.det{display:flex!important;flex-wrap:wrap;gap:14px}.sh .tail:not(.inmid)>.tgrp .detw>.det>figure{flex:1 1 200px;margin:0}
 </style>
 </head>
 <body>
@@ -1126,7 +1135,7 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   {const W=D.work&&typeof D.work==='object'?D.work:{};D.work={k:['OC','2차','드림','기타'].includes(W.k)?W.k:'',o:str(W.o).slice(0,80)}}
   D.rad=num(D.rad,18,0,48);
   D.stickers=(Array.isArray(D.stickers)?D.stickers:[]).filter(k=>k&&(typeof k.img==='string'||k.type==='txt')).map(k=>({...(k.type==='txt'?{type:'txt',text:str(k.text).slice(0,2000),bg:k.bg==='none'?'none':okHexS(k.bg)?k.bg:'none',bd:k.bd?1:0,fs:num(k.fs,22,10,120),col:okHexS(k.col)?k.col:'',al:['l','c','r'].includes(k.al)?k.al:'c'}:{}),id:str(k.id).replace(/[^\w-]/g,'')||uid(),img:typeof k.img==='string'?k.img:'',x:num(k.x),y:num(k.y),w:num(k.w,200,20,3000),rot:num(k.rot,0,-360,360),flip:!!k.flip,anc:typeof k.anc==='string'?k.anc:'',ax:k.ax==null?null:num(k.ax),ay:k.ay==null?null:num(k.ay),sd:typeof k.sd==='string'?k.sd.replace(/[^\w-]/g,''):undefined}));
-  D.ageU=D.ageU==null?undefined:['세','살',''].includes(D.ageU)?D.ageU:'세';D.lineup=!!D.lineup;{const A=Array.isArray(D.arr)?D.arr.filter(a=>Array.isArray(a)&&SECN[a[0]]&&ZN[a[1]]):[];const seen=new Set();const lg=A.every(a=>a.length<3);D.arr=A.filter(a=>!seen.has(a[0])&&seen.add(a[0])).map(a=>[a[0],a[1],a[2]?1:0]);if(lg){const ci=D.arr.findIndex(a=>a[0]==='colors'),bi=D.arr.findIndex(a=>a[0]==='blocks');if(ci>=0&&bi===ci+1&&D.arr[ci][1]===D.arr[bi][1])D.arr[ci][2]=D.arr[bi][2]=1}if(D.arr.length){arrDef(Array.isArray(D.chars)?D.chars.length:1,D.layout||'auto').forEach(a=>{if(!seen.has(a[0]))D.arr.push(a)})}else D.arr=null}D.scaleH=D.scaleH!==false;D.stage=D.stage!==false;D.tcol=D.tcol!==false;D.tlogo=D.tlogo!==false;{const t=D.tst&&typeof D.tst==='object'?D.tst:{};D.tst={fx:TFX[t.fx]?t.fx:(D.tlogo?'line':'none'),oc:hex(t.oc,'#ffffff'),sc:hex(t.sc,'#3a3550'),sz:num(t.sz,1,.6,1.8),ls:num(t.ls,0,-.1,.3),rot:num(t.rot,0,-12,12),art:ART[t.art]?t.art:'',stk:!!t.stk,ly:lyClean(t.ly),gm:!!t.gm,gs:Array.isArray(t.gs)?t.gs.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,3):null};if(D.tst.gs&&D.tst.gs.length<2)D.tst.gs=null}return D}
+  D.ageU=D.ageU==null?undefined:['세','살',''].includes(D.ageU)?D.ageU:'세';D.lineup=!!D.lineup;D.bal=D.bal!==false;{const A=Array.isArray(D.arr)?D.arr.filter(a=>Array.isArray(a)&&SECN[a[0]]&&ZN[a[1]]):[];const seen=new Set();const lg=A.every(a=>a.length<3);D.arr=A.filter(a=>!seen.has(a[0])&&seen.add(a[0])).map(a=>[a[0],a[1],a[2]?1:0]);if(lg){const ci=D.arr.findIndex(a=>a[0]==='colors'),bi=D.arr.findIndex(a=>a[0]==='blocks');if(ci>=0&&bi===ci+1&&D.arr[ci][1]===D.arr[bi][1])D.arr[ci][2]=D.arr[bi][2]=1}if(D.arr.length){arrDef(Array.isArray(D.chars)?D.chars.length:1,D.layout||'auto').forEach(a=>{if(!seen.has(a[0]))D.arr.push(a)})}else D.arr=null}D.scaleH=D.scaleH!==false;D.stage=D.stage!==false;D.tcol=D.tcol!==false;D.tlogo=D.tlogo!==false;{const t=D.tst&&typeof D.tst==='object'?D.tst:{};D.tst={fx:TFX[t.fx]?t.fx:(D.tlogo?'line':'none'),oc:hex(t.oc,'#ffffff'),sc:hex(t.sc,'#3a3550'),sz:num(t.sz,1,.6,1.8),ls:num(t.ls,0,-.1,.3),rot:num(t.rot,0,-12,12),art:ART[t.art]?t.art:'',stk:!!t.stk,ly:lyClean(t.ly),gm:!!t.gm,gs:Array.isArray(t.gs)?t.gs.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,3):null};if(D.tst.gs&&D.tst.gs.length<2)D.tst.gs=null}return D}
 function cleanIM(src){const o={};for(const k in src||{}){const m=src[k];if(m&&okImg(m.src)&&/^[\w-]+$/.test(k))o[k]={id:k,src:m.src,w:num(m.w,1,1,1e5),h:num(m.h,1,1,1e5),alpha:!!m.alpha};if(typeof m.a==='string'&&/^[\w.-]+$/.test(m.a))o[k].a=m.a;if(typeof m.ar==='string'&&/^[A-Z0-9]{6,12}$/.test(m.ar))o[k].ar=m.ar}return o}
 /* history & storage */
 const snap=()=>JSON.stringify(S);
@@ -1278,7 +1287,25 @@ function sideSync(root){const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.l
   [...A,...B].forEach(e=>e.style.minHeight='');const n=Math.min(A.length,B.length);for(let j=0;j<n;j++){const h=Math.max(A[j].offsetHeight,B[j].offsetHeight);if(Math.abs(A[j].offsetHeight-B[j].offsetHeight)>1){A[j].style.minHeight=B[j].style.minHeight=h+'px'}}}
 function imgsSync(root){const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;const I=U.map(u=>u.querySelector(':scope>.imgs'));if(I.some(x=>!x))return;
   I.forEach(x=>x.style.minHeight='');const h=Math.max(...I.map(x=>x.offsetHeight));if(Math.abs(I[0].offsetHeight-I[1].offsetHeight)<2)return;I.forEach(x=>x.style.minHeight=h+'px')}
-function midFill(root){const mid=root.querySelector('.grid>.mid'),tail=root.querySelector('.tail'),grid=root.querySelector('.grid');if(!mid||!tail||!grid)return;
+/* mirror pair: when one side runs much longer than the other, its last picture sections (outfits, detail cuts,
+   SD, body chart) move under the middle column, with that person's badge, as long as the sheet gets shorter */
+function colBal(root){if(S.bal===false)return;const mid=root.querySelector('.grid>.mid');if(!mid)return;
+  const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;const MV=/^(outs|detw|figs|bodyb)$/;
+  const shE=root.classList&&root.classList.contains('sh')?root:(root.querySelector('.sh')||root);const H=()=>shE.scrollHeight;
+  for(let g=0;g<6;g++){const hs=U.map(u=>u.offsetHeight);const t=hs[0]>=hs[1]?0:1,T=U[t];if(hs[t]-Math.max(hs[1-t],mid.offsetHeight)<150)break;
+    const last=T.lastElementChild;if(!last||!MV.test(last.className.split(' ')[0]))break;const before=H();
+    /* first: the last two picture sections side by side in the same column */
+    {const pv=last.previousElementSibling;if(pv&&MV.test(pv.className.split(' ')[0])){const w=document.createElement('div');w.className='cols2 hs auto';w.dataset.opt='';T.insertBefore(w,pv);w.append(pv,last);
+      if(H()<=before-80)continue;T.insertBefore(pv,w);T.insertBefore(last,w);w.remove()}}
+    /* then: next to the same person's group in the band below */
+    {const tg=root.querySelector(`.tail:not(.mfill)>.tgrp[data-ci="${T.dataset.ci}"]`);if(tg){tg.appendChild(last);tg.classList.add('bal');if(H()<=before-80)continue;T.appendChild(last)}}
+    let box=mid.querySelector(':scope>.mfill');const made=!box;if(!box){box=document.createElement('div');box.className='tail inmid mfill';box.dataset.opt='';mid.appendChild(box)}
+    const ci=T.dataset.ci;let gp=box.querySelector(`:scope>.tgrp[data-ci="${ci}"]`);const madeG=!gp;
+    if(!gp){const c=S.chars[+ci];if(!c)break;gp=document.createElement('div');gp.className='tgrp bal';gp.dataset.ci=ci;gp.dataset.opt='';gp.setAttribute('style',charVars(c));gp.innerHTML=mini(c);
+      const o=[...box.children].find(x=>+x.dataset.ci>+ci);o?box.insertBefore(gp,o):box.appendChild(gp)}
+    const mb=gp.querySelector(':scope>.mb');mb?mb.after(last):gp.prepend(last);
+    if(H()>before-80){T.appendChild(last);if(madeG)gp.remove();if(made)box.remove();break}}}
+function midFill(root){const mid=root.querySelector('.grid>.mid'),tail=root.querySelector('.tail:not(.mfill)'),grid=root.querySelector('.grid');if(!mid||!tail||!grid)return;
   const U=[...root.querySelectorAll('.grid>.cu.p')];if(U.length!==2)return;if(tail.parentElement===mid){grid.after(tail);tail.classList.remove('inmid')}
   const uh=Math.max(...U.map(u=>u.offsetHeight));if(uh-mid.offsetHeight<240)return;mid.appendChild(tail);tail.classList.add('inmid');
   if(mid.offsetHeight>uh+30){grid.after(tail);tail.classList.remove('inmid')}}
@@ -1297,7 +1324,7 @@ function chipFit(root){root.querySelectorAll('.chip>.ce').forEach(e=>{e.style.fo
   while(k++<14&&(e.scrollWidth>ch.clientWidth-4||e.scrollHeight>e.clientHeight+1)&&f>9){f*=.92;e.style.fontSize=f.toFixed(1)+'px'}});
   /* the romanized name under a name shrinks a little before it gets cut */
   root.querySelectorAll('.n2.ce').forEach(e=>{e.style.fontSize='';if(!e.textContent.trim())return;let f=parseFloat(getComputedStyle(e).fontSize);const f0=f;let k=0;while(k++<8&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)&&f>f0*.7){f*=.94;e.style.fontSize=f.toFixed(1)+'px'}})}
-function layoutFix(root){if(!root)return;[rzApply,stlWrap,chipFit,soloCols,drawArts,topSync,sideSync,imgsSync,midFill].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+function layoutFix(root){if(!root)return;[rzApply,stlWrap,chipFit,soloCols,drawArts,topSync,sideSync,imgsSync,midFill,colBal].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -1354,7 +1381,7 @@ const SECN={hd:'이름',stl:'프로필',tags:'해시태그',must:'필수',colors
 const ZN={side:'그림 옆',L:'왼쪽',R:'오른쪽',bot:'맨 아래'};
 let BOT=null;
 /* sections sent to the full-width row under the two-person layout */
-function botTake(c,P,mr){if(!BOT)return;const ks=arrOn()?S.arr.filter(a=>a[1]==='bot').map(a=>a[0]):['outs'];const h=ks.map(k=>{const v=P[k]||'';P[k]='';return v}).join('');if(h)BOT.push(`<div class="tgrp${mr?' mr':''}" data-opt style="${charVars(c)}">${mini(c)}${h}</div>`)}
+function botTake(c,P,mr){if(!BOT)return;const ks=arrOn()?S.arr.filter(a=>a[1]==='bot').map(a=>a[0]):['outs'];const h=ks.map(k=>{const v=P[k]||'';P[k]='';return v}).join('');if(h)BOT.push(`<div class="tgrp${mr?' mr':''}" data-ci="${S.chars.indexOf(c)}" data-opt style="${charVars(c)}">${mini(c)}${h}</div>`)}
 function botHtml(){return BOT&&BOT.length?`<div class="tail" data-opt>${BOT.join('')}</div>`:''}
 /* colours beside a single block, so neither leaves half the column empty */
 function duo(P,only){const L=only?(P.colors||''):(P.colors||'')+(P.expr||''),R=P.blocks||'';if(!L||!R)return;
@@ -1576,7 +1603,7 @@ const TINTS=[['#eef0f3','회색'],['#f3ece4','베이지'],['#f6e8ec','핑크'],[
 const STY=[['clean','화이트','#ffffff','#eceef1'],['soft','톤 배경','#e6edf6','#ffffff'],['dark','다크','#1f2126','#33363d']];
 const LAYT=[['auto','자동','<rect x="4" y="5" width="13" height="24" rx="2"/><rect x="20" y="5" width="9" height="11" rx="2" opacity=".5"/><rect x="20" y="18" width="9" height="11" rx="2" opacity=".5"/><rect x="32" y="5" width="12" height="24" rx="2"/>'],['mirror','마주보기','<rect x="3" y="5" width="15" height="24" rx="2"/><rect x="20" y="9" width="8" height="16" rx="2" opacity=".45"/><rect x="30" y="5" width="15" height="24" rx="2"/>'],['columns','세로 열','<rect x="3" y="5" width="12" height="24" rx="2"/><rect x="18" y="5" width="12" height="24" rx="2"/><rect x="33" y="5" width="12" height="24" rx="2"/>'],['rows','가로 행','<rect x="4" y="4" width="40" height="12" rx="2"/><rect x="4" y="18" width="40" height="12" rx="2"/>']];
 function arrPanel(){const A=arrOn()?S.arr:arrDef();const two=layoutOf(S.chars.length)==='rows';
-  return`<details class="arrd" data-d="arr" ${OPEN.has('arr')?'open':''}><summary>칸 위치·폭 <small>${arrOn()?'직접 조정함':'자동'}</small></summary>${arrOn()?`<button class="arrz" data-act="arrReset">기본으로 되돌리기</button>`:''}<div class="arrl">${A.map(([k,z],j)=>`<div class="aro"><span class="an">${SECN[k]}</span><span class="seg sm">${Object.keys(ZN).filter(Z=>(two||Z!=='R')&&(Z!=='bot'||two||(S.layout!=='columns'&&S.chars.length===2))).map(Z=>`<button class="${z===Z||(!two&&Z==='L'&&z==='R')?'on':''}" data-act="arrZ" data-k="${j}" data-v="${Z}">${two||Z!=='L'?ZN[Z]:'아래'}</button>`).join('')}</span>${z==='side'?'':`<button class="ahf${A[j][2]?' on':''}" data-act="arrHalf" data-k="${j}" title="반 칸: 다음 반 칸과 나란히">½</button>`}<span class="amv"><button data-act="arrMv" data-k="${j}" data-d="-1" ${j?'':'disabled'} title="위로">▲</button><button data-act="arrMv" data-k="${j}" data-d="1" ${j<A.length-1?'':'disabled'} title="아래로">▼</button></span></div>`).join('')}</div><p class="hint" style="margin:6px 0 0">½ 을 켠 칸은 다음 ½ 칸과 한 줄에 나란히 놓입니다.</p></details>`}
+  return`<details class="arrd" data-d="arr" ${OPEN.has('arr')?'open':''}><summary>칸 위치·폭 <small>${arrOn()?'직접 조정함':'자동'}</small></summary>${arrOn()?`<button class="arrz" data-act="arrReset">기본으로 되돌리기</button>`:''}<div class="arrl">${A.map(([k,z],j)=>`<div class="aro"><span class="an">${SECN[k]}</span><span class="seg sm">${Object.keys(ZN).filter(Z=>(two||Z!=='R')&&(Z!=='bot'||two||(S.layout!=='columns'&&S.chars.length===2))).map(Z=>`<button class="${z===Z||(!two&&Z==='L'&&z==='R')?'on':''}" data-act="arrZ" data-k="${j}" data-v="${Z}">${two||Z!=='L'?ZN[Z]:'아래'}</button>`).join('')}</span>${z==='side'?'':`<button class="ahf${A[j][2]?' on':''}" data-act="arrHalf" data-k="${j}" title="반 칸: 다음 반 칸과 나란히">½</button>`}<span class="amv"><button data-act="arrMv" data-k="${j}" data-d="-1" ${j?'':'disabled'} title="위로">▲</button><button data-act="arrMv" data-k="${j}" data-d="1" ${j<A.length-1?'':'disabled'} title="아래로">▼</button></span></div>`).join('')}</div><p class="hint" style="margin:6px 0 0">½ 을 켠 칸은 다음 ½ 칸과 한 줄에 나란히 놓입니다.</p>${S.chars.length===2&&layoutOf(2)==='mirror'?`<button class="arrz balt${S.bal!==false?' on':''}" data-act="balT" title="한쪽만 길게 늘어질 때 끝의 그림 칸을 나란히 놓거나 가운데로 옮겨 빈 공간을 줄입니다">${S.bal!==false?'☑':'☐'} 한쪽이 길면 빈 공간 자동 정리</button>`:''}</details>`}
 function docPanel(){const n=S.chars.length;const co=S.chars.map((c,i)=>[i,c.label+' '+(c.name||'')]);const op=k=>OPEN.has(k)?'open':'';
   const styT=([v,l,bg,bx])=>{if(v==='soft'){bg=okHex(S.tint);bx=lum(bg)<.42?mix(bg,'#ffffff',.12):'#ffffff'}return`<button class="vt ${S.style===v?'on':''}" data-act="set" data-p="style" data-v="${v}"><svg viewBox="0 0 48 34"><rect x=".5" y=".5" width="47" height="33" rx="3" fill="${bg}" stroke="#8884"/><rect x="5" y="6" width="15" height="22" rx="2" fill="${bx}"/><rect x="24" y="6" width="19" height="4" rx="1" fill="${bx}"/><rect x="24" y="13" width="19" height="4" rx="1" fill="${bx}"/><rect x="24" y="20" width="12" height="4" rx="1" fill="${bx}"/></svg><span>${l}</span></button>`};
   const layT=([v,l,g])=>`<button class="vt ${S.layout===v?'on':''}" data-act="set" data-p="layout" data-v="${v}"><svg viewBox="0 0 48 34" fill="currentColor" opacity=".8">${g}</svg><span>${l}</span></button>`;
@@ -2073,7 +2100,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'arrZ':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;let v=d.v;if(v==='L'&&layoutOf(S.chars.length)!=='rows'&&a[1]==='R')return;a[1]=v;break}
   case'arrHalf':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;a[2]=a[2]?0:1;break}
   case'arrMv':{if(!arrOn())S.arr=arrDef();const k=+d.k,j=k+ +d.d;if(j<0||j>=S.arr.length)return;[S.arr[k],S.arr[j]]=[S.arr[j],S.arr[k]];break}
-  case'arrReset':{S.arr=null;break}
+  case'arrReset':{S.arr=null;break}case'balT':{S.bal=S.bal===false;break}
   case'move':{const arr=getP(d.p),k=+d.k,j=k+ +d.d;if(j<0||j>=arr.length)return;[arr[k],arr[j]]=[arr[j],arr[k]];if(imgSel[d.p]===k)imgSel[d.p]=j;else if(imgSel[d.p]===j)imgSel[d.p]=k;break}
   case'addRel':{let a=d.a!==undefined?+d.a:-1,bb=d.b!==undefined?+d.b:-1;if(a<0){const ex=new Set(S.rels.map(r=>r.a+'-'+r.b));a=0;bb=1;out:for(let x=0;x<n;x++)for(let y=0;y<n;y++)if(x!==y&&!ex.has(x+'-'+y)){a=x;bb=y;break out}}S.rels.push({a,b:bb,text:''});pop=null;const k=S.rels.length-1;renderAll();commit();if(view==='edit'&&!pbody.contains(b)){focusCE(`rels.${k}.text`);pdirty=true}return}
   case'addStat':{const c=S.chars[+d.i];c.stats.push({k:d.v,v:''});renderAll();commit();pop=null;renderPop();if(view==='edit'&&!pbody.contains(b)){focusCE(`chars.${d.i}.stats.${c.stats.length-1}.v`);pdirty=true}return}
