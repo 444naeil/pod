@@ -882,6 +882,8 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 .sl .mm2{font-size:11.5px;color:var(--ink);opacity:.8;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;margin-top:2px}
 .sl .de{display:flex;flex-direction:column;gap:5px;margin-top:6px}.sl .de .in{width:100%;box-sizing:border-box;font-size:12.5px;padding:5px 7px}.sl .de textarea.in{resize:vertical;min-height:44px}.sl .de small{white-space:normal}
 .eh.one{grid-template-columns:1fr!important}
+/* many people: the character tabs scroll instead of squeezing into each other */
+#tabs>*{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -1456,6 +1458,13 @@ function rzGroup(sl){const sp=sl.dataset.slot||'';const m=/^chars\.(\d+)\./.exec
   if(c&&c.id&&/^chars\.\d+\.outfits\./.test(sp))return'g:o:'+c.id;if(c&&c.id&&sl.closest('.figs'))return'g:f:'+c.id;return''}
 function rzScale(sl,k){let b=sl.dataset.rb;if(!b){const w=sl.offsetWidth,h=sl.offsetHeight;if(!w||!h)return;b=sl.dataset.rb=w+','+h}
   const[w,h]=b.split(',').map(Number);sl.style.setProperty('width',(w*k).toFixed(1)+'px','important');sl.style.setProperty('height',(h*k).toFixed(1)+'px','important');sl.style.setProperty('max-width','none','important');sl.style.setProperty('flex','none','important')}
+/* SD lineup: with many people the figures shrink to share one row; below a readable size they wrap into tidy rows instead */
+function luFit(root){if((S.rz||{})['g:lu'])return;root.querySelectorAll('.lineup').forEach(lu=>{const sl=[...lu.querySelectorAll(':scope>figure>.slot')];if(sl.length<2)return;
+  sl.forEach(e=>{if(!e.dataset.lb)e.dataset.lb=(parseFloat(e.style.width)||e.offsetWidth)+','+(parseFloat(e.style.height)||e.offsetHeight)});
+  const cs=getComputedStyle(lu),W=lu.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),gap=parseFloat(cs.columnGap)||22;if(W<=0)return;
+  const B=sl.map(e=>e.dataset.lb.split(',').map(Number)),sw=B.reduce((a,b)=>a+b[0],0),mh=Math.max(...B.map(b=>b[1]));
+  let k=(W-gap*(sl.length-1))/sw;const kmin=Math.min(1,150/mh);if(k<kmin){/* fewest rows at the smallest size, then grow to fill those rows */const per=Math.max(1,Math.floor((W+gap)/(B[0][0]*kmin+gap)));const rows=Math.ceil(sl.length/per),pr=Math.ceil(sl.length/rows);let wid=0;for(let i=0;i<sl.length;i+=pr)wid=Math.max(wid,B.slice(i,i+pr).reduce((a,b)=>a+b[0],0));k=Math.max(kmin,Math.min(1,(W-gap*(pr-1))/wid))}
+  if(k>=1)return;sl.forEach((e,j)=>{const[w,h]=B[j];e.style.width=(w*k).toFixed(1)+'px';e.style.height=(h*k).toFixed(1)+'px'})})}
 function rzApply(root){const Z=S.rz||{};
   root.querySelectorAll('.slot[data-sid]').forEach(sl=>{if(!sl.dataset.sid)return;const g=rzGroup(sl);if(g){sl.dataset.rz=g;if(Z[g])rzScale(sl,Z[g]/100);return}const k='i:'+sl.dataset.sid;sl.dataset.rz=k;if(Z[k])rzSet(sl,Z[k])});
   root.querySelectorAll('.bodyb[data-i] .bbw>svg,.bodyc[data-i]>svg').forEach(sv=>{const c=S.chars[+sv.closest('[data-i]').dataset.i];if(!c||!c.id)return;const k='b:'+c.id;sv.dataset.rz=k;if(Z[k])rzSet(sv,Z[k])});
@@ -1471,7 +1480,7 @@ function chipFit(root){root.querySelectorAll('.chip>.ce').forEach(e=>{e.style.fo
 /* drawings follow the sheet's font: SVG text cannot read CSS variables (and the image export copies SVG on its own) */
 function svgFont(root){const F=fam(S.font);root.querySelectorAll('svg').forEach(sv=>{if(sv.closest('.tart'))return;const ff=sv.getAttribute('font-family');if(!ff||/sans-serif$|var\(/.test(ff))sv.setAttribute('font-family',F);
   sv.querySelectorAll('text[font-family]').forEach(t=>{const f=t.getAttribute('font-family');if(f==='sans-serif'||/var\(/.test(f))t.removeAttribute('font-family')})})}
-function layoutFix(root){if(!root)return;[svgFont,rzApply,stlWrap,chipFit,soloCols,drawArts,topSync,sideSync,imgsSync,midFill,colBal].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+function layoutFix(root){if(!root)return;[svgFont,rzApply,luFit,stlWrap,chipFit,soloCols,drawArts,topSync,sideSync,imgsSync,midFill,colBal].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -1586,14 +1595,22 @@ function pictoSVG(x,top,h,col,t,b){const k=h/211,sw=(1.5/k).toFixed(2),bp=bodyPa
   return`<g transform="translate(${(x-50*k).toFixed(2)} ${top.toFixed(2)}) scale(${k.toFixed(4)})" stroke-linejoin="round"><g fill="none" stroke="${col}" stroke-width="${sw*2}"><path d="${bp}"/><path d="${hd}"/></g><g fill="${fill}"><path d="${bp}"/><path d="${hd}"/></g></g>`}
 function hcmpHtml(list,cw){if((S.hide||{}).hcmp)return'';const L=list.map(i=>({c:S.chars[i],h:heightOf(S.chars[i])})).filter(x=>x.h>=30&&x.h<=400);if(L.length<2)return'';
   /* drawn in real pixels for the column it sits in, so it grows with the space instead of being a fixed little picture */
-  cw=Math.max(300,cw||400);const n=L.length,gut=44,top=34,cell=(cw-gut-8)/n;
+  cw=Math.max(300,cw||400);const n=L.length,gut=44,cell=(cw-gut-8)/n;
+  /* crowded charts: labels shrink to their cell, and alternate between two rows when even that is too small */
+  const fitFs=(chars,w,mx2)=>Math.min(mx2,w/chars);const hW=x=>String(x.h).length*.62+1.25;
+  let fsH=Math.min(20,...L.map(x=>cell*.94/hW(x))),stH=0;if(fsH<12){stH=1;fsH=Math.min(20,...L.map(x=>cell*1.88/hW(x)))}fsH=Math.max(10,fsH);
+  const nm=x=>String(x.c.name||x.c.label||'');let fsN=Math.min(18,...L.map(x=>fitFs(Math.max(2,nm(x).length),cell*.94,18))),stN=0;if(fsN<12){stN=1;fsN=Math.min(18,...L.map(x=>fitFs(Math.max(2,nm(x).length),cell*1.88,18)))}fsN=Math.max(11,fsN);
+  const cut=(t,w,fs)=>{const m=Math.max(1,Math.floor(w/fs));return t.length>m?t.slice(0,Math.max(1,m-1))+'…':t};
+  const top=Math.round(14+fsH*(stH?2.2:1.1));
   const mx=Math.max(...L.map(x=>x.h)),mn=Math.min(...L.map(x=>x.h));
   const bw=x=>.27*Math.max(1,...(BLD[bodyOf(x.c).build]||[1]));const H=Math.round(Math.min(cw*.62,460,...L.map(x=>cell*.78/bw(x)*mx/x.h)));
   const fl=top+H,sc=v=>v/mx*H,W=cw;const pos=L.map((x,j)=>gut+4+cell*(j+.5));
-  const lo=Math.max(0,Math.floor(mn/10)*10-20),hi=Math.ceil(mx/10)*10;const gl=[];{/* the scale shows a number every 10cm only when they have room */let stp=10;for(const t of[10,20,25,50,100]){stp=t;if(Math.abs(sc(lo+t)-sc(lo))>=19)break}for(let v=Math.ceil(lo/stp)*stp;v<=hi;v+=stp)gl.push(v)}
-  const g=gl.map(v=>{const y=(fl-sc(v)).toFixed(1);return`<path d="M${gut} ${y}H${W}" stroke="currentColor" stroke-width="1" opacity=".12"/><text x="${gut-8}" y="${(+y+5).toFixed(1)}" text-anchor="end" font-size="14" fill="currentColor" opacity=".5">${v}</text>`}).join('');
-  const dl=[];const f=L.map((x,j)=>{const hp=sc(x.h),col=okHex(x.c.theme),cx=pos[j],y=fl-hp,b=bodyOf(x.c).build;dl.push(`<path d="M${gut} ${y.toFixed(1)}H${(cx-hp*.06).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>`);return`${pictoSVG(cx,y,hp,col,sexOf(x.c),b)}<text x="${cx.toFixed(1)}" y="${(y-9).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" fill="${col}">${x.h}cm</text><text x="${cx.toFixed(1)}" y="${fl+26}" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${esc(x.c.name||x.c.label||'')}</text>`}).join('');
-  const d=mx-mn;return`<div class="hcmp" data-opt data-keep><div class="hch">키 비교${d>0?`<span>${d%1?d.toFixed(1):d}cm 차이</span>`:''}</div><svg viewBox="0 0 ${W} ${fl+36}" font-family="var(--bf),sans-serif">${g}${dl.join('')}${f}<path d="M${gut} ${fl}H${W}" stroke="currentColor" stroke-width="2" opacity=".7"/></svg></div>`}
+  const lo=0,hi=Math.floor(mx/10)*10;const gl=[];{/* a whole ruler from the floor up, its step wide enough to read */let stp=10;for(const t of[10,20,25,50,100]){stp=t;if(sc(t)>=30)break}for(let v=stp;v<=hi;v+=stp)gl.push(v)}
+  const g=gl.map(v=>{const y=(fl-sc(v)).toFixed(1);return`<path d="M${gut} ${y}H${W}" stroke="currentColor" stroke-width="1" opacity=".12"/><text x="${gut-8}" y="${(+y+5).toFixed(1)}" text-anchor="end" font-size="15" fill="currentColor" opacity=".55">${v}</text>`}).join('');
+  const dl=[];const f=L.map((x,j)=>{const hp=sc(x.h),col=okHex(x.c.theme),cx=pos[j],y=fl-hp,b=bodyOf(x.c).build;if(n<=4)dl.push(`<path d="M${gut} ${y.toFixed(1)}H${(cx-hp*.06).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>`);
+    const hy=y-8-(stH&&j%2?fsH*1.1:0),ny=fl+fsN*1.3+(stN&&j%2?fsN*1.25:0),nt=cut(nm(x),cell*(stN?1.88:.94),fsN);const cl=(v,w)=>Math.max(gut+w/2,Math.min(W-w/2-2,v)),hx=cl(cx,fsH*hW(x)),nx=cl(cx,fsN*nt.length);
+    return`${pictoSVG(cx,y,hp,col,sexOf(x.c),b)}${stH&&j%2?`<path d="M${cx.toFixed(1)} ${(hy+3).toFixed(1)}V${(y-3).toFixed(1)}" stroke="${col}" stroke-width="1" opacity=".5"/>`:''}<text x="${hx.toFixed(1)}" y="${hy.toFixed(1)}" text-anchor="middle" font-size="${fsH.toFixed(1)}" font-weight="800" fill="${col}">${x.h}cm</text><text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="${fsN.toFixed(1)}" font-weight="700" fill="currentColor">${esc(nt)}</text>`}).join('');
+  const d=mx-mn;return`<div class="hcmp" data-opt data-keep><div class="hch">키 비교${d>0?`<span>${d%1?d.toFixed(1):d}cm 차이</span>`:''}</div><svg viewBox="0 0 ${W} ${Math.ceil(fl+fsN*(stN?2.75:1.6)+6)}" font-family="var(--bf),sans-serif">${g}${dl.join('')}${f}<path d="M${gut} ${fl}H${W}" stroke="currentColor" stroke-width="2" opacity=".7"/></svg></div>`}
 const pairHtml=()=>S.pairImgs.length&&!(S.hide||{}).pair?`<div class="pimg" data-opt>${S.pairImgs.map((s,k)=>`<div data-opt>${slot(s,'pairImgs.'+k,{def:.8})}</div>`).join('')}</div>`:'';
 function lineupItems(list){if(!S.lineup||list.length<2)return[];return list.map(i=>{const c=S.chars[i];let k=c.images.findIndex(s=>s.role==='sd'&&s.img);if(k<0)k=c.images.findIndex(s=>s.role==='full'&&s.img);if(k<0)k=c.images.findIndex(s=>s.role==='sd');const st=c.stats.find(s=>/키|height/i.test(s.k));return{c,i,k,h:st?parseFloat(st.v)||0:0}}).filter(o=>o.k>=0)}
 let LUSED=new Set(),CT={v:{ssub:'#60656e',box:'#f2f3f5'}};
@@ -1753,7 +1770,8 @@ const opts=(list,cur)=>list.map(([v,l])=>`<option value="${esc(v)}" ${String(cur
 const segs=(p,list,cur)=>`<div class="seg">${list.map(([v,l])=>`<button class="${String(cur)===String(v)?'on':''}" data-act="set" data-p="${p}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const IC={lib:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"/></svg>',doc:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',eye:'<svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
 const coDot=t=>CO.code&&CO.who.some(x=>x.tab===t)?'<i class="pdot" aria-hidden="true"></i>':'';
-function renderTabs(){if(CO.p2&&CO.code&&CO.fb.me)CO.fb.me(tab);tabsEl.innerHTML=`<button class="tb ${tab==='doc'?'on':''}" data-act="tab" data-a="doc" title="자료 전체 설정">${coDot('doc')}<span class="bd">${IC.doc}</span><span class="nmx">전체</span></button><i class="tsep"></i>${S.chars.map((c,i)=>{const t=okHex(c.theme);return`<button class="tb ${tab===i?'on':''}" data-act="tab" data-a="${i}" title="${esc(c.name||c.label)}${CO.who.some(x=>x.tab===i)?' · 함께 편집하는 사람이 보는 중':''}">${coDot(i)}<span class="bd" style="background:${t};color:${onColor(t)}">${esc(c.label)}</span><span class="nmx">${esc(c.name||'이름 없음')}</span></button>`}).join('')}<button class="tb add" data-act="addChar" title="인물 추가"><span class="bd">+</span><span class="nmx">추가</span></button><button class="tb add lib" data-act="chrLib" title="인물 보관함에서 꺼내기"><span class="bd">${IC.lib}</span><span class="nmx">보관함</span></button>`}
+function tabsReveal(){const on=tabsEl.querySelector('.tb.on');if(!on)return;const r=on.getBoundingClientRect(),R=tabsEl.getBoundingClientRect();if(r.right>R.right)tabsEl.scrollLeft+=r.right-R.right+8;else if(r.left<R.left)tabsEl.scrollLeft-=R.left-r.left+8;if(r.bottom>R.bottom)tabsEl.scrollTop+=r.bottom-R.bottom+8;else if(r.top<R.top)tabsEl.scrollTop-=R.top-r.top+8}
+function renderTabs(){if(CO.p2&&CO.code&&CO.fb.me)CO.fb.me(tab);tabsEl.innerHTML=`<button class="tb ${tab==='doc'?'on':''}" data-act="tab" data-a="doc" title="자료 전체 설정">${coDot('doc')}<span class="bd">${IC.doc}</span><span class="nmx">전체</span></button><i class="tsep"></i>${S.chars.map((c,i)=>{const t=okHex(c.theme);return`<button class="tb ${tab===i?'on':''}" data-act="tab" data-a="${i}" title="${esc(c.name||c.label)}${CO.who.some(x=>x.tab===i)?' · 함께 편집하는 사람이 보는 중':''}">${coDot(i)}<span class="bd" style="background:${t};color:${onColor(t)}">${esc(c.label)}</span><span class="nmx">${esc(c.name||'이름 없음')}</span></button>`}).join('')}<button class="tb add" data-act="addChar" title="인물 추가"><span class="bd">+</span><span class="nmx">추가</span></button><button class="tb add lib" data-act="chrLib" title="인물 보관함에서 꺼내기"><span class="bd">${IC.lib}</span><span class="nmx">보관함</span></button>`;tabsReveal()}
 let imgSel={};
 function resetSel(){imgSel={};stkSel=null;if(mk){mk=null;$('#markm').hidden=true}}
 function imgGrid(path,arr,addLabel){const sel=imgSel[path];const sk=sel!=null&&arr[sel]?sel:-1;
@@ -2265,7 +2283,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'mkClear':{if(!arm(b,'한 번 더 누르면 모두 삭제됩니다'))return;getP(mk.p).marks=[];mk.sel=-1;renderMk();renderPreview();renderPanel();commit();return}
   case'keys':{$('#helpm .box').innerHTML=`<div class="plh"><b>단축키</b></div><div class="bb">${keysHtml()}</div><div class="foot"><button class="pri" data-act="modalClose">닫기</button></div>`;$('#helpm').hidden=false;return}
   case'theme':{const r=document.documentElement;const dark=(r.dataset.theme||'dark')==='dark';r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('cs-theme',r.dataset.theme)}catch(e){}return}
-  case'popChar':{if(!arm(b,'한 번 더 누르면 삭제됩니다'))return;S.chars.pop();const m=S.chars.length;remapRels(x=>x<m?x:-1);if(tab!=='doc'&&tab>=m)tab=m-1;break}
+  case'popChar':{if(S.chars.length<=1)return toast('인물은 한 명 이상 있어야 합니다');if(!arm(b,'한 번 더 누르면 삭제됩니다'))return;S.chars.pop();const m=S.chars.length;remapRels(x=>x<m?x:-1);if(tab!=='doc'&&tab>=m)tab=m-1;break}
   case'del':getP(d.p).splice(+d.k,1);fmtDelIdx(d.p,+d.k);break;
   case'arrZ':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;let v=d.v;if(v==='L'&&layoutOf(S.chars.length)!=='rows'&&a[1]==='R')return;a[1]=v;break}
   case'arrHalf':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;a[2]=a[2]?0:1;break}
@@ -2341,9 +2359,9 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'rmbg':return removeBg(d.p);
   case'addSlot':getP(d.p).push(slotObj($('#slotRole').value));break;
   case'addBlock':S.chars[+d.i].blocks.push({id:uid(),type:d.v,title:BTITLE[d.v],items:[''],text:''});pop=null;break;
-  case'addChar':{const last=S.chars[n-1];const roles=last?[...new Set(last.images.map(s=>s.role))]:null;S.chars.push(newChar(n,roles));tab=n;break}
-  case'dupChar':{const i=+d.i;const c=JSON.parse(JSON.stringify(S.chars[i]));c.id=uid();c.label=LAB[n]||String(n+1);c.theme=PAL[n%PAL.length];c.images.forEach(s=>s.id=uid());c.blocks.forEach(x=>x.id=uid());(c.outfits||[]).forEach(o=>{o.id=uid();o.images.forEach(s=>s.id=uid())});S.chars.splice(i+1,0,c);remapRels(x=>x>i?x+1:x);tab=i+1;break}
-  case'delChar':{if(!arm(b,'한 번 더 누르면 삭제'))return;imgSel={};const i=+d.i;S.chars.splice(i,1);remapRels(x=>x===i?-1:x>i?x-1:x);tab='doc';break}
+  case'addChar':{if(n>=LAB.length)return toast('인물은 최대 '+LAB.length+'명까지 넣을 수 있습니다');const last=S.chars[n-1];const roles=last?[...new Set(last.images.map(s=>s.role))]:null;S.chars.push(newChar(n,roles));tab=n;break}
+  case'dupChar':{if(n>=LAB.length)return toast('인물은 최대 '+LAB.length+'명까지 넣을 수 있습니다');const i=+d.i;const c=JSON.parse(JSON.stringify(S.chars[i]));c.id=uid();c.label=LAB[n]||String(n+1);c.theme=PAL[n%PAL.length];c.images.forEach(s=>s.id=uid());c.blocks.forEach(x=>x.id=uid());(c.outfits||[]).forEach(o=>{o.id=uid();o.images.forEach(s=>s.id=uid())});S.chars.splice(i+1,0,c);remapRels(x=>x>i?x+1:x);tab=i+1;break}
+  case'delChar':{if(S.chars.length<=1)return toast('인물은 한 명 이상 있어야 합니다');if(!arm(b,'한 번 더 누르면 삭제'))return;imgSel={};const i=+d.i;S.chars.splice(i,1);remapRels(x=>x===i?-1:x>i?x-1:x);tab='doc';break}
   case'moveChar':{const i=+d.i,j=i+ +d.d;if(j<0||j>=n)return;imgSel={};[S.chars[i],S.chars[j]]=[S.chars[j],S.chars[i]];remapRels(x=>x===i?j:x===j?i:x);tab=j;break}
   case'quick':{$('#newm').hidden=true;docFork();toast('새 자료를 만들었습니다');const k=Math.max(1,Math.min(12,+$('#qsN').value||2));const T0=TPL.find(x=>x.id===newTpl);if(T0){S=fromTpl(T0,k);tab=0;resetSel();break}const roles=Object.keys(ROLES).filter(r=>$('#qs-'+r).checked);const keep={style:S.style,font:S.font,tfont:S.tfont,sil:S.sil,ex:S.ex};S=Object.assign(newDoc(k,roles.length?roles:['main']),keep);tab=0;resetSel();break}
   case'fontUp':$('#fontIn').click();return;
@@ -2668,7 +2686,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase(),c=e.code,mod=e.ctrlKe
     if(c==='KeyE'||e.key==='Enter'){e.preventDefault();act('imgEdit',{dataset:{p:pth}});return}}
   if(c==='KeyT'){e.preventDefault();act(e.shiftKey?'stkText':'stkAdd',{dataset:{}});return}
   if(c==='KeyB'){e.preventDefault();act('stkBox',{dataset:{}});return}
-  if(c==='KeyN'){e.preventDefault();if(n>=12)return toast('인물은 최대 12명까지 추가할 수 있습니다');act('addChar',{dataset:{}});toast('인물을 추가했습니다');return}
+  if(c==='KeyN'){e.preventDefault();if(n>=LAB.length)return toast('인물은 최대 '+LAB.length+'명까지 넣을 수 있습니다');act('addChar',{dataset:{}});toast('인물을 추가했습니다');return}
   if(c==='Tab'&&!e.shiftKey){e.preventDefault();document.body.classList.toggle('zen');setTimeout(fitZoom,0);return}
 });
 addEventListener('keyup',e=>{if(e.code==='Space'&&spaceDown){spaceDown=false;document.body.classList.remove('pan')}});
