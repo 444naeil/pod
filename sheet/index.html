@@ -874,6 +874,14 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 @media (max-width:860px){.cmdbar .hide-m:has(.mdocs){display:flex!important}.cmdbar .hide-m:has(.mdocs)>.tb2:not(.mdocs){display:none}}
 @media (max-width:480px){#saveLbl{display:none}}
 #newm .foot .fh.warn{color:#f0b44c}#ptitle .pth.in{color:var(--acc,#3d7bfd);border-color:color-mix(in srgb,var(--acc,#3d7bfd) 45%,transparent)}
+
+/* relation labels: two lines fit inside the pill (padding was eating the height), the arrow stays centred on it */
+.sh .arr .pl,.sh .gl .pl{box-sizing:border-box;max-height:none!important;overflow:hidden;overflow-wrap:break-word;word-break:keep-all}
+.sh .arr .ln{top:calc(50% - 1.5px)!important}.sh .arr .ah{top:calc(50% - 7.5px)!important}
+/* 내 자료: title / memo on the card */
+.sl .mm2{font-size:11.5px;color:var(--ink);opacity:.8;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;margin-top:2px}
+.sl .de{display:flex;flex-direction:column;gap:5px;margin-top:6px}.sl .de .in{width:100%;box-sizing:border-box;font-size:12.5px;padding:5px 7px}.sl .de textarea.in{resize:vertical;min-height:44px}.sl .de small{white-space:normal}
+.eh.one{grid-template-columns:1fr!important}
 </style>
 </head>
 <body>
@@ -1168,7 +1176,7 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   D.style=one(D.style,STY,'clean');D.tint=hex(D.tint,'#eef0f3');D.layout=one(D.layout,LAYT,'auto');D.perRow=num(D.perRow,4,1,12);
   const fonts=[...Object.keys(GF),...Object.keys(FONTS)];if(!fonts.includes(D.font))D.font='Pretendard';if(!fonts.includes(D.tfont))D.tfont='Pretendard';
   const ex=D.ex&&typeof D.ex==='object'?D.ex:{};{const z=D.rz&&typeof D.rz==='object'?D.rz:{};D.rz={};Object.keys(z).slice(0,300).forEach(k=>{if(/^(i:[\w-]+|b:[\w-]+|h|g:(lu|st|[of]:[\w-]+))$/.test(k)&&isFinite(+z[k]))D.rz[k]=Math.round(Math.max(40,Math.min(3000,+z[k])))})}D.ex={fmt:['jpg','webp'].includes(ex.fmt)?ex.fmt:'png',scale:[1,1.5,2,3,4].includes(+ex.scale)?+ex.scale:2,range:['all','each','split','one','pair'].includes(ex.range)?ex.range:'all',parts:num(ex.parts,4,2,6),bg:ex.bg==='clear'?'clear':'fill'};
-  const H=D.hide&&typeof D.hide==='object'?D.hide:{};D.hide={};for(const k in H)if(/^\w+$/.test(k))D.hide[k]=!!H[k];
+  const H=D.hide&&typeof D.hide==='object'?D.hide:{};D.hide={};for(const k in H)if(/^\w+$/.test(k))D.hide[k]=!!H[k];if(D.hide.eh){D.hide.ear=D.hide.hand=true}delete D.hide.eh;
   ['title','kw','note','credit','story'].forEach(k=>D[k]=str(D[k]));
   const slotS=x=>{x=x&&typeof x==='object'?x:{};const o=Object.assign(slotObj(one(x.role,Object.entries(ROLES),'main')),{id:str(x.id).replace(/[^\w-]/g,'')||uid(),img:typeof x.img==='string'?x.img:null,cap:str(x.cap),credit:str(x.credit),fit:one(x.fit,FITS,'auto'),ratio:one(x.ratio,RATIOS,'auto'),px:num(x.px,50,0,100),py:num(x.py,50,0,100),z:num(x.z,1,1,5),lock:!!x.lock});
     const pt=q=>Array.isArray(q)?[num(q[0],0,-1,2),num(q[1],0,-1,2)]:null;o.marks=(Array.isArray(x.marks)?x.marks:[]).filter(m=>m&&pt(m.a)).map(m=>({t:one(m.t,MKT,'circle'),a:pt(m.a),b:pt(m.b),c:hex(m.c,'#e5484d'),text:str(m.text)}));return o};
@@ -1209,17 +1217,17 @@ const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('commissi
 const ME=Math.random().toString(36).slice(2,10);let DID='';const OPENED=new Set();
 const BC=(()=>{try{return new BroadcastChannel('cs-docs')}catch(e){return null}})();
 const setHash=()=>{try{history.replaceState(null,'',location.pathname+location.search+'#d='+DID)}catch(e){}};
-const docMeta=()=>({id:DID,t:tx(S.title)||'',n:S.chars.length,u:Date.now(),pin:META.pin?1:0,th:META.th||''});
+const docMeta=()=>({id:DID,t:tx(S.title)||'',n:S.chars.length,u:Date.now(),pin:META.pin?1:0,th:META.th||'',memo:META.memo||''});
 async function docList(){let ks=[];try{ks=(await DB.keys()).filter(k=>typeof k==='string'&&k.startsWith('meta:'))}catch(e){}const L=[];for(const k of ks){try{const m=await DB.get(k);if(m&&m.id)L.push(m)}catch(e){}}return L.sort((a,b)=>b.u-a.u)}
 function whoOpen(ms=220){OPENED.clear();if(!BC)return Promise.resolve(OPENED);BC.postMessage({k:'who',from:ME});return new Promise(r=>setTimeout(()=>r(OPENED),ms))}
 let clashShown=0;function docClash(){if(clashShown)return;clashShown=1;noSave=1;svst('자동 저장 멈춤 · 다른 탭과 겹침');let b=document.getElementById('clash');if(!b){b=document.createElement('div');b.id='clash';b.className='errbox';document.body.appendChild(b)}
   b.innerHTML='<b>다른 탭에서 이 자료를 고쳤습니다</b><div class="em2">같은 자료가 두 탭에 열려 있어서, 이 탭은 덮어쓰지 않도록 자동 저장을 멈췄습니다.</div><div class="eb"><button data-x="reload">다른 탭 내용 불러오기</button><button data-x="copy">이 탭 내용을 복사본으로 저장</button><button data-x="mine">이 탭 내용으로 덮어쓰기</button></div>';
   b.onclick=ev=>{const x=ev.target.dataset&&ev.target.dataset.x;if(!x)return;b.remove();clashShown=0;if(x==='reload'){location.reload();return}if(x==='copy'){DID=uid();setHash();renderChrome()}noSave=0;saveNow();toast(x==='copy'?'복사본으로 저장했습니다':'이 탭 내용으로 저장했습니다')}}
-if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.from===ME)return;if(d.k==='who'){if(DID)BC.postMessage({k:'here',id:DID,from:ME})}else if(d.k==='here')OPENED.add(d.id);else if(d.k==='saved'&&d.id===DID)docClash();else if(d.k==='pin'&&d.id===DID)META.pin=d.v?1:0};
-function docFork(){flush();DID=uid();setHash();hist.length=0;fut.length=0;META={pin:0,th:'',sig:''};lastVerU=0;lastVerS=''}
+if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.from===ME)return;if(d.k==='who'){if(DID)BC.postMessage({k:'here',id:DID,from:ME})}else if(d.k==='here')OPENED.add(d.id);else if(d.k==='saved'&&d.id===DID)docClash();else if(d.k==='pin'&&d.id===DID)META.pin=d.v?1:0;else if(d.k==='memo'&&d.id===DID)META.memo=String(d.v||'').slice(0,200)};
+function docFork(){flush();DID=uid();setHash();hist.length=0;fut.length=0;META={pin:0,th:'',sig:'',memo:''};lastVerU=0;lastVerS=''}
 /* slots: every sheet in this browser shows as a card with a small picture; characters can be kept in a library
    (chr:<id>) and put into any sheet; each sheet keeps a few earlier versions (ver:<id>, images pooled in vim:<id>). */
-let META={pin:0,th:'',sig:''};
+let META={pin:0,th:'',sig:'',memo:''};
 const mainImg=c=>{const L=[...c.images,...(c.outfits||[]).flatMap(o=>o.images)].filter(s=>s.img&&IM[s.img]);return(L.find(s=>s.role==='main')||L.find(s=>s.role==='full')||L[0]||{}).img||''};
 function thumbSig(){return JSON.stringify([tx(S.title),S.style,S.chars.map(c=>[c.label,c.name,okHex(c.theme),mainImg(c)])])}
 async function makeThumb(){const W=320,H=200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const dark=S.style==='dark';
@@ -1495,7 +1503,7 @@ function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=he
   {const B=bodyOf(c),has=B.pts.length||bodyNote(B);const small=edit?`<div class="bodyc" data-opt data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 표시">${bodySVG(c,CT.v.sink,bg)}<span class="eht eo">흉터 · 점 · 결손 위치<br>눌러서 표시</span><button class="eo bhide" data-act="bodyHide" title="흉터·점 칸 숨기기">숨기기</button></div>`:'';
     P.body=has||kind==='n'?'':small;
     P.bodyB=has?`<div class="bodyb" data-opt data-keep data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 고치기"><div class="bbh"><b class="bbt">흉터 · 특이사항</b>${bodyNoteH(B)}</div><div class="bbw">${bodySVG(c,CT.v.sink,bg,{call:1,sw:1})}${B.pts.length?`<ol class="bleg">${B.pts.map((pt,k)=>`<li><i style="background:${sck(pt.k)[2]}">${k+1}</i><b>${esc(sck(pt.k)[1])}</b>${tx(pt.n)?` <span>${esc(pt.n)}</span>`:''}</li>`).join('')}</ol>`:''}</div></div>`:(kind==='n'?small:'')}
-  P.eh=`<div class="eh" data-opt><div data-opt data-keep data-accp="ear" data-i="${i}" title="눌러서 귀 꾸미기">${earSVG(A,ink,bg)}<span class="eht">${esc(earText(A)||'피어싱 없음')}</span>${ed(p+'.ear',c.ear,'귀 메모','span','ml')}</div><div data-opt data-keep data-accp="hand" data-i="${i}" title="눌러서 손 꾸미기">${handSVG(A,ink,bg)}<span class="eht">${esc(handText(A)||'액세서리 없음')}</span>${ed(p+'.hand',c.hand,'손 메모','span','ml')}</div></div>`;
+  {const HH=S.hide||{},EA=HH.ear?'':`<div data-opt data-keep data-accp="ear" data-i="${i}" title="눌러서 귀 꾸미기">${earSVG(A,ink,bg)}<span class="eht">${esc(earText(A)||'피어싱 없음')}</span>${ed(p+'.ear',c.ear,'귀 메모','span','ml')}</div>`,HA=HH.hand?'':`<div data-opt data-keep data-accp="hand" data-i="${i}" title="눌러서 손 꾸미기">${handSVG(A,ink,bg)}<span class="eht">${esc(handText(A)||'액세서리 없음')}</span>${ed(p+'.hand',c.hand,'손 메모','span','ml')}</div>`;P.eh=EA||HA?`<div class="eh${EA&&HA?'':' one'}" data-opt>${EA}${HA}</div>`:''}
   const CL=c.colors.map((o,j)=>({o,j})).filter(x=>edit||!x.o.def);const hasD=edit||CL.some(x=>tx(x.o.d));
   P.colors=!CL.length?'':hasD?`<div class="ctab">${CL.map(({o,j})=>`<div class="crw"><div class="chip ${o.def?'def':''}" data-color="${p}.colors.${j}.v" style="background:${swBg(o)};color:${swInk(o)}" ${o.def?'title="색 미지정 · 지정하지 않으면 결과 이미지에서 제외됩니다"':''}>${ed(`${p}.colors.${j}.k`,o.k,'라벨')}</div>${eyeIco(o,44)}${ed(`${p}.colors.${j}.d`,o.d,'부위 설명 (비우면 색칩만)','span','d')}${edit?`<span class="eo cmv">${j>0?`<button data-act="move" data-p="${p}.colors" data-k="${j}" data-d="-1" title="위로">▲</button>`:''}${j<c.colors.length-1?`<button data-act="move" data-p="${p}.colors" data-k="${j}" data-d="1" title="아래로">▼</button>`:''}</span>${isEyeK(o.k)||o.eye?`<button class="eo ey" data-act="eyeGo" data-i="${i}" data-k="${j}" title="동공 모양 · 안광">👁</button>`:''}<button class="eo pk" data-act="pick" data-p="${p}.colors.${j}.v" title="그림에서 색 뽑기 (스포이드)"><svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M17 7l-9.5 9.5-3 1 1-3L15 5M4.5 19.5l2-2"/></svg></button><button class="eo x" data-act="del" data-p="${p}.colors" data-k="${j}" title="이 색 빼기">✕</button>`:''}</div>`).join('')}${edit?`<div class="eo"><button class="eo ad" data-act="pop" data-k="color" data-i="${i}">+ 색</button></div>`:''}</div>`
     :`<div class="cdots">${CL.map(({o,j})=>`<div class="cdot"><i class="dot" data-color="${p}.colors.${j}.v" style="background:${swBg(o)}"></i>${ed(`${p}.colors.${j}.k`,o.k,'라벨')}</div>`).join('')}</div>`;
@@ -1679,13 +1687,13 @@ function navBox(){const g=navGeo();if(!g)return;$('#navin').style.transform=`tra
 function navGo(e){const g=navGeo();if(!g)return;const r=$('#nav').getBoundingClientRect();const sx=(e.clientX-r.left-g.ox)/g.k,sy=(e.clientY-r.top-g.oy)/g.k;const wr=wrap.getBoundingClientRect(),sr=scroller.getBoundingClientRect();
   scroller.scrollLeft+=wr.left+sx*curZ-(sr.left+scroller.clientWidth/2);scroller.scrollTop+=wr.top+sy*curZ-(sr.top+scroller.clientHeight/2)}
 const ago=u=>{const s=(Date.now()-u)/1000;if(s<60)return'방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';const D=new Date(u);return`${D.getMonth()+1}월 ${D.getDate()}일`};
-let DTAB='docs',DQ='';
+let DTAB='docs',DQ='',DEDIT=null;
 async function renderDocs(t){if(typeof t==='string')DTAB=t;if(!noSave)await saveNow();const box=$('#newm .box');const seg=[['docs','자료'],['chr','인물 보관함'],['ver','이전 기록'],['bk','백업']];
   let body='',foot='';
-  if(DTAB==='docs'){const[ms,open]=await Promise.all([docList(),whoOpen()]);const q=DQ.trim().toLowerCase();const L=ms.filter(m=>!q||(m.t||'').toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.u-a.u);
-    body=`${ms.length>4?`<input class="in dq" id="dq" placeholder="제목으로 찾기" value="${esc(DQ)}">`:''}<div class="slg">${q?'':`<button class="sl new" data-act="docNewTab"><span class="st"><b>＋</b></span><span class="sn">새 자료</span><small>새 탭에서 시작</small></button>`}${L.map(m=>{const cur=m.id===DID,ot=open.has(m.id);
+  if(DTAB==='docs'){const[ms,open]=await Promise.all([docList(),whoOpen()]);const q=DQ.trim().toLowerCase();const L=ms.filter(m=>!q||(m.t||'').toLowerCase().includes(q)||(m.memo||'').toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.u-a.u);
+    body=`${ms.length>4?`<input class="in dq" id="dq" placeholder="제목·메모로 찾기" value="${esc(DQ)}">`:''}<div class="slg">${q?'':`<button class="sl new" data-act="docNewTab"><span class="st"><b>＋</b></span><span class="sn">새 자료</span><small>새 탭에서 시작</small></button>`}${L.map(m=>{const cur=m.id===DID,ot=open.has(m.id);
       return`<div class="sl${cur?' cur':''}"><button class="st" data-act="${cur?'modalClose':ot?'docTab':'docOpen'}" data-v="${m.id}" title="${cur?'지금 이 탭의 자료':'열기'}">${m.th?`<img src="${m.th}" alt="">`:`<span class="nt">${esc((m.t||'?').slice(0,2))}</span>`}</button><button class="pin${m.pin?' on':''}" data-act="docPin" data-v="${m.id}" title="${m.pin?'고정 풀기':'맨 앞에 고정'}">★</button>
-      <span class="sn" title="${esc(m.t||'')}">${esc(m.t||'제목 없는 자료')}</span><small>${m.n}명 · ${ago(m.u)}${cur?' · <em>지금 이 탭</em>':ot?' · <em>다른 탭에서 열림</em>':''}</small><span class="sa">${cur?'':`<button data-act="docTab" data-v="${m.id}">새 탭</button>`}<button data-act="docDup" data-v="${m.id}">복제</button>${cur||ot?'':`<button class="danger" data-act="docDel" data-v="${m.id}">삭제</button>`}</span></div>`}).join('')}</div>${q&&!L.length?'<p class="hint">찾는 자료가 없습니다.</p>':''}`;
+      ${DEDIT===m.id?`<div class="de" data-id="${m.id}"><input class="in de-t" value="${esc(m.t||'')}" placeholder="제목" maxlength="60" ${ot?'disabled':''}>${ot?'<small>다른 탭에서 열려 있어 제목은 그 탭에서 바꿀 수 있어요</small>':''}<textarea class="in de-m" rows="2" maxlength="200" placeholder="메모 · 예) 3월 20일 마감, ○○님 의뢰">${esc(m.memo||'')}</textarea><span class="sa" style="margin-top:0"><button class="pri" data-act="docEditSave" data-v="${m.id}">저장</button><button data-act="docEdit" data-v="">취소</button></span></div>`:`<span class="sn" title="${esc(m.t||'')}">${esc(m.t||'제목 없는 자료')}</span><small>${m.n}명 · ${ago(m.u)}${cur?' · <em>지금 이 탭</em>':ot?' · <em>다른 탭에서 열림</em>':''}</small>${m.memo?`<span class="mm2">${esc(m.memo)}</span>`:''}`}<span class="sa"${DEDIT===m.id?' hidden':''}><button data-act="docEdit" data-v="${m.id}" title="제목과 메모 고치기">이름·메모</button>${cur?'':`<button data-act="docTab" data-v="${m.id}">새 탭</button>`}<button data-act="docDup" data-v="${m.id}">복제</button>${cur||ot?'':`<button class="danger" data-act="docDel" data-v="${m.id}">삭제</button>`}</span></div>`}).join('')}</div>${q&&!L.length?'<p class="hint">찾는 자료가 없습니다.</p>':''}`;
     let lb=0;try{lb=+localStorage.getItem('cs-bk')||0}catch(e){}const old=ms.length>=2&&Date.now()-lb>14*864e5;
     foot=old?`<small class="fh warn">${lb?`마지막 백업 ${ago(lb)}`:'아직 백업한 적이 없습니다'} · 브라우저 기록을 지우면 자료가 사라질 수 있어요</small><button data-act="docsTab" data-v="bk">백업하러 가기</button>`:`<small class="fh">고친 내용은 자동 저장됩니다${lb?` · 마지막 백업 ${ago(lb)}`:''}</small>`}
   else if(DTAB==='chr'){const L=await chrList();const cur=tab!=='doc'&&S.chars[tab];
@@ -1699,7 +1707,7 @@ async function renderDocs(t){if(typeof t==='string')DTAB=t;if(!noSave)await save
   else{body=`<div class="bkc"><div><b>전체 백업 파일 받기</b><p>이 브라우저에 있는 자료 전부, 인물 보관함, 내 양식, 이전 기록을 파일 하나로 저장합니다. 브라우저 기록을 지우거나 다른 컴퓨터로 옮길 때 쓰세요.</p><button class="pri" data-act="bkOut">백업 파일 저장</button></div>
     <div><b>백업 파일에서 복원</b><p>받아 둔 백업 파일을 열면, 없는 자료와 인물만 더합니다. 이미 있는 자료는 더 새것일 때만 바꾸고, 지금 열린 자료는 건드리지 않습니다.</p><button data-act="loadJSON">백업 파일 열기…</button></div></div>`}
   box.innerHTML=`<div class="plh"><b>내 자료</b><div class="dseg">${seg.map(([k,l])=>`<button data-act="docsTab" data-v="${k}" class="${DTAB===k?'on':''}">${l}</button>`).join('')}</div></div><div class="bb dlib">${body}</div><div class="foot">${foot}<span class="sp"></span><button class="pri" data-act="modalClose">닫기</button></div>`;
-  $('#newm').hidden=false;const qi=$('#dq');if(qi){qi.oninput=()=>{DQ=qi.value;clearTimeout(qi._t);qi._t=setTimeout(async()=>{await renderDocs();const n=$('#dq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},180)}}}
+  $('#newm').hidden=false;const di=$('.sl .de .de-t:not([disabled])')||$('.sl .de .de-m');if(di){di.focus();di.select&&di.select();di.closest('.de').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();act('docEditSave',{dataset:{v:di.closest('.de').dataset.id}})}}}const qi=$('#dq');if(qi){qi.oninput=()=>{DQ=qi.value;clearTimeout(qi._t);qi._t=setTimeout(async()=>{await renderDocs();const n=$('#dq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},180)}}}
 function renderChrome(){$('#dtab').innerHTML=`<i></i>${esc(tx(S.title)||'제목 없는 자료')} · ${S.chars.length}명`;$('#mtitle').textContent=view==='edit'?'편집 보기 · 텍스트와 빈 칸을 클릭해 수정':'결과 보기 · 저장될 이미지 미리보기'}
 let raf=0;const schedPrev=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;renderPreview()})};
 
@@ -2111,7 +2119,7 @@ function popHtml(){const c=S.chars[pop.i];if(!c)return'';const p=`chars.${pop.i}
 function renderPop(){const el=$('#spop');if(!pop){el.hidden=true;return}const h=popHtml();if(!h){pop=null;el.hidden=true;return}el.classList.toggle('wide',pop.k==='ear'||pop.k==='hand'||pop.k==='face'||pop.k==='body');el.innerHTML=h+'<button class="pclose" data-act="popClose" aria-label="닫기">✕</button>';el.hidden=false;
   const w=el.offsetWidth,hh=el.offsetHeight;let x=Math.min(pop.x,innerWidth-w-12),y=pop.y+12;if(y+hh>innerHeight-12)y=Math.max(12,pop.y-hh-12);el.style.left=Math.max(12,x)+'px';el.style.top=y+'px'}
 function openPop(k,i,e){if(k==='ear'||k==='hand'){const A=accOf(S.chars[i]);const ks=k==='ear'?['eL','eR']:['hL','hR'];const sg=o=>JSON.stringify({...o,pts:0});accSide[k]=sg(A[ks[0]])===sg(A[ks[1]])?'both':'L'}pop={k,i,x:e.clientX,y:e.clientY};renderPop()}
-const SECT=[['marks','그림 위 표시'],['outs','의상'],['stats','프로필'],['tags','해시태그'],['colors','컬러'],['must','필수'],['expr','표정'],['blocks','특징 블록'],['eh','귀·손'],['body','흉터·점']];
+const SECT=[['marks','그림 위 표시'],['outs','의상'],['stats','프로필'],['tags','해시태그'],['colors','컬러'],['must','필수'],['expr','표정'],['blocks','특징 블록'],['ear','귀'],['hand','손'],['body','흉터·점']];
 function renderLayers(){const H=S.hide||{};const has=r=>S.chars.some(c=>c.images.some(x=>x.role===r));const n=S.chars.length;const cur=tab==='doc'?-1:tab;
   const row=(on,act,attrs,label,small='')=>`<button class="ly ${on?'':'off'}" data-act="${act}" ${attrs} aria-pressed="${on}" title="${on?'눌러서 숨기기':'눌러서 보이기'}"><span class="eye">${IC.eye}</span><span class="lt">${label}${small?`<small>${small}</small>`:''}</span></button>`;
   $('#layers').innerHTML=`<div class="lgh">인물 <small>${n}명</small></div>${S.chars.map((c,i)=>{const t=okHex(c.theme);return`<button class="ly ${cur===i?'sel':''}" data-act="tab" data-a="${i}"><span class="bd" style="background:${t};color:${onColor(t)}">${esc(c.label)}</span><span class="lt">${esc(c.name||'이름 없음')}<small>이미지 ${c.images.filter(x=>x.img).length}/${c.images.length}</small></span></button>`}).join('')}
@@ -2262,8 +2270,11 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'arrZ':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;let v=d.v;if(v==='L'&&layoutOf(S.chars.length)!=='rows'&&a[1]==='R')return;a[1]=v;break}
   case'arrHalf':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;a[2]=a[2]?0:1;break}
   case'arrMv':{if(!arrOn())S.arr=arrDef();const k=+d.k,j=k+ +d.d;if(j<0||j>=S.arr.length)return;[S.arr[k],S.arr[j]]=[S.arr[j],S.arr[k]];break}
-  case'docs':{closeMenus();renderDocs(d.v||'docs');return}
-  case'docsTab':{renderDocs(d.v);return}
+  case'docs':{closeMenus();DEDIT=null;renderDocs(d.v||'docs');return}
+  case'docsTab':{DEDIT=null;renderDocs(d.v);return}
+  case'docEdit':{DEDIT=d.v||null;renderDocs();return}
+  case'docEditSave':{const box=document.querySelector(`.sl .de[data-id="${d.v}"]`);if(!box)return;const ti=box.querySelector('.de-t'),t=ti.value.trim().slice(0,60),memo=box.querySelector('.de-m').value.trim().slice(0,200);DEDIT=null;
+    (async()=>{if(d.v===DID){META.memo=memo;if(t!==tx(S.title)){S.title=t;renderAll();commit()}await saveNow()}else{const m=await DB.get('meta:'+d.v);if(!m)return renderDocs();m.memo=memo;if(!ti.disabled){const r=await DB.get('doc:'+d.v);if(r&&r.S){r.S.title=t;m.t=t;await DB.set('doc:'+d.v,r)}}else if(BC)BC.postMessage({k:'memo',id:d.v,v:memo,from:ME});await DB.set('meta:'+d.v,m)}toast('저장했습니다');renderDocs()})();return}
   case'docPin':{(async()=>{const m=await DB.get('meta:'+d.v);if(!m)return;m.pin=m.pin?0:1;await DB.set('meta:'+d.v,m);if(d.v===DID)META.pin=m.pin;else if(BC)BC.postMessage({k:'pin',id:d.v,v:m.pin,from:ME});renderDocs()})();return}
   case'chrSave':{chrSave(d.i!==undefined?+d.i:tab).then(()=>{if(!$('#newm').hidden&&DTAB==='chr')renderDocs()});return}
   case'chrPut':{chrPut(d.v);return}
@@ -2861,7 +2872,7 @@ async function start(){try{document.documentElement.dataset.theme=localStorage.g
   if(!DID)DID=uid();setHash();
   if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){try{FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS){try{await regFont(k,FONTS[k])}catch(e){}}}catch(e){noSave=1;bootErr(e);sample()}}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
-  if(!copied&&!fresh){try{const m=await DB.get('meta:'+DID);if(m){META.pin=m.pin?1:0;META.th=m.th||''}}catch(e){}await verLoad()}
+  if(!copied&&!fresh){try{const m=await DB.get('meta:'+DID);if(m){META.pin=m.pin?1:0;META.th=m.th||'';META.memo=m.memo||''}}catch(e){}await verLoad()}
   lastSnap=snap();renderAll();if(copied){toast('이 자료는 다른 탭에서 열려 있어 복사본으로 열었습니다');save()}if(fresh)setTimeout(()=>act('newOpen',{dataset:{}}),300);try{coBoot()}catch(e){bootErr(e)}try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
 start();
 }
