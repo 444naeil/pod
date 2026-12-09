@@ -834,6 +834,8 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 /* every section heading: same height, same rule under it, same gap to its content */
 .sh :is(.must,.kvl,.detw)>b,.sh .blk>h4,.sh .bodyb>.bbh{line-height:40px!important;padding:0 0 6px!important;border-bottom:1.5px solid var(--sline)!important;margin-top:0!important;box-sizing:content-box;min-height:40px}
 .sh .bodyb>.bbh{align-items:center!important;margin-bottom:8px!important}.sh .bodyb>.bbh>*{line-height:40px}
+/* one font across the sheet: only the pair title keeps its own title font */
+.sh .tf:not(.sh-title){font-family:var(--bf)}
 </style>
 </head>
 <body>
@@ -1125,7 +1127,7 @@ function sanitize(D){const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;const str=v=
   D.chars=(Array.isArray(D.chars)?D.chars:[]).filter(c=>c&&typeof c==='object');if(!D.chars.length)D.chars=[newChar(0)];
   D.style=one(D.style,STY,'clean');D.tint=hex(D.tint,'#eef0f3');D.layout=one(D.layout,LAYT,'auto');D.perRow=num(D.perRow,4,1,12);
   const fonts=[...Object.keys(GF),...Object.keys(FONTS)];if(!fonts.includes(D.font))D.font='Pretendard';if(!fonts.includes(D.tfont))D.tfont='Pretendard';
-  const ex=D.ex&&typeof D.ex==='object'?D.ex:{};{const z=D.rz&&typeof D.rz==='object'?D.rz:{};D.rz={};Object.keys(z).slice(0,300).forEach(k=>{if(/^(i:[\w-]+|b:[\w-]+|h)$/.test(k)&&isFinite(+z[k]))D.rz[k]=Math.round(Math.max(40,Math.min(3000,+z[k])))})}D.ex={fmt:['jpg','webp'].includes(ex.fmt)?ex.fmt:'png',scale:[1,1.5,2,3,4].includes(+ex.scale)?+ex.scale:2,range:['all','each','split','one','pair'].includes(ex.range)?ex.range:'all',parts:num(ex.parts,4,2,6),bg:ex.bg==='clear'?'clear':'fill'};
+  const ex=D.ex&&typeof D.ex==='object'?D.ex:{};{const z=D.rz&&typeof D.rz==='object'?D.rz:{};D.rz={};Object.keys(z).slice(0,300).forEach(k=>{if(/^(i:[\w-]+|b:[\w-]+|h|g:(lu|st|[of]:[\w-]+))$/.test(k)&&isFinite(+z[k]))D.rz[k]=Math.round(Math.max(40,Math.min(3000,+z[k])))})}D.ex={fmt:['jpg','webp'].includes(ex.fmt)?ex.fmt:'png',scale:[1,1.5,2,3,4].includes(+ex.scale)?+ex.scale:2,range:['all','each','split','one','pair'].includes(ex.range)?ex.range:'all',parts:num(ex.parts,4,2,6),bg:ex.bg==='clear'?'clear':'fill'};
   const H=D.hide&&typeof D.hide==='object'?D.hide:{};D.hide={};for(const k in H)if(/^\w+$/.test(k))D.hide[k]=!!H[k];
   ['title','kw','note','credit','story'].forEach(k=>D[k]=str(D[k]));
   const slotS=x=>{x=x&&typeof x==='object'?x:{};const o=Object.assign(slotObj(one(x.role,Object.entries(ROLES),'main')),{id:str(x.id).replace(/[^\w-]/g,'')||uid(),img:typeof x.img==='string'?x.img:null,cap:str(x.cap),credit:str(x.credit),fit:one(x.fit,FITS,'auto'),ratio:one(x.ratio,RATIOS,'auto'),px:num(x.px,50,0,100),py:num(x.py,50,0,100),z:num(x.z,1,1,5),lock:!!x.lock});
@@ -1324,8 +1326,15 @@ function midFill(root){const mid=root.querySelector('.grid>.mid'),tail=root.quer
 /* sizes the user dragged: a width in px per item, kept in S.rz
    i:<slot id> pictures · b:<char id> body chart · h height chart */
 const rzSet=(el,w)=>{const hp=el.parentElement;if(hp&&hp.classList.contains('hero')&&hp.parentElement.classList.contains('imgs')){const im=hp.parentElement,sd=im.querySelector(':scope>.side');const mx=sd?im.clientWidth-150-14:im.clientWidth;w=Math.max(120,Math.min(w,mx||w));hp.style.setProperty('flex','0 0 '+w+'px','important');el.style.removeProperty('width');return w}el.style.setProperty('width',w+'px','important');el.style.setProperty('height','auto','important');el.style.setProperty('max-width','none','important');el.style.setProperty('flex','none','important');return w};
+/* pictures that belong together resize as one set: the SD lineup, the SDs on the pair picture,
+   each person's outfit pictures and SD row. Stored as a percentage under one key. */
+function rzGroup(sl){const sp=sl.dataset.slot||'';const m=/^chars\.(\d+)\./.exec(sp);const c=m&&S.chars[+m[1]];
+  if(sl.closest('.lineup'))return'g:lu';if(sl.closest('.sts'))return'g:st';
+  if(c&&c.id&&/^chars\.\d+\.outfits\./.test(sp))return'g:o:'+c.id;if(c&&c.id&&sl.closest('.figs'))return'g:f:'+c.id;return''}
+function rzScale(sl,k){let b=sl.dataset.rb;if(!b){const w=sl.offsetWidth,h=sl.offsetHeight;if(!w||!h)return;b=sl.dataset.rb=w+','+h}
+  const[w,h]=b.split(',').map(Number);sl.style.setProperty('width',(w*k).toFixed(1)+'px','important');sl.style.setProperty('height',(h*k).toFixed(1)+'px','important');sl.style.setProperty('max-width','none','important');sl.style.setProperty('flex','none','important')}
 function rzApply(root){const Z=S.rz||{};
-  root.querySelectorAll('.slot[data-sid]').forEach(sl=>{if(!sl.dataset.sid)return;const k='i:'+sl.dataset.sid;sl.dataset.rz=k;if(Z[k])rzSet(sl,Z[k])});
+  root.querySelectorAll('.slot[data-sid]').forEach(sl=>{if(!sl.dataset.sid)return;const g=rzGroup(sl);if(g){sl.dataset.rz=g;if(Z[g])rzScale(sl,Z[g]/100);return}const k='i:'+sl.dataset.sid;sl.dataset.rz=k;if(Z[k])rzSet(sl,Z[k])});
   root.querySelectorAll('.bodyb[data-i] .bbw>svg,.bodyc[data-i]>svg').forEach(sv=>{const c=S.chars[+sv.closest('[data-i]').dataset.i];if(!c||!c.id)return;const k='b:'+c.id;sv.dataset.rz=k;if(Z[k])rzSet(sv,Z[k])});
   root.querySelectorAll('.hcmp>svg').forEach(sv=>{sv.dataset.rz='h';if(Z.h)rzSet(sv,Z.h)})}
 /* a spec bar that wraps: the first item of each line drops its divider and left gap, the last its right gap */
@@ -1336,7 +1345,10 @@ function chipFit(root){root.querySelectorAll('.chip>.ce').forEach(e=>{e.style.fo
   while(k++<14&&(e.scrollWidth>ch.clientWidth-4||e.scrollHeight>e.clientHeight+1)&&f>9){f*=.92;e.style.fontSize=f.toFixed(1)+'px'}});
   /* the romanized name under a name shrinks a little before it gets cut */
   root.querySelectorAll('.n2.ce').forEach(e=>{e.style.fontSize='';if(!e.textContent.trim())return;let f=parseFloat(getComputedStyle(e).fontSize);const f0=f;let k=0;while(k++<8&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)&&f>f0*.7){f*=.94;e.style.fontSize=f.toFixed(1)+'px'}})}
-function layoutFix(root){if(!root)return;[rzApply,stlWrap,chipFit,soloCols,drawArts,topSync,sideSync,imgsSync,midFill,colBal].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+/* drawings follow the sheet's font: SVG text cannot read CSS variables (and the image export copies SVG on its own) */
+function svgFont(root){const F=fam(S.font);root.querySelectorAll('svg').forEach(sv=>{if(sv.closest('.tart'))return;const ff=sv.getAttribute('font-family');if(!ff||/sans-serif$|var\(/.test(ff))sv.setAttribute('font-family',F);
+  sv.querySelectorAll('text[font-family]').forEach(t=>{const f=t.getAttribute('font-family');if(f==='sans-serif'||/var\(/.test(f))t.removeAttribute('font-family')})})}
+function layoutFix(root){if(!root)return;[svgFont,rzApply,stlWrap,chipFit,soloCols,drawArts,topSync,sideSync,imgsSync,midFill,colBal].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -1528,7 +1540,7 @@ function stickersHtml(edit){return(S.stickers||[]).map((k,j)=>{const T=k.type===
 const allIdx=()=>S.chars.map((_,i)=>i);
 const CLAMP='.tags .ce,.kvl .ce,.crw .d,.blk li .it,.eh .ce,.cap,.sh-kw,.stl,.n1,.n2,.must .ce,.blk.memo p,.story .ce,.arr .pl,.gl .pl,.rleg .ce,.sh-title,.sh-note,.chip .ce';
 function markOver(){stage.querySelectorAll(CLAMP).forEach(el=>{const o=el.scrollHeight>el.clientHeight+3;el.classList.toggle('over',o);if(o)el.title='내용이 칸을 넘습니다. 넘친 부분은 결과 이미지에서 잘립니다';else el.removeAttribute('title')})}
-let rpBusy=0;function renderPreview(){if(rpBusy)return;{const a=document.activeElement;if(a&&a!==document.body&&stage.contains(a)){rpBusy=1;try{a.blur()}finally{rpBusy=0}}}rpBusy=1;try{stage.innerHTML=buildSheet(allIdx(),view==='edit')}finally{rpBusy=0}if(view!=='edit')prune(stage.firstChild);else{markOver();markLow()}fitZoom();navSync()}
+let rpBusy=0;function renderPreview(){if(rpBusy)return;{const h=document.getElementById('rzh');if(h&&view!=='edit')h.hidden=true}{const a=document.activeElement;if(a&&a!==document.body&&stage.contains(a)){rpBusy=1;try{a.blur()}finally{rpBusy=0}}}rpBusy=1;try{stage.innerHTML=buildSheet(allIdx(),view==='edit')}finally{rpBusy=0}if(view!=='edit')prune(stage.firstChild);else{markOver();markLow()}fitZoom();navSync()}
 /* warn when a picture has fewer pixels than its slot needs at the chosen export scale */
 function markLow(){const sc=+S.ex.scale||2;stage.querySelectorAll('.slot.has[data-geo]').forEach(el=>{const[iw,ih,cov,z]=el.dataset.geo.split(',').map(Number);const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||!iw||!ih)return;
   const k=(cov?Math.max(w/iw,h/ih)*(z||1):Math.min(w/iw,h/ih))*sc;el.classList.toggle('low',k>1.35);if(k>1.35)el.title=`이미지가 작아 저장 시 흐려질 수 있습니다 (필요 약 ${Math.round(iw*k)}px, 현재 ${iw}px)`;else if(el.title.startsWith("이미지가 작아"))el.title=""})}
@@ -2212,11 +2224,11 @@ let bdrag=null;
 const bodyPt=(sv,e)=>{const m=sv.getScreenCTM();if(!m)return null;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return q};
 /* resize handle: follows the hovered item in edit view; drag to resize, double-click to reset */
 {const H=document.createElement('div');H.id='rzh';H.title='끌어서 크기 조절 · 두 번 눌러 원래 크기';H.hidden=true;document.body.appendChild(H);let cur=null,tm=0,rd=null;
-  const place=()=>{if(!cur||!document.contains(cur)){H.hidden=true;return}const r=cur.getBoundingClientRect();H.style.left=(r.right-11)+'px';H.style.top=(r.bottom-11)+'px';H.hidden=false};
+  const place=()=>{if(!cur||!document.contains(cur)||view!=='edit'){H.hidden=true;return}const r=cur.getBoundingClientRect();H.style.left=(r.right-11)+'px';H.style.top=(r.bottom-11)+'px';H.hidden=false};
   stage.addEventListener('pointermove',e=>{if(rd)return;if(view!=='edit'||drag||pick){H.hidden=true;cur=null;return}const el=e.target.closest('[data-rz]');if(el){clearTimeout(tm);cur=el;place()}else if(cur){clearTimeout(tm);tm=setTimeout(()=>{if(!rd&&!H.matches(':hover')){H.hidden=true;cur=null}},250)}});
   H.addEventListener('pointerleave',()=>{if(!rd){tm=setTimeout(()=>{H.hidden=true;cur=null},250)}});H.addEventListener('pointerenter',()=>clearTimeout(tm));
-  H.addEventListener('pointerdown',e=>{if(!cur)return;e.preventDefault();e.stopPropagation();H.setPointerCapture(e.pointerId);rd={el:cur,k:cur.dataset.rz,w0:cur.getBoundingClientRect().width/curZ,x0:e.clientX,w:0};document.body.classList.add('rzing')});
-  H.addEventListener('pointermove',e=>{if(!rd)return;rd.w=Math.round(Math.max(40,Math.min(3000,rd.w0+(e.clientX-rd.x0)/curZ)));rd.w=rzSet(rd.el,rd.w);place();H.dataset.w=rd.w+'px'});
+  H.addEventListener('pointerdown',e=>{if(!cur)return;e.preventDefault();e.stopPropagation();H.setPointerCapture(e.pointerId);const k=cur.dataset.rz;rd={el:cur,k,w0:cur.getBoundingClientRect().width/curZ,x0:e.clientX,w:0,g:k.startsWith('g:'),p0:(S.rz&&S.rz[k])||100,set:[...stage.querySelectorAll('[data-rz]')].filter(x=>x.dataset.rz===k)};document.body.classList.add('rzing')});
+  H.addEventListener('pointermove',e=>{if(!rd)return;const nw=Math.max(30,rd.w0+(e.clientX-rd.x0)/curZ);if(rd.g){rd.w=Math.round(Math.max(40,Math.min(400,rd.p0*nw/rd.w0)));rd.set.forEach(x=>rzScale(x,rd.w/100));place();H.dataset.w=rd.w+'%'+(rd.set.length>1?' · '+rd.set.length+'개 함께':'');return}rd.w=Math.round(Math.max(40,Math.min(3000,nw)));rd.w=rzSet(rd.el,rd.w);place();H.dataset.w=rd.w+'px'});
   const end=()=>{if(!rd)return;const r=rd;rd=null;document.body.classList.remove('rzing');delete H.dataset.w;if(r.w){S.rz=S.rz||{};S.rz[r.k]=r.w;commit();renderAll()}};
   H.addEventListener('pointerup',end);H.addEventListener('pointercancel',end);
   H.addEventListener('dblclick',()=>{if(!cur)return;const k=cur.dataset.rz;if(S.rz&&S.rz[k]){delete S.rz[k];commit();renderAll();toast('원래 크기로 되돌렸습니다')}H.hidden=true;cur=null});
