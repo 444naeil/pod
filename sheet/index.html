@@ -836,6 +836,13 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 .sh .bodyb>.bbh{align-items:center!important;margin-bottom:8px!important}.sh .bodyb>.bbh>*{line-height:40px}
 /* one font across the sheet: only the pair title keeps its own title font */
 .sh .tf:not(.sh-title){font-family:var(--bf)}
+.dtabs .dt{cursor:pointer}.dtb{background:none;border:0;color:var(--sub,#aaa);font:inherit;font-size:13px;padding:0 10px;cursor:pointer;border-radius:6px 6px 0 0}.dtb:hover{color:var(--ink,#fff);background:#ffffff12}.dtb.dtl{margin-left:auto;margin-right:6px}
+.docl{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:6px;min-width:min(560px,86vw)}
+.docl .dr{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px}.docl .dr.cur{border-color:var(--acc,#3d7bfd)}
+.docl .dti{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.docl .dti b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.docl .dti small{opacity:.7}.docl .dti em{font-style:normal;color:var(--acc,#3d7bfd);opacity:1}
+.docl .da{display:flex;gap:4px;flex:none}.docl .da button{font:inherit;font-size:12.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.docl .da button.danger{color:#ff6b81}
+#clash{position:fixed;z-index:9999;left:50%;bottom:24px;transform:translateX(-50%);max-width:600px;background:#1d2433;color:#fff;border:1px solid #5b8cff;border-radius:10px;padding:14px 16px;font:13px/1.5 sans-serif;box-shadow:0 6px 24px #0008}
+#clash .em2{margin:6px 0 10px;opacity:.85}#clash .eb{display:flex;gap:6px;flex-wrap:wrap}#clash button{background:#5b8cff;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -845,6 +852,8 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
     <nav class="menus" aria-label="메뉴">
       <div class="mm"><button class="mb0" data-menu>파일(F)</button><div class="dd" hidden>
         <button data-act="newOpen">새로 만들기…</button>
+        <button data-act="docNewTab">새 탭에서 새 자료</button>
+        <button data-act="docs">내 자료 목록…</button><hr>
         <button data-act="loadJSON">작업 파일 열기… <kbd>Ctrl+O</kbd></button>
         <button data-act="impOpen">자료 이미지로 채우기…</button>
         <button data-act="saveJSON">작업 파일 저장 <kbd>Ctrl+S</kbd></button>
@@ -896,7 +905,7 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
     <nav id="tabs" aria-label="인물"></nav>
     <aside id="panel"><div class="plh" id="ptitle"></div><div id="pbody"></div></aside>
     <section id="view" aria-label="자료">
-      <div class="dtabs"><div class="dt" id="dtab"></div></div>
+      <div class="dtabs"><div class="dt" id="dtab" data-act="docs" title="내 자료 목록"></div><button class="dtb" data-act="docNewTab" title="새 탭에서 새 자료 만들기">＋</button><button class="dtb dtl" data-act="docs" title="이 브라우저에 저장된 자료 목록">내 자료 ▾</button></div>
       <div id="scroller"><div id="wrap"><div id="stage"></div></div></div>
       <div class="status">
         <button data-act="zoom" data-v="-" aria-label="축소">−</button><input type="range" id="zr" min="15" max="200" step="1" aria-label="배율"><button data-act="zoom" data-v="+" aria-label="확대">+</button><span id="zv">100%</span><button data-act="zoom" data-v="fit">맞춤</button>
@@ -1161,10 +1170,25 @@ function afterSwap(){fixTab();if(stkSel&&!(S.stickers||[]).some(k=>k.id===stkSel
 const fixTab=()=>{if(tab!=='doc'&&!S.chars[tab])tab='doc'};
 const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('commission-sheet',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
   async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
-  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
+  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+  async del(k){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+  async keys(){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}};
+/* several sheets: each is kept under doc:<id> with a small meta:<id> beside it; a browser tab keeps its sheet's id
+   in the address (#d=<id>). Tabs tell each other which sheet they hold, so two tabs never write over one sheet unseen. */
+const ME=Math.random().toString(36).slice(2,10);let DID='';const OPENED=new Set();
+const BC=(()=>{try{return new BroadcastChannel('cs-docs')}catch(e){return null}})();
+const setHash=()=>{try{history.replaceState(null,'',location.pathname+location.search+'#d='+DID)}catch(e){}};
+const docMeta=()=>({id:DID,t:tx(S.title)||'',n:S.chars.length,u:Date.now()});
+async function docList(){let ks=[];try{ks=(await DB.keys()).filter(k=>typeof k==='string'&&k.startsWith('meta:'))}catch(e){}const L=[];for(const k of ks){try{const m=await DB.get(k);if(m&&m.id)L.push(m)}catch(e){}}return L.sort((a,b)=>b.u-a.u)}
+function whoOpen(ms=220){OPENED.clear();if(!BC)return Promise.resolve(OPENED);BC.postMessage({k:'who',from:ME});return new Promise(r=>setTimeout(()=>r(OPENED),ms))}
+let clashShown=0;function docClash(){if(clashShown)return;clashShown=1;noSave=1;svst('자동 저장 멈춤 · 다른 탭과 겹침');let b=document.getElementById('clash');if(!b){b=document.createElement('div');b.id='clash';b.className='errbox';document.body.appendChild(b)}
+  b.innerHTML='<b>다른 탭에서 이 자료를 고쳤습니다</b><div class="em2">같은 자료가 두 탭에 열려 있어서, 이 탭은 덮어쓰지 않도록 자동 저장을 멈췄습니다.</div><div class="eb"><button data-x="reload">다른 탭 내용 불러오기</button><button data-x="copy">이 탭 내용을 복사본으로 저장</button><button data-x="mine">이 탭 내용으로 덮어쓰기</button></div>';
+  b.onclick=ev=>{const x=ev.target.dataset&&ev.target.dataset.x;if(!x)return;b.remove();clashShown=0;if(x==='reload'){location.reload();return}if(x==='copy'){DID=uid();setHash();renderChrome()}noSave=0;saveNow();toast(x==='copy'?'복사본으로 저장했습니다':'이 탭 내용으로 저장했습니다')}}
+if(BC)BC.onmessage=e=>{const d=e.data||{};if(d.from===ME)return;if(d.k==='who'){if(DID)BC.postMessage({k:'here',id:DID,from:ME})}else if(d.k==='here')OPENED.add(d.id);else if(d.k==='saved'&&d.id===DID)docClash()};
+function docFork(){flush();DID=uid();setHash();hist.length=0;fut.length=0}
 let st,saveWarned=false;const saveFail=()=>{if(saveWarned)return;saveWarned=true;toast('자동 저장에 실패했습니다 · 파일 메뉴에서 작업 파일로 저장하세요')};
 const svst=t=>{const el=$('#svst');if(el){el.textContent=t;el.classList.toggle('bad',t.startsWith('자동 저장 안'))}};
-let noSave=0;function saveNow(){clearTimeout(st);if(noSave){svst('자동 저장 멈춤 · 저장된 작업 보호 중');return Promise.resolve()}try{return DB.set('doc-v2',{S,IM:usedImgs(),FONTS}).then(()=>{saveWarned=false;const d=new Date();svst(`자동 저장됨 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)},()=>{svst('자동 저장 안 됨');saveFail()})}catch(e){svst('자동 저장 안 됨');saveFail()}}
+let noSave=0;function saveNow(){clearTimeout(st);if(noSave){svst('자동 저장 멈춤 · 저장된 작업 보호 중');return Promise.resolve()}try{return (()=>{const id=DID,m=docMeta();return DB.set('doc:'+id,{S,IM:usedImgs(),FONTS}).then(()=>DB.set('meta:'+id,m)).then(()=>{if(BC)BC.postMessage({k:'saved',id,from:ME})})})().then(()=>{saveWarned=false;const d=new Date();svst(`자동 저장됨 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)},()=>{svst('자동 저장 안 됨');saveFail()})}catch(e){svst('자동 저장 안 됨');saveFail()}}
 function save(){clearTimeout(st);svst('저장 중…');st=setTimeout(saveNow,700);coSoon()}
 const flush=()=>{if(ct){commit()}if(st)saveNow()};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 
@@ -1474,8 +1498,8 @@ function hcmpHtml(list,cw){if((S.hide||{}).hcmp)return'';const L=list.map(i=>({c
 const pairHtml=()=>S.pairImgs.length&&!(S.hide||{}).pair?`<div class="pimg" data-opt>${S.pairImgs.map((s,k)=>`<div data-opt>${slot(s,'pairImgs.'+k,{def:.8})}</div>`).join('')}</div>`:'';
 function lineupItems(list){if(!S.lineup||list.length<2)return[];return list.map(i=>{const c=S.chars[i];let k=c.images.findIndex(s=>s.role==='sd'&&s.img);if(k<0)k=c.images.findIndex(s=>s.role==='full'&&s.img);if(k<0)k=c.images.findIndex(s=>s.role==='sd');const st=c.stats.find(s=>/키|height/i.test(s.k));return{c,i,k,h:st?parseFloat(st.v)||0:0}}).filter(o=>o.k>=0)}
 let LUSED=new Set(),CT={v:{ssub:'#60656e',box:'#f2f3f5'}};
-function lineupHtml(list,base){if(!S.lineup||list.length<2)return'';
-  const items=lineupItems(list);
+let STUSED=null;function lineupHtml(list,base){if(!S.lineup||list.length<2)return'';
+  const items=lineupItems(list).filter(o=>!(STUSED&&STUSED.has(o.i+'.'+o.k)));
   if(!items.length)return`<div class="hintph ph">라인업: SD·픽크루 또는 전신 이미지가 있으면 이 영역에 나란히 표시됩니다</div>`;
   const mx=Math.max(...items.map(o=>o.h));
   return`<div class="lineup" data-opt>${items.map(o=>{const hh=S.scaleH&&o.h&&mx?base*o.h/mx:base;return`<figure data-opt>${slot(o.c.images[o.k],`chars.${o.i}.images.${o.k}`,{h:Math.round(hh),fig:1})}<i class="gnd"></i><figcaption>${ed(`chars.${o.i}.name`,o.c.name,o.c.label)}${o.h?` · ${o.h}cm`:''}</figcaption></figure>`}).join('')}</div>`}
@@ -1506,13 +1530,13 @@ function stageHtml(ST,list,edit,W){const mx=Math.max(0,...ST.it.map(o=>o.h||0));
   const more=ST.pair.slice(1).map(o=>`<div data-opt>${slot(o.s,'pairImgs.'+o.k,{def:.8})}</div>`).join('');
   return`<div class="stage ${ST.mode}" data-opt>${inner}${sd}</div>${more?`<div class="pimg" data-opt>${more}</div>`:''}`}
 function buildSheet(list,edit,forceLay){const n=list.length;const T=themeOf(list);let lay=forceLay||layoutOf(n);if(lay==='mirror'&&n<2)lay='rows';
-  CT=T;LUSED=new Set(lineupItems(list).map(o=>o.i+'.'+o.k));const vars=Object.entries(T.v).map(([k,v])=>`--${k}:${v}`).join(';')+`;--bf:${fam(S.font)};--tf:${fam(S.tfont)};--rad:${S.rad==null?18:S.rad}px`;
+  CT=T;STUSED=null;LUSED=new Set(lineupItems(list).map(o=>o.i+'.'+o.k));const vars=Object.entries(T.v).map(([k,v])=>`--${k}:${v}`).join(';')+`;--bf:${fam(S.font)};--tf:${fam(S.tfont)};--rad:${S.rad==null?18:S.rad}px`;
   let top=`<div class="sh-top" data-opt><div>${ed('title',S.title,'페어 / 자료 제목','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>${ed('note',S.note,'안내 문구','div','sh-note ml')}</div>`;
   let foot=`<div class="sh-foot" data-opt>${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`;
   const band=(bw)=>n>1||S.pairImgs.length?`<div class="band2" data-opt${bw?` style="width:${bw}px"`:''}>${pairHtml()}<div class="ptxt" data-opt>${relsHtml(list,edit,600)}${n>1?storyHtml():''}</div>${hcmpHtml(list,440)}${lineupHtml(list,320)}</div>`:'';
   let body;
   if(lay==='rows')body=`<div class="rows">${list.map(i=>unitW(S.chars[i],i,T,edit)).join('')}</div>${band(1240)}`;
-  else if(lay==='mirror'){const h=Math.ceil(n/2);const two=n===2;BOT=two?[]:null;const U=two?unitP:unitN;let mtt='';const ST=two?stageOf(list,edit):null;const SW=760;if(ST)ST.used.forEach(u=>LUSED.add(u));
+  else if(lay==='mirror'){const h=Math.ceil(n/2);const two=n===2;BOT=two?[]:null;const U=two?unitP:unitN;let mtt='';const ST=two?stageOf(list,edit):null;const SW=760;STUSED=ST&&ST.mode==='full'?new Set(ST.used):null;if(ST)ST.used.forEach(u=>LUSED.add(u));
     if(two){const TL=[...tx(S.title)].length;mtt=`<div class="mtt" data-opt style="--tfs:${TL<=8?72:TL<=12?60:TL<=16?48:40}px">${ed('title',S.title,'페어 이름','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>`;top='';foot=`<div class="sh-foot" data-opt>${ed('note',S.note,'안내 문구','div','sh-note ml')}${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`}
     body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list,ST?SW:400)}${lineupHtml(list,ST?340:300)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
   else{const per=Math.max(1,Math.min(n,+S.perRow||4)),cw=400,gw=per*cw+(per-1)*56;body=`<div class="grid wrap" style="width:${gw}px;grid-template-columns:repeat(${per},${cw}px)">${list.map(i=>unitN(S.chars[i],i,T,edit)).join('')}</div>${band(per>=3?Math.max(1240,gw):Math.max(gw,900))}`}
@@ -1563,6 +1587,9 @@ function navBox(){const g=navGeo();if(!g)return;$('#navin').style.transform=`tra
   const b=$('#navbox');b.style.left=g.ox+x0*g.k+'px';b.style.top=g.oy+y0*g.k+'px';b.style.width=Math.max(6,(x1-x0)*g.k)+'px';b.style.height=Math.max(6,(y1-y0)*g.k)+'px'}
 function navGo(e){const g=navGeo();if(!g)return;const r=$('#nav').getBoundingClientRect();const sx=(e.clientX-r.left-g.ox)/g.k,sy=(e.clientY-r.top-g.oy)/g.k;const wr=wrap.getBoundingClientRect(),sr=scroller.getBoundingClientRect();
   scroller.scrollLeft+=wr.left+sx*curZ-(sr.left+scroller.clientWidth/2);scroller.scrollTop+=wr.top+sy*curZ-(sr.top+scroller.clientHeight/2)}
+const ago=u=>{const s=(Date.now()-u)/1000;if(s<60)return'방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';const D=new Date(u);return`${D.getMonth()+1}월 ${D.getDate()}일`};
+async function renderDocs(){if(!noSave)await saveNow();const[ms,open]=await Promise.all([docList(),whoOpen()]);
+  $('#newm .box').innerHTML=`<div class="plh"><b>내 자료</b><small style="margin-left:8px;opacity:.7">이 브라우저에 자동 저장된 자료 ${ms.length}개</small></div><div class="bb docl">${ms.map(m=>{const cur=m.id===DID,ot=open.has(m.id);return`<div class="dr${cur?' cur':''}"><div class="dti"><b>${esc(m.t||'제목 없는 자료')}</b><small>${m.n}명 · ${ago(m.u)}${cur?' · <em>지금 이 탭</em>':ot?' · <em>다른 탭에서 열림</em>':''}</small></div><span class="da">${cur||ot?'':`<button data-act="docOpen" data-v="${m.id}">열기</button>`}${cur?'':`<button data-act="docTab" data-v="${m.id}">새 탭</button>`}<button data-act="docDup" data-v="${m.id}">복제</button>${cur||ot?'':`<button class="danger" data-act="docDel" data-v="${m.id}">삭제</button>`}</span></div>`}).join('')||'<p class="hint">아직 저장된 자료가 없습니다. 내용을 고치면 자동으로 저장됩니다.</p>'}</div><div class="foot"><button data-act="docNewTab">＋ 새 탭에서 새 자료</button><button class="pri" data-act="modalClose">닫기</button></div>`;$('#newm').hidden=false}
 function renderChrome(){$('#dtab').innerHTML=`<i></i>${esc(tx(S.title)||'제목 없는 자료')} · ${S.chars.length}명`;$('#mtitle').textContent=view==='edit'?'편집 보기 · 텍스트와 빈 칸을 클릭해 수정':'결과 보기 · 저장될 이미지 미리보기'}
 let raf=0;const schedPrev=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;renderPreview()})};
 
@@ -1764,7 +1791,7 @@ async function impApply(R,crop){const t=v=>String(v==null?'':v).trim();const hx=
     if(ims.length){const has=new Set(ims.map(x=>x.role));['main','face','full','sd'].forEach(r=>{if(!has.has(r)&&!(r==='main'&&has.has('face')))ims.push(slotObj(r))});ims.sort((a,b)=>['main','face','full','sd','detail'].indexOf(a.role)-['main','face','full','sd','detail'].indexOf(b.role));c.images=ims}});
   if(Array.isArray(R.rels))D.rels=R.rels.slice(0,20).map(x=>({a:+(x&&x.a),b:+(x&&x.b),text:t(x&&x.text).slice(0,60)})).filter(x=>Number.isInteger(x.a)&&Number.isInteger(x.b)&&x.a>=0&&x.b>=0&&x.a<n&&x.b<n&&x.a!==x.b);
   if(crop&&Array.isArray(R.pair))R.pair.slice(0,3).forEach(o=>{const id=cut(o||{},'main');if(id)D.pairImgs.push(slotObj('main',id))});
-  S=sanitize(D);tab=0;resetSel();renderAll();commit()}
+  docFork();S=sanitize(D);tab=0;resetSel();renderAll();commit()}
 /* fallback: text recognition in the browser, then a rule-based reading of the usual sheet wording */
 function impScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 async function impOcr(files,say){try{say('글자 인식 도구를 불러오는 중…');await impScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js')}catch(e){throw{code:'ocr_load'}}
@@ -2125,6 +2152,12 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'arrZ':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;let v=d.v;if(v==='L'&&layoutOf(S.chars.length)!=='rows'&&a[1]==='R')return;a[1]=v;break}
   case'arrHalf':{if(!arrOn())S.arr=arrDef();const a=S.arr[+d.k];if(!a)return;a[2]=a[2]?0:1;break}
   case'arrMv':{if(!arrOn())S.arr=arrDef();const k=+d.k,j=k+ +d.d;if(j<0||j>=S.arr.length)return;[S.arr[k],S.arr[j]]=[S.arr[j],S.arr[k]];break}
+  case'docs':{renderDocs();return}
+  case'docOpen':{flush();location.hash='d='+d.v;location.reload();return}
+  case'docTab':{window.open(location.pathname+location.search+'#d='+d.v,'_blank');return}
+  case'docNewTab':{window.open(location.pathname+location.search+'#new','_blank');return}
+  case'docDup':{(async()=>{if(d.v===DID)await saveNow();const r=await DB.get('doc:'+d.v);const m=await DB.get('meta:'+d.v);if(!r)return toast('자료를 찾을 수 없습니다');const id=uid();await DB.set('doc:'+id,r);await DB.set('meta:'+id,Object.assign({},m,{id,t:((m&&m.t)||'제목 없음')+' (복사본)',u:Date.now()}));toast('복제했습니다');renderDocs()})();return}
+  case'docDel':{if(d.v===DID)return;if(!confirm('이 자료를 지울까요? 되돌릴 수 없습니다.'))return;(async()=>{await DB.del('doc:'+d.v);await DB.del('meta:'+d.v);toast('자료를 지웠습니다');renderDocs()})();return}
   case'arrReset':{S.arr=null;break}case'balT':{S.bal=S.bal===false;break}
   case'move':{const arr=getP(d.p),k=+d.k,j=k+ +d.d;if(j<0||j>=arr.length)return;[arr[k],arr[j]]=[arr[j],arr[k]];if(imgSel[d.p]===k)imgSel[d.p]=j;else if(imgSel[d.p]===j)imgSel[d.p]=k;break}
   case'addRel':{let a=d.a!==undefined?+d.a:-1,bb=d.b!==undefined?+d.b:-1;if(a<0){const ex=new Set(S.rels.map(r=>r.a+'-'+r.b));a=0;bb=1;out:for(let x=0;x<n;x++)for(let y=0;y<n;y++)if(x!==y&&!ex.has(x+'-'+y)){a=x;bb=y;break out}}S.rels.push({a,b:bb,text:''});pop=null;const k=S.rels.length-1;renderAll();commit();if(view==='edit'&&!pbody.contains(b)){focusCE(`rels.${k}.text`);pdirty=true}return}
@@ -2179,7 +2212,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'dupChar':{const i=+d.i;const c=JSON.parse(JSON.stringify(S.chars[i]));c.id=uid();c.label=LAB[n]||String(n+1);c.theme=PAL[n%PAL.length];c.images.forEach(s=>s.id=uid());c.blocks.forEach(x=>x.id=uid());(c.outfits||[]).forEach(o=>{o.id=uid();o.images.forEach(s=>s.id=uid())});S.chars.splice(i+1,0,c);remapRels(x=>x>i?x+1:x);tab=i+1;break}
   case'delChar':{if(!arm(b,'한 번 더 누르면 삭제'))return;imgSel={};const i=+d.i;S.chars.splice(i,1);remapRels(x=>x===i?-1:x>i?x-1:x);tab='doc';break}
   case'moveChar':{const i=+d.i,j=i+ +d.d;if(j<0||j>=n)return;imgSel={};[S.chars[i],S.chars[j]]=[S.chars[j],S.chars[i]];remapRels(x=>x===i?j:x===j?i:x);tab=j;break}
-  case'quick':{$('#newm').hidden=true;toast('새 자료를 만들었습니다');const k=Math.max(1,Math.min(12,+$('#qsN').value||2));const T0=TPL.find(x=>x.id===newTpl);if(T0){S=fromTpl(T0,k);tab=0;resetSel();break}const roles=Object.keys(ROLES).filter(r=>$('#qs-'+r).checked);const keep={style:S.style,font:S.font,tfont:S.tfont,sil:S.sil,ex:S.ex};S=Object.assign(newDoc(k,roles.length?roles:['main']),keep);tab=0;resetSel();break}
+  case'quick':{$('#newm').hidden=true;docFork();toast('새 자료를 만들었습니다');const k=Math.max(1,Math.min(12,+$('#qsN').value||2));const T0=TPL.find(x=>x.id===newTpl);if(T0){S=fromTpl(T0,k);tab=0;resetSel();break}const roles=Object.keys(ROLES).filter(r=>$('#qs-'+r).checked);const keep={style:S.style,font:S.font,tfont:S.tfont,sil:S.sil,ex:S.ex};S=Object.assign(newDoc(k,roles.length?roles:['main']),keep);tab=0;resetSel();break}
   case'fontUp':$('#fontIn').click();return;
   case'delFont':{delete FONTS[d.v];if(S.font===d.v)S.font='Pretendard';if(S.tfont===d.v)S.tfont='Pretendard';break}
   case'undo':return undo();
@@ -2404,7 +2437,7 @@ $('#jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   try{const d=JSON.parse(await f.text());if(!d||!d.S||!Array.isArray(d.S.chars))throw 0;const old=d.S;
     if(!old.style&&old.theme)old.style=old.theme==='dark'?'dark':old.theme==='tint'?'soft':'clean';if(old.theme==='tint')old.tintAuto=false;
     const fo=d.FONTS||{};for(const k in fo)if(typeof fo[k]==='string'&&/^[\w가-힣 .()-]{1,60}$/.test(k)&&/^[A-Za-z0-9+/=]+$/.test(fo[k])){FONTS[k]=fo[k];await regFont(k,fo[k])}
-    S=sanitize(Object.assign(newDoc(0),old));Object.assign(IM,cleanIM(d.IM));resetSel();
+    docFork();S=sanitize(Object.assign(newDoc(0),old));Object.assign(IM,cleanIM(d.IM));resetSel();
     tab='doc';renderAll();commit();toast('작업 파일을 불러왔습니다')}catch(err){toast('불러올 수 없는 파일입니다')}});
 const clean=s=>String(s||'').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,60);
 const fname=(ext,suf)=>(clean(S.title)||'커미션자료')+(suf?'_'+clean(suf):'')+'.'+ext;
@@ -2697,10 +2730,16 @@ async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!a
   let inv='';try{const u=new URL(location.href);inv=(u.searchParams.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(u.searchParams.has('join')){u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
   if(inv.length>=6){let cur='';try{cur=localStorage.getItem('cs-room')||''}catch(e){}if(cur!==inv){if(cur){try{localStorage.removeItem('cs-room')}catch(e){}}$('#com').hidden=false;coRender();const i=$('#coIn');if(i){i.value=inv;i.focus();i.closest('.cojoin').classList.add('hl')}toast('초대 링크로 열었습니다 · 참여를 누르면 함께 편집합니다');return}}try{c=localStorage.getItem('cs-room')||''}catch(e){}if(!c||!/^[A-Z0-9]{6,12}$/.test(c)||!await coCaps())return;
   if(CO.p2){CO.code=c;CO.sent={};try{CO.sent=JSON.parse(localStorage.getItem('cs-sent-'+c)||'{}')}catch(e){}CO.err='다시 연결하는 중…';coStat();const go=()=>CO.fb.start(c,'auto').then(()=>{if(CO.code!==c)return;CO.err='';coSub()},e=>{if(CO.code!==c)return;CO.err=String(e)+' · 잠시 후 다시 시도합니다';coStat();setTimeout(go,10000)});go();return}CO.code=c;coSub()}
-async function start(){try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null;try{d=await DB.get('doc-v2')}catch(e){}
+async function start(){try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null,fresh=0,copied=0;try{const h=(location.hash.match(/d=([\w-]+)/)||[])[1],wantNew=/^#new/.test(location.hash);
+    const open=await whoOpen();let ms=await docList();
+    if(!ms.length){const old=await DB.get('doc-v2');if(old&&old.S){DID=uid();await DB.set('doc:'+DID,old);await DB.set('meta:'+DID,{id:DID,t:tx(old.S.title)||'',n:(old.S.chars||[]).length,u:Date.now()});ms=await docList()}}
+    if(wantNew){DID=uid();fresh=1}
+    else if(h&&ms.some(m=>m.id===h)){d=await DB.get('doc:'+h);if(open.has(h)){DID=uid();copied=1}else DID=h}
+    else{const m=ms.find(m=>!open.has(m.id));if(m){DID=m.id;d=await DB.get('doc:'+m.id)}else{DID=uid();if(ms.length)fresh=1}}}catch(e){}
+  if(!DID)DID=uid();setHash();
   if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){try{FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS){try{await regFont(k,FONTS[k])}catch(e){}}}catch(e){noSave=1;bootErr(e);sample()}}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
-  lastSnap=snap();renderAll();try{coBoot()}catch(e){bootErr(e)}try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
+  lastSnap=snap();renderAll();if(copied){toast('이 자료는 다른 탭에서 열려 있어 복사본으로 열었습니다');save()}if(fresh)setTimeout(()=>act('newOpen',{dataset:{}}),300);try{coBoot()}catch(e){bootErr(e)}try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
 start();
 }
 </script>
