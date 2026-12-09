@@ -809,6 +809,10 @@ details.more>summary small{font-weight:500;margin-left:2px;opacity:.8}
 #rzh[data-w]::after{content:attr(data-w);position:absolute;left:28px;top:0;white-space:nowrap;font:600 12px/22px sans-serif;color:#fff;background:#222c;padding:0 7px;border-radius:6px}
 body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 #errbox{position:fixed;z-index:9999;left:50%;bottom:24px;transform:translateX(-50%);max-width:560px;background:#2a1418;color:#fff;border:1px solid #ff5a7a;border-radius:10px;padding:14px 16px;font:13px/1.5 sans-serif;box-shadow:0 6px 24px #0008}#errbox .em{margin:6px 0 10px;padding:6px 8px;background:#0005;border-radius:6px;font:12px/1.4 monospace;word-break:break-all;user-select:text}#errbox .eb{display:flex;gap:6px;margin-bottom:6px}#errbox button{background:#ff5a7a;color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}#errbox small{opacity:.7}
+.sh{word-break:keep-all;overflow-wrap:break-word}
+.sh .stl .sv.ls{padding-left:0!important;border-left:0!important}.sh .stl .sv.le{padding-right:0!important}
+.chip .ce{overflow-wrap:anywhere;max-width:100%}
+.sh .tg1{display:inline-block;max-width:100%;overflow-wrap:anywhere;text-indent:0}
 </style>
 </head>
 <body>
@@ -1236,7 +1240,7 @@ function tStyle(){const t=tst(),fx=TFX[t.fx]?t.fx:'line',oc=okHex(t.oc||'#ffffff
   const sz=num(t.sz,1,.6,1.8),ls=num(t.ls,0,-.1,.3),rot=num(t.rot,0,-12,12);
   return{fx,st:`font-size:calc(var(--tfs,52px)*${sz});letter-spacing:${ls}em;${rot?`transform:rotate(${rot}deg);`:''}${sh.length?`text-shadow:${sh.join(',')};padding:.12em .18em;max-height:calc(2.16em + .4em);`:''}`}}
 const tLogo=()=>tStyle().fx!=='none';
-const ed=(p,v,ph,tag='span',cls='')=>{let R=S.fmt&&S.fmt[fk(p)];let sty='';if(p==='title'&&ART[tst().art]&&tx(v)){const t=tst();return`<${tag} class="${cls.replace(/\blogo\b/,'')} artw" data-p="title" data-act="titleFocus" title="눌러서 제목 글자 고치기" style="transform:rotate(${num(t.rot,0,-12,12)}deg)"><canvas class="tart" aria-label="${esc(v)}"></canvas></${tag}>`}if(p==='title'){R=titleRuns(v,R);const T=tStyle();if(T.fx!=='none')cls+=' logo';sty=` style="${T.st}"`}return`<${tag} class="ce ${cls}"${sty} contenteditable="plaintext-only" spellcheck="false" data-p="${p}" data-ph="${esc(ph)}">${R&&R.length?fmtHtml(v,R):esc(v)}</${tag}>`};
+const ed=(p,v,ph,tag='span',cls='')=>{let R=S.fmt&&S.fmt[fk(p)];let sty='';if(p==='title'&&ART[tst().art]&&tx(v)){const t=tst();return`<${tag} class="${cls.replace(/\blogo\b/,'')} artw" data-p="title" data-act="titleFocus" title="눌러서 제목 글자 고치기" style="transform:rotate(${num(t.rot,0,-12,12)}deg)"><canvas class="tart" aria-label="${esc(v)}"></canvas></${tag}>`}if(p==='title'){R=titleRuns(v,R);const T=tStyle();if(T.fx!=='none')cls+=' logo';sty=` style="${T.st}"`}return`<${tag} class="ce ${cls}"${sty} contenteditable="plaintext-only" spellcheck="false" data-p="${p}" data-ph="${esc(ph)}">${R&&R.length?fmtHtml(v,R):/\.tags$/.test(p)?esc(v).replace(/#[^\s#]+/g,m=>`<span class="tg1">${m}</span>`):esc(v)}</${tag}>`};
 function ratioOf(s,im,opt){const R={'1:1':1,'4:5':.8,'3:4':.75,'2:3':2/3,'3:2':1.5};if(R[s.ratio])return R[s.ratio];if(s.ratio==='orig'&&im)return im.w/im.h;
   if(s.role==='sd')return im?Math.max(.3,Math.min(1.3,im.w/im.h)):(SIL[S.sil]||SIL.nana).r;if(s.role==='full')return im?Math.max(.3,Math.min(1.3,im.w/im.h)):.42;if(opt.def)return opt.def;return{main:.8,face:1,detail:1}[s.role]||1}
 /* marks drawn over a picture, stored in picture space (0..1) so crops and ratios keep them in place */
@@ -1285,7 +1289,15 @@ function rzApply(root){const Z=S.rz||{};
   root.querySelectorAll('.slot[data-sid]').forEach(sl=>{if(!sl.dataset.sid)return;const k='i:'+sl.dataset.sid;sl.dataset.rz=k;if(Z[k])rzSet(sl,Z[k])});
   root.querySelectorAll('.bodyb[data-i] .bbw>svg,.bodyc[data-i]>svg').forEach(sv=>{const c=S.chars[+sv.closest('[data-i]').dataset.i];if(!c||!c.id)return;const k='b:'+c.id;sv.dataset.rz=k;if(Z[k])rzSet(sv,Z[k])});
   root.querySelectorAll('.hcmp>svg').forEach(sv=>{sv.dataset.rz='h';if(Z.h)rzSet(sv,Z.h)})}
-function layoutFix(root){if(!root)return;[rzApply,soloCols,drawArts,topSync,sideSync,imgsSync,midFill].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
+/* a spec bar that wraps: the first item of each line drops its divider and left gap, the last its right gap */
+function stlWrap(root){root.querySelectorAll('.stl').forEach(st=>{const V=[...st.querySelectorAll(':scope>.sv')];if(V.length<2)return;V.forEach(v=>v.classList.remove('ls','le'));
+  for(let pass=0;pass<2;pass++){let prev=null;V.forEach((v,i)=>{const t=v.offsetTop;const ls=i===0||(prev!=null&&Math.abs(t-prev)>4);v.classList.toggle('ls',ls);if(i>0)V[i-1].classList.toggle('le',ls);prev=t});V[V.length-1].classList.add('le')}})}
+/* labels in colour chips shrink until they fit */
+function chipFit(root){root.querySelectorAll('.chip>.ce').forEach(e=>{e.style.fontSize='';const t=e.textContent.trim();if(!t)return;let f=parseFloat(getComputedStyle(e).fontSize),k=0;const ch=e.parentElement;
+  while(k++<14&&(e.scrollWidth>ch.clientWidth-4||e.scrollHeight>e.clientHeight+1)&&f>9){f*=.92;e.style.fontSize=f.toFixed(1)+'px'}});
+  /* the romanized name under a name shrinks a little before it gets cut */
+  root.querySelectorAll('.n2.ce').forEach(e=>{e.style.fontSize='';if(!e.textContent.trim())return;let f=parseFloat(getComputedStyle(e).fontSize);const f0=f;let k=0;while(k++<8&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)&&f>f0*.7){f*=.94;e.style.fontSize=f.toFixed(1)+'px'}})}
+function layoutFix(root){if(!root)return;[rzApply,stlWrap,chipFit,soloCols,drawArts,topSync,sideSync,imgsSync,midFill].forEach(f=>{try{f(root)}catch(e){bootErr(e)}});root.querySelectorAll('.slot[data-geo]').forEach(sl=>{const[iw,ih,cv,z,px,py]=sl.dataset.geo.split(',').map(Number);const W=sl.offsetWidth,H=sl.offsetHeight;if(!W||!H)return;
   const sc=cv?Math.max(W/iw,H/ih)*z:Math.min(W/iw,H/ih);const w=iw*sc,h=ih*sc;if(cv&&z!==1)sl.style.backgroundSize=`${w.toFixed(2)}px ${h.toFixed(2)}px`;
   const mi=sl.querySelector(':scope>.mko>.mki');if(mi){const ox=(W-w)*px/100,oy=(H-h)*py/100;mi.style.left=ox+'px';mi.style.top=oy+'px';mi.style.width=w+'px';mi.style.height=h+'px'}})}
 function marksBox(s,im,r){const ms=s.marks||[];if(!ms.length||(S.hide||{}).marks)return'';const fit=fitOf(s),sc=fit==='cover'?Math.max(r/im.w,1/im.h)*zOf(s):Math.min(r/im.w,1/im.h);const w=im.w*sc,h=im.h*sc,ox=(r-w)*s.px/100,oy=(1-h)*s.py/100;
@@ -1404,7 +1416,7 @@ function hcmpHtml(list,cw){if((S.hide||{}).hcmp)return'';const L=list.map(i=>({c
   const mx=Math.max(...L.map(x=>x.h)),mn=Math.min(...L.map(x=>x.h));
   const bw=x=>.27*Math.max(1,...(BLD[bodyOf(x.c).build]||[1]));const H=Math.round(Math.min(cw*.62,460,...L.map(x=>cell*.78/bw(x)*mx/x.h)));
   const fl=top+H,sc=v=>v/mx*H,W=cw;const pos=L.map((x,j)=>gut+4+cell*(j+.5));
-  const lo=Math.max(0,Math.floor(mn/10)*10-20),hi=Math.ceil(mx/10)*10;const gl=[];for(let v=lo;v<=hi;v+=10)gl.push(v);
+  const lo=Math.max(0,Math.floor(mn/10)*10-20),hi=Math.ceil(mx/10)*10;const gl=[];{/* the scale shows a number every 10cm only when they have room */let stp=10;for(const t of[10,20,25,50,100]){stp=t;if(Math.abs(sc(lo+t)-sc(lo))>=19)break}for(let v=Math.ceil(lo/stp)*stp;v<=hi;v+=stp)gl.push(v)}
   const g=gl.map(v=>{const y=(fl-sc(v)).toFixed(1);return`<path d="M${gut} ${y}H${W}" stroke="currentColor" stroke-width="1" opacity=".12"/><text x="${gut-8}" y="${(+y+5).toFixed(1)}" text-anchor="end" font-size="14" fill="currentColor" opacity=".5">${v}</text>`}).join('');
   const dl=[];const f=L.map((x,j)=>{const hp=sc(x.h),col=okHex(x.c.theme),cx=pos[j],y=fl-hp,b=bodyOf(x.c).build;dl.push(`<path d="M${gut} ${y.toFixed(1)}H${(cx-hp*.06).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>`);return`${pictoSVG(cx,y,hp,col,sexOf(x.c),b)}<text x="${cx.toFixed(1)}" y="${(y-9).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" fill="${col}">${x.h}cm</text><text x="${cx.toFixed(1)}" y="${fl+26}" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${esc(x.c.name||x.c.label||'')}</text>`}).join('');
   const d=mx-mn;return`<div class="hcmp" data-opt data-keep><div class="hch">키 비교${d>0?`<span>${d%1?d.toFixed(1):d}cm 차이</span>`:''}</div><svg viewBox="0 0 ${W} ${fl+36}" font-family="var(--bf),sans-serif">${g}${dl.join('')}${f}<path d="M${gut} ${fl}H${W}" stroke="currentColor" stroke-width="2" opacity=".7"/></svg></div>`}
