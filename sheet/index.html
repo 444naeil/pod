@@ -1231,18 +1231,18 @@ function docFork(){flush();DID=uid();setHash();hist.length=0;fut.length=0;META={
    (chr:<id>) and put into any sheet; each sheet keeps a few earlier versions (ver:<id>, images pooled in vim:<id>). */
 let META={pin:0,th:'',sig:'',memo:''};
 const mainImg=c=>{const L=[...c.images,...(c.outfits||[]).flatMap(o=>o.images)].filter(s=>s.img&&IM[s.img]);return(L.find(s=>s.role==='main')||L.find(s=>s.role==='full')||L[0]||{}).img||''};
-function thumbSig(){return JSON.stringify([tx(S.title),S.style,S.chars.map(c=>[c.label,c.name,okHex(c.theme),mainImg(c)])])}
-async function makeThumb(){const W=320,H=200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const dark=S.style==='dark';
+function thumbSig(){return JSON.stringify([2,tx(S.title),S.style,S.chars.map(c=>[c.label,c.name,okHex(c.theme),mainImg(c)])])}
+async function makeThumb(){const W=320,H=200,Q=2,cv=document.createElement('canvas');cv.width=W*Q;cv.height=H*Q;const x=cv.getContext('2d');x.scale(Q,Q);x.imageSmoothingQuality='high';const dark=S.style==='dark';
   x.fillStyle=dark?'#1d212b':S.style==='soft'?mix(okHex((S.chars[0]||{}).theme||'#888888'),'#ffffff',.88):'#ffffff';x.fillRect(0,0,W,H);
   const t=tx(S.title)||'제목 없는 자료';x.fillStyle=dark?'#f2f2f5':okHex((S.chars[0]||{}).theme||'#333333');x.font='800 19px '+fam(S.font)+',sans-serif';x.textAlign='center';x.textBaseline='middle';
   let tt=t;while(tt.length>1&&x.measureText(tt).width>W-24)tt=tt.slice(0,-1);x.fillText(tt===t?t:tt+'…',W/2,22);
   const cs=S.chars.slice(0,4),n=Math.max(1,cs.length),g=8,cw=(W-16-g*(n-1))/n,top=42,ch=H-top-10;
   for(let i=0;i<cs.length;i++){const c=cs[i],th=okHex(c.theme),X=8+i*(cw+g);x.save();x.beginPath();x.roundRect?x.roundRect(X,top,cw,ch,10):x.rect(X,top,cw,ch);x.clip();
     x.fillStyle=mix(th,dark?'#000000':'#ffffff',dark?.55:.8);x.fillRect(X,top,cw,ch);const id=mainImg(c);let ok=0;
-    if(id){try{const src=await imgCanvas(id);const k=Math.max(cw/src.width,ch/src.height),w=src.width*k,h=src.height*k;x.drawImage(src,X+(cw-w)/2,top+Math.min(0,(ch-h)*.25),w,h);ok=1}catch(e){}}
+    if(id){try{const src=await imgCanvas(id);const k=Math.max(cw/src.width,ch/src.height),w=src.width*k,h=src.height*k;x.drawImage(resample(src,Math.max(1,Math.round(w*Q)),Math.max(1,Math.round(h*Q))),X+(cw-w)/2,top+Math.min(0,(ch-h)*.25),w,h);ok=1}catch(e){}}
     if(!ok){x.fillStyle=mix(th,dark?'#000000':'#ffffff',dark?.25:.45);x.beginPath();x.arc(X+cw/2,top+ch*.38,Math.min(cw,ch)*.17,0,7);x.fill();x.beginPath();x.ellipse(X+cw/2,top+ch*.92,Math.min(cw*.36,ch*.3),ch*.3,0,0,7);x.fill()}
     x.fillStyle=th;x.fillRect(X,top+ch-20,cw,20);x.fillStyle=onColor(th);x.font='700 12px sans-serif';let nm=(c.label?c.label+' ':'')+(c.name||'');while(nm.length>1&&x.measureText(nm).width>cw-8)nm=nm.slice(0,-1);x.fillText(nm,X+cw/2,top+ch-10);x.restore()}
-  return cv.toDataURL('image/jpeg',.78)}
+  return cv.toDataURL('image/jpeg',.86)}
 async function thumbNow(){const sg=thumbSig();if(sg===META.sig&&META.th)return;try{META.th=await makeThumb();META.sig=sg}catch(e){}}
 /* versions */
 let lastVerU=0,lastVerS='';const VER_GAP=20*60*1000,VER_MAX=10;
@@ -1597,18 +1597,18 @@ function hcmpHtml(list,cw){if((S.hide||{}).hcmp)return'';const L=list.map(i=>({c
   /* drawn in real pixels for the column it sits in, so it grows with the space instead of being a fixed little picture */
   cw=Math.max(300,cw||400);const n=L.length,gut=44,cell=(cw-gut-8)/n;
   /* crowded charts: labels shrink to their cell, and alternate between two rows when even that is too small */
-  const fitFs=(chars,w,mx2)=>Math.min(mx2,w/chars);const hW=x=>String(x.h).length*.62+1.25;
-  let fsH=Math.min(20,...L.map(x=>cell*.94/hW(x))),stH=0;if(fsH<12){stH=1;fsH=Math.min(20,...L.map(x=>cell*1.88/hW(x)))}fsH=Math.max(10,fsH);
+  const fitFs=(chars,w,mx2)=>Math.min(mx2,w/chars);const hW=x=>String(x.h).length*.64+1.45;
+  let fsH=Math.min(20,...L.map(x=>cell*.94/hW(x))),stH=0;if(fsH<12){stH=1;fsH=Math.min(20,...L.map(x=>cell*1.8/hW(x)))}fsH=Math.max(10,fsH);
   const nm=x=>String(x.c.name||x.c.label||'');let fsN=Math.min(18,...L.map(x=>fitFs(Math.max(2,nm(x).length),cell*.94,18))),stN=0;if(fsN<12){stN=1;fsN=Math.min(18,...L.map(x=>fitFs(Math.max(2,nm(x).length),cell*1.88,18)))}fsN=Math.max(11,fsN);
   const cut=(t,w,fs)=>{const m=Math.max(1,Math.floor(w/fs));return t.length>m?t.slice(0,Math.max(1,m-1))+'…':t};
-  const top=Math.round(14+fsH*(stH?2.2:1.1));
+  const top=Math.round(14+fsH*(stH?2.45:1.1));
   const mx=Math.max(...L.map(x=>x.h)),mn=Math.min(...L.map(x=>x.h));
   const bw=x=>.27*Math.max(1,...(BLD[bodyOf(x.c).build]||[1]));const H=Math.round(Math.min(cw*.62,460,...L.map(x=>cell*.78/bw(x)*mx/x.h)));
   const fl=top+H,sc=v=>v/mx*H,W=cw;const pos=L.map((x,j)=>gut+4+cell*(j+.5));
   const lo=0,hi=Math.floor(mx/10)*10;const gl=[];{/* a whole ruler from the floor up, its step wide enough to read */let stp=10;for(const t of[10,20,25,50,100]){stp=t;if(sc(t)>=30)break}for(let v=stp;v<=hi;v+=stp)gl.push(v)}
   const g=gl.map(v=>{const y=(fl-sc(v)).toFixed(1);return`<path d="M${gut} ${y}H${W}" stroke="currentColor" stroke-width="1" opacity=".12"/><text x="${gut-8}" y="${(+y+5).toFixed(1)}" text-anchor="end" font-size="15" fill="currentColor" opacity=".55">${v}</text>`}).join('');
   const dl=[];const f=L.map((x,j)=>{const hp=sc(x.h),col=okHex(x.c.theme),cx=pos[j],y=fl-hp,b=bodyOf(x.c).build;if(n<=4)dl.push(`<path d="M${gut} ${y.toFixed(1)}H${(cx-hp*.06).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>`);
-    const hy=y-8-(stH&&j%2?fsH*1.1:0),ny=fl+fsN*1.3+(stN&&j%2?fsN*1.25:0),nt=cut(nm(x),cell*(stN?1.88:.94),fsN);const cl=(v,w)=>Math.max(gut+w/2,Math.min(W-w/2-2,v)),hx=cl(cx,fsH*hW(x)),nx=cl(cx,fsN*nt.length);
+    const hy=y-8-(stH&&j%2?fsH*1.3:0),ny=fl+fsN*1.3+(stN&&j%2?fsN*1.25:0),nt=cut(nm(x),cell*(stN?1.88:.94),fsN);const cl=(v,w)=>Math.max(gut+w/2,Math.min(W-w/2-2,v)),hx=cl(cx,fsH*hW(x)),nx=cl(cx,fsN*nt.length);
     return`${pictoSVG(cx,y,hp,col,sexOf(x.c),b)}${stH&&j%2?`<path d="M${cx.toFixed(1)} ${(hy+3).toFixed(1)}V${(y-3).toFixed(1)}" stroke="${col}" stroke-width="1" opacity=".5"/>`:''}<text x="${hx.toFixed(1)}" y="${hy.toFixed(1)}" text-anchor="middle" font-size="${fsH.toFixed(1)}" font-weight="800" fill="${col}">${x.h}cm</text><text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="${fsN.toFixed(1)}" font-weight="700" fill="currentColor">${esc(nt)}</text>`}).join('');
   const d=mx-mn;return`<div class="hcmp" data-opt data-keep><div class="hch">키 비교${d>0?`<span>${d%1?d.toFixed(1):d}cm 차이</span>`:''}</div><svg viewBox="0 0 ${W} ${Math.ceil(fl+fsN*(stN?2.75:1.6)+6)}" font-family="var(--bf),sans-serif">${g}${dl.join('')}${f}<path d="M${gut} ${fl}H${W}" stroke="currentColor" stroke-width="2" opacity=".7"/></svg></div>`}
 const pairHtml=()=>S.pairImgs.length&&!(S.hide||{}).pair?`<div class="pimg" data-opt>${S.pairImgs.map((s,k)=>`<div data-opt>${slot(s,'pairImgs.'+k,{def:.8})}</div>`).join('')}</div>`:'';
@@ -2603,11 +2603,27 @@ function cutsOf(cl,N){const H=Math.ceil(cl.offsetHeight),top=cl.getBoundingClien
   const ys=[0];for(let j=1;j<N;j++){const t=Math.round(H*j/N),R=Math.round(H/N*.45);let y=-1;for(let d=0;d<=R;d++){if(t-d>ys[ys.length-1]+40&&!busy[t-d]){y=t-d;break}if(t+d<H-40&&!busy[t+d]){y=t+d;break}}
     if(y<0)y=t;else{let a=y,b=y;while(a>0&&!busy[a-1])a--;while(b<H&&!busy[b+1])b++;y=Math.round((Math.max(a,y-60)+Math.min(b,y+60))/2)}ys.push(y)}
   ys.push(H);return ys}
+/* export sharpness: html2canvas shrinks big pictures with a fast filter, so draw each one ahead of time at exactly the pixels it will occupy */
+const ldImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+function resample(im,w,h){let src=im,sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height;
+  while(sw>w*2&&sh>h*2){const c=document.createElement('canvas');c.width=Math.ceil(sw/2);c.height=Math.ceil(sh/2);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);src=c;sw=c.width;sh=c.height}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);return c}
+const cvUrl=c=>new Promise(r=>c.toBlob(b=>r(b?URL.createObjectURL(b):''),'image/png'));
+async function hiRes(root,scale){const made=[];
+  const bgSize=(cs,W,H,iw,ih)=>{const v=cs.backgroundSize.split(',')[0].trim();if(v==='cover'||v==='contain'){const k=(v==='cover'?Math.max:Math.min)(W/iw,H/ih);return[iw*k,ih*k]}
+    const p=v.split(/\s+/),one=(t,box)=>t==='auto'?null:/%$/.test(t)?parseFloat(t)/100*box:parseFloat(t);let a=one(p[0],W),b=one(p[1]||'auto',H);if(a==null&&b==null)return[iw,ih];if(a==null)a=b*iw/ih;if(b==null)b=a*ih/iw;return[a,b]};
+  for(const el of root.querySelectorAll('*')){if(el.closest('svg'))continue;
+    if(el.tagName==='IMG'){const im=await ldImg(el.currentSrc||el.src);if(!im||!el.offsetWidth)continue;const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(el.offsetWidth/iw,el.offsetHeight/ih)*scale;if(k>=.9)continue;
+      const u=await cvUrl(resample(im,Math.max(1,Math.round(iw*k)),Math.max(1,Math.round(ih*k))));if(u){made.push(u);el.src=u;await ldImg(u)}continue}
+    const cs=getComputedStyle(el),m=/^url\(["']?((?:blob|data):[^"')]+)["']?\)$/.exec(cs.backgroundImage);if(!m||cs.backgroundRepeat.split(',')[0].trim()!=='no-repeat'&&!/cover|contain/.test(cs.backgroundSize))continue;
+    const W=el.clientWidth,H=el.clientHeight;if(!W||!H)continue;const im=await ldImg(m[1]);if(!im)continue;const iw=im.naturalWidth,ih=im.naturalHeight,[dw,dh]=bgSize(cs,W,H,iw,ih);const tw=Math.round(dw*scale),th=Math.round(dh*scale);if(tw>=iw*.9||tw<1||th<1)continue;
+    const u=await cvUrl(resample(im,tw,th));if(!u)continue;made.push(u);await ldImg(u);el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize=`${dw}px ${dh}px`}
+  return()=>made.forEach(u=>URL.revokeObjectURL(u))}
 async function capture(html,parts,only){const box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;z-index:-1;pointer-events:none';box.innerHTML=html;const cl=box.firstChild;prune(cl);
   /* pair part only: drop the character columns and bottom row, keep the title and the shared middle */
   if(only==='pair'){cl.querySelectorAll('.cu,.tail').forEach(e=>e.remove());cl.querySelectorAll('.grid').forEach(g=>{if(!g.children.length)g.remove();else{g.style.display='flex';g.style.justifyContent='center'}});cl.querySelectorAll('.band2').forEach(b=>{b.style.marginTop='0';b.style.borderTop='0'})}document.body.appendChild(box);await artReady();layoutFix(cl);placeStickers(cl,1);if(S.ex.bg==='clear'&&S.ex.fmt!=='jpg')cl.style.background='transparent';
   try{const W=cl.offsetWidth,H=cl.offsetHeight;const cap=/iP(hone|ad|od)/.test(navigator.userAgent)?16e6:60e6;let scale=+S.ex.scale||2;if(W*H*scale*scale>cap)scale=Math.sqrt(cap/(W*H));
-    const cv=await html2canvas(cl,{scale,backgroundColor:null,logging:false,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(W,innerWidth),windowHeight:Math.max(H,innerHeight)});
+    const drop=await hiRes(cl,scale);let cv;try{cv=await html2canvas(cl,{scale,backgroundColor:null,logging:false,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.max(W,innerWidth),windowHeight:Math.max(H,innerHeight)})}finally{drop()}
     const jpg=S.ex.fmt==='jpg',reduced=scale<(+S.ex.scale||2);const toB=c=>new Promise(r=>c.toBlob(r,jpg?'image/jpeg':S.ex.fmt==='webp'?'image/webp':'image/png',.95));
     if(parts>1){const ys=cutsOf(cl,parts),k=cv.height/H,blobs=[];for(let j=0;j<ys.length-1;j++){const y0=Math.round(ys[j]*k),y1=Math.min(cv.height,Math.round(ys[j+1]*k));const c=document.createElement('canvas');c.width=cv.width;c.height=Math.max(1,y1-y0);c.getContext('2d').drawImage(cv,0,y0,cv.width,y1-y0,0,0,cv.width,y1-y0);const bl=await toB(c);if(!bl)throw 0;blobs.push(bl)}return{blobs,reduced}}
     const blob=await toB(cv);if(!blob)throw 0;return{blob,reduced}}finally{box.remove()}}
@@ -2717,7 +2733,7 @@ function toText(){const L=[];const t=x=>String(x||'').trim();if(t(S.title))L.pus
     const cl=c.colors.filter(o=>!o.def).map(o=>{const m=cmode(o);return`${t(o.k)||'색'} ${okHex(o.v)}${m!=='solid'&&o.v2?(m==='grad'?' → ':' + ')+okHex(o.v2):''}${o.eye&&o.eye!=='o'?' ('+EYES.find(e=>e[0]===o.eye)[1]+')':''}${o.eye&&(o.hl||'o')!=='o'?' ('+HLS.find(e=>e[0]===o.hl)[1]+')':''}`});if(cl.length)L.push('컬러: '+cl.join(', '));
     if(t(c.must))L.push('필수: '+t(c.must));{const bp=(c.body&&c.body.pts)||[];if(c.body&&bodyNote(c.body))L.push(bodyNote(c.body));if(bp.length)L.push('흉터·점: '+bp.map(bodyLine).join(' / '))}{const fl=(c.faces||[]).map(f=>t(f.l)).filter(Boolean);const ex=[fl.length?fl.join(', '):'',t(c.expr)].filter(Boolean).join(' / ');if(ex)L.push('표정: '+ex)}
     c.blocks.forEach(b=>{if(b.type==='memo'){if(t(b.text))L.push(`[${t(b.title)||'메모'}]`,t(b.text))}else{const it=b.items.filter(x=>t(x));if(it.length)L.push(`[${t(b.title)||BTITLE[b.type]}]`,...it.map(x=>'- '+t(x)))}});
-    const A=accOf(c),et=[earText(A),t(c.ear)].filter(Boolean).join(' · '),ht=[handText(A),t(c.hand)].filter(Boolean).join(' · ');const eh=[et&&'귀: '+et,ht&&'손: '+ht].filter(Boolean);if(eh.length)L.push(eh.join(' / '));
+    const A=accOf(c),et=[earText(A),t(c.ear)].filter(Boolean).join(' · '),ht=[handText(A),t(c.hand)].filter(Boolean).join(' · ');const H=S.hide||{},eh=[!H.ear&&et&&'귀: '+et,!H.hand&&ht&&'손: '+ht].filter(Boolean);if(eh.length)L.push(eh.join(' / '));
     (c.outfits||[]).forEach(o=>{const cl=o.colors.map(x=>`${t(x.k)||'색'} ${okHex(x.v)}`);const ln=[t(o.note),cl.length?'컬러: '+cl.join(', '):''].filter(Boolean);if(t(o.name)||ln.length)L.push(`[의상: ${t(o.name)||'이름 없음'}] `+ln.join(' / '))});
     c.images.forEach(s=>{const ms=(s.marks||[]).filter(m=>t(m.text));if(s.img&&ms.length)L.push(`[${ROLES[s.role]} 표시] `+ms.map((m,k)=>`${k+1}) ${t(m.text)}`).join(' / '))});
     (c.outfits||[]).forEach(o=>o.images.forEach(s=>{const ms=(s.marks||[]).filter(m=>t(m.text));if(s.img&&ms.length)L.push(`[${t(o.name)||'의상'} 그림 표시] `+ms.map((m,k)=>`${k+1}) ${t(m.text)}`).join(' / '))}));
