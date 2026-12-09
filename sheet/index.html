@@ -822,6 +822,18 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 .sh .cols2.auto .detw>.det>figure{flex:1 1 220px;max-width:100%;margin:0}
 .sh .tail:not(.inmid)>.tgrp>:is(.detw,.bodyb,.figs){flex:none;width:420px;max-width:45%}
 .sh .tail:not(.inmid)>.tgrp .detw>.det{display:flex!important;flex-wrap:wrap;gap:14px}.sh .tail:not(.inmid)>.tgrp .detw>.det>figure{flex:1 1 200px;margin:0}
+.sh .bodyb>.bbh{display:flex!important;flex-wrap:wrap;align-items:baseline;column-gap:14px;row-gap:2px}
+.sh .bodyb>.bbh>.bbt{font:inherit;color:inherit;margin-right:auto}
+.sh .cu.mr .bodyb>.bbh{flex-direction:row-reverse}.sh .cu.mr .bodyb>.bbh>.bbt{margin-right:0;margin-left:auto}
+.sh .bodyb>.bbh>.bn{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;font-size:18px;font-weight:700;color:var(--sink);margin:0;letter-spacing:0}
+.sh .bodyb>.bbh>.bn small{font-size:14px;font-weight:700;color:var(--ssub)}
+.sh .mfill .bodyb>.bbh{justify-content:center}.sh .mfill .bodyb>.bbh>.bbt{margin:0}
+/* the name, spec bar and tags read as one header block; sections below keep the column's even gap */
+.sh :is(.cu.p,.cu.w>.R)>.hd+.stl{margin-top:-12px!important}
+.sh :is(.cu.p,.cu.w>.R)>:is(.hd,.stl)+.tags{margin-top:-16px!important}
+/* every section heading: same height, same rule under it, same gap to its content */
+.sh :is(.must,.kvl,.detw)>b,.sh .blk>h4,.sh .bodyb>.bbh{line-height:40px!important;padding:0 0 6px!important;border-bottom:1.5px solid var(--sline)!important;margin-top:0!important;box-sizing:content-box;min-height:40px}
+.sh .bodyb>.bbh{align-items:center!important;margin-bottom:8px!important}.sh .bodyb>.bbh>*{line-height:40px}
 </style>
 </head>
 <body>
@@ -1355,7 +1367,7 @@ function parts(c,i,edit,kind){const p=`chars.${i}`;const H=S.hide||{};const h=he
   const A=accOf(c),ink=CT.v.ssub,bg=CT.v.box;
   {const B=bodyOf(c),has=B.pts.length||bodyNote(B);const small=edit?`<div class="bodyc" data-opt data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 표시">${bodySVG(c,CT.v.sink,bg)}<span class="eht eo">흉터 · 점 · 결손 위치<br>눌러서 표시</span><button class="eo bhide" data-act="bodyHide" title="흉터·점 칸 숨기기">숨기기</button></div>`:'';
     P.body=has||kind==='n'?'':small;
-    P.bodyB=has?`<div class="bodyb" data-opt data-keep data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 고치기"><div class="bbh">흉터 · 특이사항${bodyNote(B)?`<span>${esc(bodyNote(B))}</span>`:''}</div><div class="bbw">${bodySVG(c,CT.v.sink,bg,{call:1,sw:1})}${B.pts.length?`<ol class="bleg">${B.pts.map((pt,k)=>`<li><i style="background:${sck(pt.k)[2]}">${k+1}</i><b>${esc(sck(pt.k)[1])}</b>${tx(pt.n)?` <span>${esc(pt.n)}</span>`:''}</li>`).join('')}</ol>`:''}</div></div>`:(kind==='n'?small:'')}
+    P.bodyB=has?`<div class="bodyb" data-opt data-keep data-accp="body" data-i="${i}" title="눌러서 흉터·점 위치 고치기"><div class="bbh"><b class="bbt">흉터 · 특이사항</b>${bodyNoteH(B)}</div><div class="bbw">${bodySVG(c,CT.v.sink,bg,{call:1,sw:1})}${B.pts.length?`<ol class="bleg">${B.pts.map((pt,k)=>`<li><i style="background:${sck(pt.k)[2]}">${k+1}</i><b>${esc(sck(pt.k)[1])}</b>${tx(pt.n)?` <span>${esc(pt.n)}</span>`:''}</li>`).join('')}</ol>`:''}</div></div>`:(kind==='n'?small:'')}
   P.eh=`<div class="eh" data-opt><div data-opt data-keep data-accp="ear" data-i="${i}" title="눌러서 귀 꾸미기">${earSVG(A,ink,bg)}<span class="eht">${esc(earText(A)||'피어싱 없음')}</span>${ed(p+'.ear',c.ear,'귀 메모','span','ml')}</div><div data-opt data-keep data-accp="hand" data-i="${i}" title="눌러서 손 꾸미기">${handSVG(A,ink,bg)}<span class="eht">${esc(handText(A)||'액세서리 없음')}</span>${ed(p+'.hand',c.hand,'손 메모','span','ml')}</div></div>`;
   const CL=c.colors.map((o,j)=>({o,j})).filter(x=>edit||!x.o.def);const hasD=edit||CL.some(x=>tx(x.o.d));
   P.colors=!CL.length?'':hasD?`<div class="ctab">${CL.map(({o,j})=>`<div class="crw"><div class="chip ${o.def?'def':''}" data-color="${p}.colors.${j}.v" style="background:${swBg(o)};color:${swInk(o)}" ${o.def?'title="색 미지정 · 지정하지 않으면 결과 이미지에서 제외됩니다"':''}>${ed(`${p}.colors.${j}.k`,o.k,'라벨')}</div>${eyeIco(o,44)}${ed(`${p}.colors.${j}.d`,o.d,'부위 설명 (비우면 색칩만)','span','d')}${edit?`<span class="eo cmv">${j>0?`<button data-act="move" data-p="${p}.colors" data-k="${j}" data-d="-1" title="위로">▲</button>`:''}${j<c.colors.length-1?`<button data-act="move" data-p="${p}.colors" data-k="${j}" data-d="1" title="아래로">▼</button>`:''}</span>${isEyeK(o.k)||o.eye?`<button class="eo ey" data-act="eyeGo" data-i="${i}" data-k="${j}" title="동공 모양 · 안광">👁</button>`:''}<button class="eo pk" data-act="pick" data-p="${p}.colors.${j}.v" title="그림에서 색 뽑기 (스포이드)"><svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M17 7l-9.5 9.5-3 1 1-3L15 5M4.5 19.5l2-2"/></svg></button><button class="eo x" data-act="del" data-p="${p}.colors" data-k="${j}" title="이 색 빼기">✕</button>`:''}</div>`).join('')}${edit?`<div class="eo"><button class="eo ad" data-act="pop" data-k="color" data-i="${i}">+ 색</button></div>`:''}</div>`
@@ -1468,7 +1480,7 @@ function stageOf(list,edit){if(list.length!==2||S.stage===false)return null;cons
   const pair=!H.pair?S.pairImgs.map((s,k)=>({s,k})).filter(o=>hasI(o.s)):[];
   const it=list.map(i=>{const c=S.chars[i];let f=c.images.findIndex(s=>s.role==='full'&&hasI(s));if(f<0&&edit&&!pair.length)f=c.images.findIndex(s=>s.role==='full'&&!s.img);return{i,c,f,d:c.images.findIndex(s=>s.role==='sd'&&hasI(s)),h:heightOf(c)}});
   const fulls=it.filter(o=>o.f>=0);if(!pair.length&&!fulls.length)return null;
-  const sds=it.filter(o=>o.d>=0&&IM[o.c.images[o.d].img].alpha);const mode=pair.length?'pair':'full';
+  const sds=S.lineup?[]:it.filter(o=>o.d>=0&&IM[o.c.images[o.d].img].alpha);const mode=pair.length?'pair':'full';
   const used=sds.map(o=>o.i+'.'+o.d);if(mode==='full')fulls.forEach(o=>used.push(o.i+'.'+o.f));
   return{mode,pair,it,fulls,sds,used}}
 function stageHtml(ST,list,edit,W){const mx=Math.max(0,...ST.it.map(o=>o.h||0));const by=o=>S.scaleH!==false&&o.h&&mx?o.h/mx:1;let H,inner;
@@ -1490,7 +1502,7 @@ function buildSheet(list,edit,forceLay){const n=list.length;const T=themeOf(list
   if(lay==='rows')body=`<div class="rows">${list.map(i=>unitW(S.chars[i],i,T,edit)).join('')}</div>${band(1240)}`;
   else if(lay==='mirror'){const h=Math.ceil(n/2);const two=n===2;BOT=two?[]:null;const U=two?unitP:unitN;let mtt='';const ST=two?stageOf(list,edit):null;const SW=760;if(ST)ST.used.forEach(u=>LUSED.add(u));
     if(two){const TL=[...tx(S.title)].length;mtt=`<div class="mtt" data-opt style="--tfs:${TL<=8?72:TL<=12?60:TL<=16?48:40}px">${ed('title',S.title,'페어 이름','div','sh-title tf')}${ed('kw',S.kw,'#키워드 #키워드','div','sh-kw')}${workHtml(edit)}</div>`;top='';foot=`<div class="sh-foot" data-opt>${ed('note',S.note,'안내 문구','div','sh-note ml')}${ed('credit',S.credit,'크레딧 · 날짜','div')}</div>`}
-    body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list,ST?SW:400)}${ST?'':lineupHtml(list,300)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
+    body=`<div class="grid">${list.slice(0,h).map(i=>U(S.chars[i],i,T,edit)).join('')}<div class="mid${ST?' wide':''}" data-opt>${mtt}${ST?stageHtml(ST,list,edit,SW)+(ST.mode==='full'?pairHtml():'')+`<div class="strel${ST.mode==='pair'?' ov':''}" data-opt>${relsHtml(list,edit,SW-120)}</div>`:pairHtml()+relsHtml(list,edit,390)}${storyHtml()}${hcmpHtml(list,ST?SW:400)}${lineupHtml(list,ST?340:300)}</div>${list.slice(h).map(i=>U(S.chars[i],i,T,edit,two)).join('')}</div>${botHtml()}`;BOT=null}
   else{const per=Math.max(1,Math.min(n,+S.perRow||4)),cw=400,gw=per*cw+(per-1)*56;body=`<div class="grid wrap" style="width:${gw}px;grid-template-columns:repeat(${per},${cw}px)">${list.map(i=>unitN(S.chars[i],i,T,edit)).join('')}</div>${band(per>=3?Math.max(1240,gw):Math.max(gw,900))}`}
   const stk=forceLay||n!==S.chars.length?'':stickersHtml(edit);
   return`<div class="sh ${edit?'edit':''}" id="sheet" style="${esc(vars)}">${top}${body}${foot}${stk}</div>`}
@@ -1911,6 +1923,7 @@ function bodySVG(c,ink,bg,o={}){const B=bodyOf(c),t=B.t==='m'?'m':'f',w=o.sw==nu
   return`<svg class="bodys big${one}" viewBox="-70 0 ${bk?350:240} ${Math.ceil(H)}" ${o.w?`width="${bk?o.w:Math.round(o.w*240/350)}"`:''}><defs>${defs}</defs><g id="${id}f">${figs}</g>${nums}${out}</svg>`}
 const BUILD=['저체중','슬렌더','평범함','근육형','과체중','비만'],BUST=['없음','굴곡 적음','평범함','부피 있음','큼','과장됨'];
 const bodyNote=B=>[B.build&&'체형 '+B.build,B.bust&&'가슴 '+B.bust].filter(Boolean).join(' · ');
+const bodyNoteH=B=>[B.build&&['체형',B.build],B.bust&&['가슴',B.bust]].filter(Boolean).map(([k,v])=>`<span class="bn"><small>${k}</small>${esc(v)}</span>`).join('');
 const bodyLine=(pt,k)=>`${k+1}. ${sck(pt.k)[1]}${pt.v==='b'?'(뒤)':'(앞)'}${tx(pt.n)?' '+pt.n.trim():''}`;
 const STATOPT={'성별':['남성','여성','남','여','논바이너리','무성','불명','비공개'],'체격':['마른','보통','근육질','다부진','통통','장신','단신']};
 const AGEU=[['세','세'],['살','살'],['','붙이지 않기']];
@@ -1956,7 +1969,7 @@ function renderLayers(){const H=S.hide||{};const has=r=>S.chars.some(c=>c.images
   <div class="lbar"><button data-act="addChar" title="인물 추가">+ 추가</button>${cur>=0?`<button data-act="dupChar" data-i="${cur}" title="이 인물 복제">복제</button><button data-act="moveChar" data-i="${cur}" data-d="-1" title="앞으로" aria-label="앞으로">▲</button><button data-act="moveChar" data-i="${cur}" data-d="1" title="뒤로" aria-label="뒤로">▼</button>${n>1?`<button class="danger" data-act="delChar" data-i="${cur}" title="이 인물 삭제">삭제</button>`:''}`:''}</div>
   <div class="lgh">이미지 칸 <small>모든 인물</small></div><div class="lyg">${Object.entries(ROLES).map(([r,l])=>row(has(r),'roleTog',`data-v="${r}"`,l)).join('')}</div>
   <div class="lgh">보여줄 항목</div><div class="lyg">${SECT.map(([k,l])=>row(!H[k],'hideTog',`data-v="${k}"`,l)).join('')}</div>
-  ${n>1?`<div class="lgh">함께 보여줄 것</div><div class="lyg">${row(S.pairImgs.length>0&&!H.pair,'pairTog','','페어 그림')}${row(!H.rels,'hideTog','data-v="rels"','관계 화살표')}${row(!H.hcmp,'hideTog','data-v="hcmp"','키 비교')}${row(!H.story,'hideTog','data-v="story"','서사')}${n===2?row(S.stage!==false,'stageTog','','가운데 크게 보기'):''}${row(!!S.lineup,'lineTog','','SD 라인업')}</div>`:''}
+  ${n>1?`<div class="lgh">함께 보여줄 것</div><div class="lyg">${row(S.pairImgs.length>0&&!H.pair,'pairTog','','페어 그림')}${row(!H.rels,'hideTog','data-v="rels"','관계 화살표')}${row(!H.hcmp,'hideTog','data-v="hcmp"','키 비교')}${row(!H.story,'hideTog','data-v="story"','서사')}${n===2?row(S.stage!==false,'stageTog','','가운데 크게 보기'):''}${row(!!S.lineup,'lineTog','','SD 라인업',n===2&&S.stage!==false?'켜면 가운데 아래에 모음 · 끄면 그림 위에':'')}</div>`:''}
   <p class="hint" style="padding:8px 10px">숨긴 항목의 내용은 삭제되지 않습니다.</p>`}
 function outPanel(c,i){const p=`chars.${i}`,OU=c.outfits||[];
   return`<section><h3>의상 <small style="font-weight:500;color:var(--sub)">${OU.length?OU.length+'벌':'기본 외에 더 있으면'}</small></h3>${OU.map((o,k)=>{const q=`${p}.outfits.${k}`;return`<div class="ocard"><div class="ocard-h"><input class="in" data-p="${q}.name" value="${esc(o.name)}" placeholder="의상 이름 (예: 사복)"><button class="x" data-act="move" data-p="${p}.outfits" data-k="${k}" data-d="-1" title="위로">↑</button><button class="x" data-act="move" data-p="${p}.outfits" data-k="${k}" data-d="1" title="아래로">↓</button><button class="x danger" data-act="del" data-p="${p}.outfits" data-k="${k}" title="이 의상 빼기">✕</button></div>
