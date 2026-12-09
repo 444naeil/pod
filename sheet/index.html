@@ -865,6 +865,15 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 #ptitle{display:flex;align-items:center}#ptitle .pth{margin-left:auto;font:inherit;font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--sub);cursor:pointer;white-space:nowrap}#ptitle .pth:hover{color:var(--ink);border-color:var(--acc,#3d7bfd)}
 .tb.add.lib .bd .i{width:15px;height:15px}
 @media (max-width:700px){.bkc{grid-template-columns:1fr}.slg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#newm .plh{flex-wrap:wrap;gap:6px}#newm .plh .dseg{margin-left:0}}
+.sl .ck{position:absolute;left:12px;top:12px;z-index:2;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0006;color:#fff;font:800 12px/20px sans-serif;padding:0;cursor:pointer;box-shadow:0 1px 4px #0006}.sl .ck.on{background:var(--acc,#3d7bfd);border-color:var(--acc,#3d7bfd)}.sl.pick{border-color:var(--acc,#3d7bfd)}
+#newm .foot button[disabled]{opacity:.45;cursor:default}
+
+.modal .plh::before{display:none}
+/* empty-slot prompts stay readable when the sheet is zoomed out */
+.sh .ph{container-type:size;overflow:hidden}.sh .ph>span{font-size:min(calc(15px*var(--iz,1)),15cqw);line-height:1.2}.sh .ph>small{font-size:min(calc(11px*var(--iz,1)),7.5cqw);line-height:1.3}
+@media (max-width:860px){.cmdbar .hide-m:has(.mdocs){display:flex!important}.cmdbar .hide-m:has(.mdocs)>.tb2:not(.mdocs){display:none}}
+@media (max-width:480px){#saveLbl{display:none}}
+#newm .foot .fh.warn{color:#f0b44c}#ptitle .pth.in{color:var(--acc,#3d7bfd);border-color:color-mix(in srgb,var(--acc,#3d7bfd) 45%,transparent)}
 </style>
 </head>
 <body>
@@ -905,7 +914,7 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
   <div class="cmdbar">
     <div class="grp hide-m">
       <button class="tb2" data-act="newOpen" title="새로 만들기 (틀 고르기)"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg><span class="lbl">새로</span></button>
-      <button class="tb2" data-act="docs" title="내 자료 · 저장해 둔 자료와 인물 보관함"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span class="lbl">내 자료</span></button>
+      <button class="tb2 mdocs" data-act="docs" title="내 자료 · 저장해 둔 자료와 인물 보관함"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span class="lbl">내 자료</span></button>
       <button class="tb2" data-act="saveJSON" title="작업 파일로 내려받기 (Ctrl+S) · 이 브라우저에는 자동 저장됩니다"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span class="lbl">파일 저장</span></button>
     </div>
     <div class="grp">
@@ -1241,16 +1250,24 @@ async function verUse(k,asCopy){const L=(await DB.get('ver:'+DID))||[];const v=L
 async function chrList(){let ks=[];try{ks=(await DB.keys()).filter(k=>typeof k==='string'&&k.startsWith('chr:'))}catch(e){}const L=[];for(const k of ks){try{const m=await DB.get(k);if(m&&m.c)L.push(m)}catch(e){}}return L.sort((a,b)=>b.u-a.u)}
 async function chrSave(i){const c=S.chars[i];if(!c)return toast('왼쪽에서 인물을 먼저 고르세요');const cc=JSON.parse(JSON.stringify(c)),im={};charImgIds(cc).forEach(q=>{const{src,w,h,alpha,a,ar}=IM[q];im[q]={src,w,h,alpha};if(a)im[q].a=a;if(ar)im[q].ar=ar});
   const key='chr:'+c.id;let had=null;try{had=await DB.get(key)}catch(e){}
-  try{await DB.set(key,{id:c.id,u:Date.now(),from:tx(S.title)||'',c:cc,IM:im,main:mainImg(c)});toast(had?`보관함의 '${c.name||c.label}'을(를) 지금 모습으로 바꿨습니다`:`'${c.name||c.label}'을(를) 인물 보관함에 넣었습니다 · 다른 자료에서 꺼내 쓸 수 있어요`)}catch(e){toast('보관함에 넣지 못했습니다')}}
+  try{CHIDS.add(c.id);await DB.set(key,{id:c.id,u:Date.now(),from:tx(S.title)||'',c:cc,IM:im,main:mainImg(c)});if(tab===i)renderPanel();toast(had?`보관함의 '${c.name||c.label}'을(를) 지금 모습으로 바꿨습니다`:`'${c.name||c.label}'을(를) 인물 보관함에 넣었습니다 · 다른 자료에서 꺼내 쓸 수 있어요`)}catch(e){toast('보관함에 넣지 못했습니다')}}
 async function chrPut(id){let r=null;try{r=await DB.get('chr:'+id)}catch(e){}if(!r||!r.c)return toast('보관함에서 찾을 수 없습니다');const n=S.chars.length;if(n>=LAB.length)return toast('인물은 '+LAB.length+'명까지 넣을 수 있습니다');
   const c=JSON.parse(JSON.stringify(r.c));if(S.chars.some(x=>x.id===c.id))c.id=uid();c.label=LAB[n];if(S.chars.some(x=>okHex(x.theme)===okHex(c.theme)))c.theme=PAL.find(p=>!S.chars.some(x=>okHex(x.theme)===p))||c.theme;(c.images||[]).forEach(s=>s.id=uid());(c.blocks||[]).forEach(x=>x.id=uid());(c.outfits||[]).forEach(o=>{o.id=uid();(o.images||[]).forEach(s=>s.id=uid())});
-  Object.assign(IM,cleanIM(r.IM));S.chars.push(c);try{S=sanitize(S)}catch(e){S.chars.pop();return toast('넣을 수 없는 인물입니다')}tab=S.chars.length-1;$('#newm').hidden=true;renderAll();commit();toast(`'${c.name||c.label}'을(를) 이 자료에 넣었습니다`)}
+  Object.assign(IM,cleanIM(r.IM));S.chars.push(c);try{S=sanitize(S)}catch(e){S.chars.pop();return toast('넣을 수 없는 인물입니다')}tab=S.chars.length-1;$('#newm').hidden=true;renderAll();commit();toast(`'${c.name||c.label}'을(를) 이 자료에 넣었습니다 · Ctrl+Z로 취소`)}
+const CHSEL=new Set(),CHIDS=new Set();(async()=>{try{(await DB.keys()).forEach(k=>{if(typeof k==='string'&&k.startsWith('chr:'))CHIDS.add(k.slice(4))});if(tab!=='doc')renderPanel()}catch(e){}})();
+const josa=w=>{const c=String(w).trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와'};
+async function chrNew(){const ids=[...CHSEL];if(!ids.length)return toast('새 자료에 넣을 인물을 먼저 고르세요');const D=newDoc(0),im={};
+  for(const id of ids){let r=null;try{r=await DB.get('chr:'+id)}catch(e){}if(!r||!r.c||D.chars.length>=LAB.length)continue;const c=JSON.parse(JSON.stringify(r.c)),n=D.chars.length;
+    c.label=LAB[n];if(D.chars.some(x=>okHex(x.theme)===okHex(c.theme)))c.theme=PAL.find(p=>!D.chars.some(x=>okHex(x.theme)===p))||c.theme;if(D.chars.some(x=>x.id===c.id))c.id=uid();D.chars.push(c);Object.assign(im,cleanIM(r.IM))}
+  if(!D.chars.length)return toast('고른 인물을 찾을 수 없습니다');const nm=D.chars.map(c=>c.name||c.label);D.title=nm.length===2?nm[0]+josa(nm[0])+' '+nm[1]:nm.join(' · ');
+  let sv;try{sv=sanitize(D)}catch(e){return toast('새 자료를 만들지 못했습니다')}const id=uid();await DB.set('doc:'+id,{S:sv,IM:im,FONTS:{}});await DB.set('meta:'+id,{id,t:sv.title,n:sv.chars.length,u:Date.now()});
+  CHSEL.clear();window.open(location.pathname+location.search+'#d='+id,'_blank');toast(`'${sv.title}' 자료를 새 탭에 만들었습니다`);renderDocs('docs')}
 /* whole-browser backup */
 const BKRE=/^(?:(?:doc|meta|ver|vim|chr):[\w-]+|tpl)$/;
 async function bkOut(){if(!noSave)await saveNow();const items={};let ks=[];try{ks=await DB.keys()}catch(e){}for(const k of ks)if(typeof k==='string'&&BKRE.test(k)){try{items[k]=await DB.get(k)}catch(e){}}
   const D=new Date(),ymd=`${D.getFullYear()}${String(D.getMonth()+1).padStart(2,'0')}${String(D.getDate()).padStart(2,'0')}`;
   const nd=Object.keys(items).filter(k=>k.startsWith('doc:')).length,nc=Object.keys(items).filter(k=>k.startsWith('chr:')).length;
-  if(await download(`꼬투리_전체백업_${ymd}.json`,new Blob([JSON.stringify({app:'commission-sheet-backup',v:1,at:Date.now(),items})],{type:'application/json'})))toast(`자료 ${nd}개 · 인물 ${nc}명을 백업 파일로 저장했습니다`)}
+  if(await download(`꼬투리_전체백업_${ymd}.json`,new Blob([JSON.stringify({app:'commission-sheet-backup',v:1,at:Date.now(),items})],{type:'application/json'}))){try{localStorage.setItem('cs-bk',String(Date.now()))}catch(e){}toast(`자료 ${nd}개 · 인물 ${nc}명을 백업 파일로 저장했습니다`)}}
 async function bkIn(d){const it=d&&d.items;if(!it||typeof it!=='object')return toast('백업 파일이 아닙니다');const open=await whoOpen();let nd=0,nc=0,skip=0;
   for(const k in it){if(!BKRE.test(k)||!k.startsWith('doc:'))continue;const id=k.slice(4),v=it[k];if(!v||!v.S||!Array.isArray(v.S.chars))continue;
     const bm=it['meta:'+id]||{id,t:'',n:v.S.chars.length,u:d.at||Date.now()};let lm=null;try{lm=await DB.get('meta:'+id)}catch(e){}
@@ -1669,11 +1686,13 @@ async function renderDocs(t){if(typeof t==='string')DTAB=t;if(!noSave)await save
     body=`${ms.length>4?`<input class="in dq" id="dq" placeholder="제목으로 찾기" value="${esc(DQ)}">`:''}<div class="slg">${q?'':`<button class="sl new" data-act="docNewTab"><span class="st"><b>＋</b></span><span class="sn">새 자료</span><small>새 탭에서 시작</small></button>`}${L.map(m=>{const cur=m.id===DID,ot=open.has(m.id);
       return`<div class="sl${cur?' cur':''}"><button class="st" data-act="${cur?'modalClose':ot?'docTab':'docOpen'}" data-v="${m.id}" title="${cur?'지금 이 탭의 자료':'열기'}">${m.th?`<img src="${m.th}" alt="">`:`<span class="nt">${esc((m.t||'?').slice(0,2))}</span>`}</button><button class="pin${m.pin?' on':''}" data-act="docPin" data-v="${m.id}" title="${m.pin?'고정 풀기':'맨 앞에 고정'}">★</button>
       <span class="sn" title="${esc(m.t||'')}">${esc(m.t||'제목 없는 자료')}</span><small>${m.n}명 · ${ago(m.u)}${cur?' · <em>지금 이 탭</em>':ot?' · <em>다른 탭에서 열림</em>':''}</small><span class="sa">${cur?'':`<button data-act="docTab" data-v="${m.id}">새 탭</button>`}<button data-act="docDup" data-v="${m.id}">복제</button>${cur||ot?'':`<button class="danger" data-act="docDel" data-v="${m.id}">삭제</button>`}</span></div>`}).join('')}</div>${q&&!L.length?'<p class="hint">찾는 자료가 없습니다.</p>':''}`;
-    foot=`<small class="fh">고친 내용은 자동 저장됩니다 · 다른 브라우저로 옮길 땐 <b>백업</b></small>`}
+    let lb=0;try{lb=+localStorage.getItem('cs-bk')||0}catch(e){}const old=ms.length>=2&&Date.now()-lb>14*864e5;
+    foot=old?`<small class="fh warn">${lb?`마지막 백업 ${ago(lb)}`:'아직 백업한 적이 없습니다'} · 브라우저 기록을 지우면 자료가 사라질 수 있어요</small><button data-act="docsTab" data-v="bk">백업하러 가기</button>`:`<small class="fh">고친 내용은 자동 저장됩니다${lb?` · 마지막 백업 ${ago(lb)}`:''}</small>`}
   else if(DTAB==='chr'){const L=await chrList();const cur=tab!=='doc'&&S.chars[tab];
     body=`<div class="chs"><span>지금 자료의 인물을 보관함에 넣기</span><div class="row">${S.chars.map((c,i)=>{const th=okHex(c.theme);return`<button data-act="chrSave" data-i="${i}" class="${cur&&i===tab?'on':''}"><i style="background:${th};color:${onColor(th)}">${esc(c.label)}</i>${esc(c.name||'이름 없음')}</button>`}).join('')}</div></div>
-    <div class="slg chg">${L.map(r=>{const c=r.c,th=okHex(c.theme||'#888888'),im=r.IM&&r.main&&r.IM[r.main];return`<div class="sl"><button class="st" data-act="chrPut" data-v="${r.id}" title="이 자료에 넣기" style="background:${mix(th,'#ffffff',.75)}">${im&&okImg(im.src)?`<img src="${im.src}" alt="">`:`<span class="nt" style="color:${th}">${esc((c.name||c.label||'?').slice(0,2))}</span>`}</button>
-      <span class="sn"><i class="cb" style="background:${th}"></i>${esc(c.name||'이름 없음')}</span><small>${esc(r.from||'')}${r.from?' · ':''}${ago(r.u)}</small><span class="sa"><button class="pri" data-act="chrPut" data-v="${r.id}">이 자료에 넣기</button><button class="danger" data-act="chrDel" data-v="${r.id}">삭제</button></span></div>`}).join('')}</div>${L.length?'':'<p class="hint">아직 보관한 인물이 없습니다. 위에서 인물을 눌러 넣어 두면, 어느 자료에서든 그림·컬러·설정 그대로 꺼내 쓸 수 있어요.</p>'}`}
+    <div class="slg chg">${L.map(r=>{const c=r.c,th=okHex(c.theme||'#888888'),im=r.IM&&r.main&&r.IM[r.main];const on=CHSEL.has(r.id);return`<div class="sl${on?' pick':''}"><button class="ck${on?' on':''}" data-act="chrPick" data-v="${r.id}" title="새 자료에 넣을 인물로 고르기">${on?[...CHSEL].indexOf(r.id)+1:''}</button><button class="st" data-act="chrPut" data-v="${r.id}" title="이 자료에 넣기" style="background:${mix(th,'#ffffff',.75)}">${im&&okImg(im.src)?`<img src="${im.src}" alt="">`:`<span class="nt" style="color:${th}">${esc((c.name||c.label||'?').slice(0,2))}</span>`}</button>
+      <span class="sn"><i class="cb" style="background:${th}"></i>${esc(c.name||'이름 없음')}</span><small>${esc(r.from||'')}${r.from?' · ':''}${ago(r.u)}</small><span class="sa"><button class="pri" data-act="chrPut" data-v="${r.id}">이 자료에 넣기</button><button class="danger" data-act="chrDel" data-v="${r.id}">삭제</button></span></div>`}).join('')}</div>${L.length?`<p class="hint" style="margin:10px 0 0">카드 왼쪽 위 동그라미로 여러 명을 고르면, 그 인물들로 새 자료를 바로 만들 수 있어요.</p>`:'<p class="hint">아직 보관한 인물이 없습니다. 위에서 인물을 눌러 넣어 두면, 어느 자료에서든 그림·컬러·설정 그대로 꺼내 쓸 수 있어요.</p>'}`;
+    foot=L.length?`<button class="${CHSEL.size?'pri':''}" data-act="chrNew" ${CHSEL.size?'':'disabled'}>${CHSEL.size?`고른 ${CHSEL.size}명으로 새 자료 만들기`:'인물을 골라 새 자료 만들기'}</button>${CHSEL.size?'<button data-act="chrPickClear">고르기 취소</button>':''}`:''}
   else if(DTAB==='ver'){let L=[];try{L=(await DB.get('ver:'+DID))||[]}catch(e){}
     body=`<p class="hint" style="margin:0 0 10px">이 자료를 고치는 동안 20분마다 한 번씩 그때 모습을 남겨 둡니다 (최근 ${VER_MAX}개). 되돌린 뒤에도 Ctrl+Z로 취소할 수 있습니다.</p><div class="docl">${L.map((v,k)=>`<div class="dr"><div class="dti"><b>${whenOf(v.u)} <small style="opacity:.7;font-weight:400">${ago(v.u)}</small></b><small>${esc(v.t||'제목 없음')} · ${v.n}명${v.note?' · '+esc(v.note):''}</small></div><span class="da"><button data-act="verCopy" data-v="${k}">사본으로 열기</button><button class="pri" data-act="verUse" data-v="${k}">이 상태로 되돌리기</button></span></div>`).join('')||'<p class="hint">아직 남겨 둔 기록이 없습니다.</p>'}</div>`;
     foot=`<button data-act="verNow">지금 모습 기록해 두기</button>`}
@@ -2125,7 +2144,7 @@ function renderNew(n){const t=TPL.find(x=>x.id===newTpl);n=Math.max(1,Math.min(1
   <div><div class="sub" style="margin-top:0">시작 양식</div><div class="tpls"><button class="tpl ${t?'':'on'}" data-act="newTpl" data-v=""><b>기본</b><small>처음 그대로</small></button>${TPL.map(x=>`<div class="tplw"><button class="tpl ${newTpl===x.id?'on':''}" data-act="newTpl" data-v="${x.id}"><b>${esc(x.name)}</b><small>${x.n}명 · ${new Date(x.at).toLocaleDateString()}</small></button><button class="tx" data-act="tplDel" data-v="${x.id}" title="이 양식 지우기">✕</button></div>`).join('')}</div>${TPL.length?'':'<p class="hint" style="margin:6px 0 0">파일 메뉴의 \'내 양식으로 저장\'으로 저장한 양식을 여기서 선택할 수 있습니다.</p>'}</div>
   <div><div class="sub">인원</div><div class="stepper"><button data-act="newN" data-d="-1" aria-label="한 명 빼기">−</button><output id="qsNo">${n}명</output><button data-act="newN" data-d="1" aria-label="한 명 더하기">+</button><input type="hidden" id="qsN" value="${n}"></div>${t&&n>t.n?'<p class="hint" style="margin:6px 0 0">양식보다 인물이 많으면 추가 인물은 양식의 마지막 인물 구성을 따릅니다.</p>':''}</div>
   ${t?`<p class="note" style="margin:0">'${esc(t.name)}' 양식의 배경·배치·칸 구성으로 시작합니다.</p>`:`<div><div class="sub">처음에 둘 이미지 칸</div><div class="nchips">${Object.entries(ROLES).map(([r,l])=>`<label><input type="checkbox" id="qs-${r}" ${r==='main'||r==='sd'?'checked':''}>${l}</label>`).join('')}</div><p class="hint" style="margin-top:8px">이후 오른쪽 '자료 구성'에서 변경할 수 있습니다.</p></div>`}
-  <p class="note" style="margin:0">현재 자료가 초기화됩니다. 되돌리기(Ctrl+Z)로 복구할 수 있습니다.${t?'':' 배경·글꼴은 유지됩니다.'}</p></div><div class="foot"><button data-act="modalClose">취소</button><button class="pri" data-act="quick">새로 만들기</button></div>`}
+  <p class="note" style="margin:0">지금 자료는 <b>내 자료</b>에 그대로 남고, 이 탭에서 새 자료가 시작됩니다.${t?'':' 배경·글꼴은 지금 것을 이어 씁니다.'}</p></div><div class="foot"><button data-act="modalClose">취소</button><button class="pri" data-act="quick">새로 만들기</button></div>`}
 function charPanel(i){const c=S.chars[i],p=`chars.${i}`;const op=k=>OPEN.has(k)?'open':'';
   return`<section><div class="whorow"><input type="color" class="bigsw" data-p="${p}.theme" value="${okHex(c.theme)}" title="테마색" aria-label="테마색"><input class="in big" data-p="${p}.name" value="${esc(c.name)}" placeholder="캐릭터 이름" aria-label="이름"></div><div class="g2">${field(p+'.en','영문 이름',c.en,'English name')}${field(p+'.label','배지 글자',c.label,'A')}</div></section>
   <section><h3>이미지</h3>${imgGrid(p+'.images',c.images)}<p class="hint" style="margin:8px 0 0">끌어다 놓기 · <b>Ctrl+V</b> (자료의 칸 위에서 붙이면 그 칸에)</p></section>
@@ -2141,7 +2160,7 @@ function charPanel(i){const c=S.chars[i],p=`chars.${i}`;const op=k=>OPEN.has(k)?
   <div class="lsec"><h3>특징 블록</h3>${c.blocks.map((b,j)=>`<div class="bk"><div class="bkh"><span class="tag t-${b.type}">${BT[b.type]}</span><input class="in" data-p="${p}.blocks.${j}.title" value="${esc(b.title)}" placeholder="제목"><button class="x" data-act="move" data-p="${p}.blocks" data-k="${j}" data-d="-1" title="위로">↑</button><button class="x" data-act="move" data-p="${p}.blocks" data-k="${j}" data-d="1" title="아래로">↓</button><button class="x danger" data-act="del" data-p="${p}.blocks" data-k="${j}" title="빼기">✕</button></div>
   <textarea class="in" rows="${Math.max(3,(b.type==='memo'?b.text.split('\n'):b.items).length+1)}" ${b.type==='memo'?`data-p="${p}.blocks.${j}.text"`:`data-pl="${p}.blocks.${j}.items"`} placeholder="${b.type==='memo'?'자유롭게 메모':'한 줄에 하나씩'}">${esc(b.type==='memo'?b.text:b.items.join('\n'))}</textarea></div>`).join('')}
   <div class="presets">${Object.entries(BT).map(([t,l])=>`<button data-act="addBlock" data-i="${i}" data-v="${t}">+ ${l}</button>`).join('')}</div></div></details></section>`}
-function renderPanel(){if(tab!=='doc'&&!S.chars[tab])tab='doc';renderTabs();const y=pbody.scrollTop;const c=S.chars[tab];$('#ptitle').innerHTML=tab==='doc'?'<b>자료 전체 설정</b>':`<b>${esc(c.label)} · ${esc(c.name||'이름 없음')}</b>&nbsp;속성<button class="pth" data-act="chrSave" data-i="${tab}" title="이 인물을 보관함에 넣어 두고 다른 자료에서 꺼내 쓰기">보관함에 넣기</button>`;pbody.innerHTML=tab==='doc'?docPanel():charPanel(tab);pbody.scrollTop=y;renderLayers()}
+function renderPanel(){if(tab!=='doc'&&!S.chars[tab])tab='doc';renderTabs();const y=pbody.scrollTop;const c=S.chars[tab];$('#ptitle').innerHTML=tab==='doc'?'<b>자료 전체 설정</b>':`<b>${esc(c.label)} · ${esc(c.name||'이름 없음')}</b>&nbsp;속성${CHIDS.has(c.id)?`<button class="pth in" data-act="chrSave" data-i="${tab}" title="보관함에 있는 이 인물을 지금 모습으로 바꾸기">✓ 보관함 · 업데이트</button>`:`<button class="pth" data-act="chrSave" data-i="${tab}" title="이 인물을 보관함에 넣어 두고 다른 자료에서 꺼내 쓰기">보관함에 넣기</button>`}`;pbody.innerHTML=tab==='doc'?docPanel():charPanel(tab);pbody.scrollTop=y;renderLayers()}
 function renderEx(){const e=S.ex;$('#expop').innerHTML=`<div><div class="lb">형식</div>${segs('ex.fmt',[['png','PNG'],['jpg','JPG'],['webp','WEBP']],e.fmt)}</div>
   <div><div class="lb">배율</div>${segs('ex.scale',[[1,'1배'],[1.5,'1.5배'],[2,'2배'],[3,'3배'],[4,'4배']],e.scale)}</div>
   <div><div class="lb">범위</div>${segs('ex.range',[['all','한 장으로'],['each','인물별로'],['split','나눠서'],['one','지금 인물만'],...(S.chars.length>1?[['pair','페어 부분만']]:[])],e.range)}</div>
@@ -2216,7 +2235,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
     <li><div><b>자료 구성 설정</b><small>오른쪽 '자료 구성' 패널에서 표시할 이미지 칸과 항목을 선택합니다. 인물 추가와 순서 변경도 이 패널에서 할 수 있습니다.</small></div></li>
     <li><div><b>이미지 추가</b><small>빈 칸을 클릭하거나 파일을 끌어다 놓습니다. 복사한 이미지는 Ctrl+V로 붙여 넣을 수 있습니다. 추가한 이미지를 클릭하면 자르기·확대 창이 열리며, ✎ 버튼으로 동그라미·화살표 메모를 추가할 수 있습니다.</small></div></li>
     <li><div><b>내용 입력</b><small>텍스트를 클릭해 바로 수정합니다. + 버튼으로 프로필·색·블록을 추가하고, 항목에 마우스를 올리면 나타나는 ✕ 버튼으로 삭제합니다. 귀·손 그림을 클릭하면 모양을 선택할 수 있으며, 상단 '스티커'로 SD 등의 이미지를 원하는 위치에 배치할 수 있습니다.</small></div></li>
-    <li><div><b>이미지 저장</b><small>'결과' 보기(R)에서 저장될 모습을 확인한 뒤 오른쪽 위 '이미지 저장'을 누릅니다. 색을 지정하지 않은 '미정' 항목은 결과에서 제외됩니다.<br>작업 내용은 이 브라우저에 자동 저장됩니다. 브라우저 데이터를 삭제하면 자동 저장본도 함께 삭제되므로, 중요한 작업은 '저장'으로 작업 파일을 보관하세요. 작업 파일은 다른 기기에서도 열 수 있습니다.</small></div></li></ol></div>
+    <li><div><b>이미지 저장</b><small>'결과' 보기(R)에서 저장될 모습을 확인한 뒤 오른쪽 위 '이미지 저장'을 누릅니다. 색을 지정하지 않은 '미정' 항목은 결과에서 제외됩니다.<br></small></div></li><li><div><b>내 자료 · 인물 보관함</b><small>고친 내용은 이 브라우저에 자동 저장되고, 툴바의 '내 자료'에서 저장해 둔 자료를 언제든 다시 열 수 있습니다. 탭마다 다른 자료를 열어 둘 수 있고, 인물은 '보관함에 넣기'로 넣어 두면 다른 자료에서 꺼내 쓸 수 있습니다. 실수로 많이 지웠다면 '이전 기록'에서 되돌리세요.<br>브라우저 데이터를 지우면 저장본도 사라지니, 가끔 '백업'에서 전체 백업 파일을 받아 두세요.</small></div></li></ol></div>
     <div class="foot">${S.sample?'<button data-act="newOpen">빈 자료로 시작</button>':''}<button class="pri" data-act="modalClose">${S.sample?'예시로 시작':'닫기'}</button></div>`;$('#helpm').hidden=false;return}
   case'dupCur':if(tab==='doc')return toast('인물을 먼저 선택하세요');return act('dupChar',{dataset:{i:tab}});
   case'zoom1':zoom=1;closeMenus();fitZoom();return;
@@ -2248,8 +2267,10 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'docPin':{(async()=>{const m=await DB.get('meta:'+d.v);if(!m)return;m.pin=m.pin?0:1;await DB.set('meta:'+d.v,m);if(d.v===DID)META.pin=m.pin;else if(BC)BC.postMessage({k:'pin',id:d.v,v:m.pin,from:ME});renderDocs()})();return}
   case'chrSave':{chrSave(d.i!==undefined?+d.i:tab).then(()=>{if(!$('#newm').hidden&&DTAB==='chr')renderDocs()});return}
   case'chrPut':{chrPut(d.v);return}
-  case'chrDel':{if(!arm(b,'한 번 더 누르면 보관함에서 지웁니다'))return;DB.del('chr:'+d.v).then(()=>{toast('보관함에서 지웠습니다');renderDocs()});return}
+  case'chrDel':{if(!arm(b,'한 번 더 누르면 보관함에서 지웁니다'))return;CHSEL.delete(d.v);CHIDS.delete(d.v);DB.del('chr:'+d.v).then(()=>{if(tab!=='doc')renderPanel();toast('보관함에서 지웠습니다');renderDocs()});return}
   case'chrLib':{renderDocs('chr');return}
+  case'chrPick':{CHSEL.has(d.v)?CHSEL.delete(d.v):CHSEL.add(d.v);renderDocs();return}case'chrPickClear':{CHSEL.clear();renderDocs();return}
+  case'chrNew':{chrNew();return}
   case'verUse':{verUse(d.v,0);return}case'verCopy':{verUse(d.v,1);return}
   case'verNow':{verSnap(true,'직접 기록').then(()=>{toast('지금 모습을 기록해 두었습니다');renderDocs()});return}
   case'bkOut':{bkOut();return}
@@ -2325,7 +2346,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'saveImg':$('#expop').hidden=true;return saveImage();
   case'saveJSON':{const fu={};[S.font,S.tfont].forEach(f=>{if(FONTS[f])fu[f]=FONTS[f]});return download(fname('json'),JSON.stringify({app:'commission-sheet',v:2,S,IM:usedImgs(),FONTS:fu}))}
   case'loadJSON':$('#jsonIn').click();return;
-  case'coOpen':closeMenus();$('#com').hidden=false;coRender();return;
+  case'coOpen':closeMenus();$('#com').hidden=false;coRender();DB.get('pre-room').then(x=>{const h=!!(x&&x.S);if(h!==CO_PRE){CO_PRE=h;coRender()}}).catch(()=>{});return;
   case'coCreate':b.disabled=true;await coCreate();b.disabled=false;return;
   case'coJoin':{const v=($('#coIn')||{}).value;b.disabled=true;await coJoin(v);b.disabled=false;return}
   case'coLeave':coLeave();return;
@@ -2812,7 +2833,7 @@ async function coJoin(raw){const code=String(raw||'').toUpperCase().replace(/[^A
   const g=await CO.db.collection(`rooms/${code}/p`).limit(1).get().catch(()=>null);if(!g||g.empty)return toast('초대 코드에 해당하는 자료가 없습니다');
   commit();try{await DB.set('pre-room',{S,IM:usedImgs(),FONTS})}catch(e){}CO.code=code;CO.err='';coSub();coRender()}
 function coLeave(quiet){CO.who=[];if(CO.unsub)CO.unsub();CO.unsub=null;if(CO.p2)CO.fb.stop();try{localStorage.removeItem('cs-sent-'+CO.code)}catch(e){}if(CO.pres)CO.pres();CO.pres=null;CO.peers=0;CO.code='';CO.ready=false;CO.sent={};CO.rx={};try{localStorage.removeItem('cs-room')}catch(e){}coStat();if(!quiet)toast('공동 편집에서 나왔습니다 · 지금 자료는 이 브라우저에 남습니다');coRender()}
-async function coRestore(){let d=null;try{d=await DB.get('pre-room')}catch(e){}if(!d||!d.S)return toast('되돌릴 자료가 없습니다');FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));Object.assign(IM,cleanIM(d.IM));commit();fixTab();renderAll();toast('참여 전 자료로 돌아왔습니다');$('#com').hidden=true}
+let CO_PRE=false;async function coRestore(){let d=null;try{d=await DB.get('pre-room')}catch(e){}if(!d||!d.S)return toast('되돌릴 자료가 없습니다');FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));Object.assign(IM,cleanIM(d.IM));commit();fixTab();renderAll();toast('참여 전 자료로 돌아왔습니다');$('#com').hidden=true}
 function coStat(){const b=$('#coBtn');if(b){b.classList.toggle('on',!!CO.code);const dt=b.querySelector('.cod');if(dt){dt.className='cod'+(CO.code?(CO.err||!CO.ready?' warn':' ok'):'')}b.title=CO.code?(CO.err||(CO.ready?'함께 편집 중':'연결 중…')):'초대 코드로 함께 편집';const l=b.querySelector('.lbl');if(l)l.textContent=CO.code?`함께 편집 · ${CO.code}${CO.peers>1?` · ${CO.peers}명`:''}`:'함께 편집'}if(!$('#com').hidden)coRender()}
 const coTabName=t=>t==='doc'?'전체 설정 보는 중':S.chars[t]?`${S.chars[t].label} ${S.chars[t].name||'이름 없음'} 편집 중`:'편집 중';
 function coRender(){const box=$('#com .box');if($('#com').hidden)return;const hh=t=>{const d=new Date(t);return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -2826,7 +2847,7 @@ function coRender(){const box=$('#com .box');if($('#com').hidden)return;const hh
    <button class="pri wide" data-act="coCreate" ${CO.wait?'disabled':''}>${CO.wait?'연결 중…':'지금 자료로 초대 코드 만들기'}</button>
    <div class="sub" style="margin-top:16px">코드로 참여</div><div class="cojoin"><input class="in" id="coIn" maxlength="12" placeholder="초대 코드 8자리" autocomplete="off" spellcheck="false"><button class="pri" data-act="coJoin" ${CO.jw?'disabled':''}>${CO.jw?'연결 중…':'참여'}</button></div>
    <p class="note" style="margin:12px 0 0">참여하면 지금 화면의 자료가 공동 자료로 바뀝니다. 바뀌기 전 자료는 보관되며, 나간 뒤 되돌릴 수 있습니다.<br>${!(window.claude&&claude.use)?'참여할 때는 코드를 만든 사람이 자료를 열어 두고 있어야 합니다. 코드를 아는 사람은 누구나 참여할 수 있으니 믿는 사람에게만 알려 주세요.':'함께 편집하는 사람은 이 페이지의 <b>편집자</b>여야 합니다 (공유 → 이메일로 초대 → 편집자).'}</p>`}</div>
-   <div class="foot">${CO.code?`<button data-act="coLeave">나가기</button>`:`<button data-act="coRestore">참여 전 자료로 되돌리기</button>`}<button class="pri" data-act="modalClose">닫기</button></div>`}
+   <div class="foot">${CO.code?`<button data-act="coLeave">나가기</button>`:CO_PRE?`<button data-act="coRestore">참여 전 자료로 되돌리기</button>`:''}<button class="pri" data-act="modalClose">닫기</button></div>`}
 async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!await coCaps())return;const b=$('#coBtn');if(b)b.hidden=false;let c='';
   let inv='';try{const u=new URL(location.href);inv=(u.searchParams.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(u.searchParams.has('join')){u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
   if(inv.length>=6){let cur='';try{cur=localStorage.getItem('cs-room')||''}catch(e){}if(cur!==inv){if(cur){try{localStorage.removeItem('cs-room')}catch(e){}}$('#com').hidden=false;coRender();const i=$('#coIn');if(i){i.value=inv;i.focus();i.closest('.cojoin').classList.add('hl')}toast('초대 링크로 열었습니다 · 참여를 누르면 함께 편집합니다');return}}try{c=localStorage.getItem('cs-room')||''}catch(e){}if(!c||!/^[A-Z0-9]{6,12}$/.test(c)||!await coCaps())return;
