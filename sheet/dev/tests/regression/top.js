@@ -1,0 +1,20 @@
+const OUT=require('../lib/harness').out(); /* 테스트용 사본을 만들고 산출물 폴더를 받음 */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1500,height:1100}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+OUT+'/test.html');await p.waitForTimeout(900);
+await p.evaluate(()=>{const mk=(id,w,h,c)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle=c;g.fillRect(0,0,w,h);__T.IM[id]={id,src:cv.toDataURL(),w,h,alpha:false}};
+  mk('m1',600,1200,'#99a');mk('m2',600,1200,'#c9a');mk('pp',1000,1100,'#cbd');const S=__T.S;S.layout='mirror';
+  S.chars[0].images[0].img='m1';S.chars[1].images[0].img='m2';S.pairImgs=[__T.slotObj('main','pp')];__T.renderAll()});
+await p.waitForTimeout(800);
+const tops=()=>p.evaluate(()=>{const r=document.querySelector('#sheet');const k=r.getBoundingClientRect().width/r.offsetWidth;const t=e=>e?Math.round((e.getBoundingClientRect().top-r.getBoundingClientRect().top)/k):null;
+  return {A:t(document.querySelector('#sheet .grid>.cu.p .imgs')),mid:t(document.querySelector('#sheet .grid>.mid>.stage,#sheet .grid>.mid>.pimg')),B:t(document.querySelectorAll('#sheet .grid>.cu.p .imgs')[1])}});
+console.log('edit',await tops());
+await p.evaluate(()=>__T.act('view',{dataset:{v:'clean'}}));await p.waitForTimeout(600);console.log('clean',await tops());
+await p.locator('#sheet .grid').first().screenshot({path:'top.png'});
+await p.evaluate(()=>__T.act('view',{dataset:{v:'edit'}}));await p.waitForTimeout(400);
+await p.getByText('한이안',{exact:true}).first().click();await p.waitForTimeout(300);
+await p.locator('.ehc').first().screenshot({path:'eyecard.png'});
+await p.click('.ehcard[data-act=eyeGo]');await p.waitForTimeout(500);
+console.log('flash row visible',await p.evaluate(()=>{const r=document.querySelector('.crow.flash');if(!r)return false;const b=r.getBoundingClientRect();return b.top>0&&b.bottom<innerHeight&&!!r.querySelector('.eyer select')}));
+await p.locator('.crow.flash').screenshot({path:'eyerow.png'}).catch(e=>console.log('row shot',e.message.slice(0,60)));
+console.log('errs',errs);await b.close()})();

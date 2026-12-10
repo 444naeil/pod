@@ -1,0 +1,7 @@
+const OUT=require('../lib/harness').out(); /* 테스트용 사본을 만들고 산출물 폴더를 받음 */
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const bad=[];
+for(const vw of [1400,390]){const p=await b.newPage({viewport:{width:vw,height:900}});p.on('pageerror',e=>bad.push('ERR '+e.message));await p.goto('file://'+OUT+'/test.html');await p.waitForTimeout(1300);
+for(const lay of ['auto','columns','rows','half','grid','solo'])for(const n of [3,6,9,12]){const o=await p.evaluate(([n,lay])=>{const S=__T.S;while(S.chars.length<n)__T.act('addChar',{dataset:{}});while(S.chars.length>n)S.chars.pop();S.chars.forEach((c,i)=>{c.name='긴이름캐릭터'+i;const h=c.stats.find(s=>s.k==='키');const v=(i%2?199.5:148)+i;if(h)h.v=v+'cm';else c.stats.push({k:'키',v:v+'cm'})});S.layout=lay;__T.renderAll();
+ return [...document.querySelectorAll('#sheet .hcmp svg')].map(sv=>{const T=[...sv.querySelectorAll('text')].map(t=>t.getBoundingClientRect());const R=sv.getBoundingClientRect();let c=0,out=0;for(let i=0;i<T.length;i++){if(T[i].left<R.left-1||T[i].right>R.right+1||T[i].top<R.top-1||T[i].bottom>R.bottom+1)out++;for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)c++}}return c+out})},[n,lay]);if(o.some(x=>x))bad.push(vw+' '+lay+' n'+n+' '+JSON.stringify(o))}await p.close()}
+console.log(bad.length?bad.join('\n'):'hcmp OK');await b.close()})();

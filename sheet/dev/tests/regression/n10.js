@@ -1,0 +1,24 @@
+const OUT=require('../lib/harness').out(); /* 테스트용 사본을 만들고 산출물 폴더를 받음 */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
+await p.goto('file://'+OUT+'/test.html');await p.waitForTimeout(800);
+const mk=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=600;c.height=800;const x=c.getContext('2d');x.fillStyle='#9ab';x.fillRect(0,0,600,800);return c.toDataURL('image/png').split(',')[1]});
+const paste=async sel=>{const sl=await p.$(sel);await sl.scrollIntoViewIfNeeded();const bb=await sl.boundingBox();await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);
+ await p.evaluate(b64=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const f=new File([u],'a.png',{type:'image/png'});const dt=new DataTransfer();dt.items.add(f);document.body.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))},mk);await p.waitForTimeout(700)};
+await paste('#sheet .slot[data-slot="chars.0.images.0"]');
+console.log('editor',await p.$eval('#imgm',e=>!e.hidden),'field',!!await p.$('#ieCr'));
+await p.click('#ieCr');await p.keyboard.type('@moonart');await p.keyboard.press('KeyR');await p.waitForTimeout(300);
+console.log('credit',await p.evaluate(()=>__T.S.chars[0].images[0].credit),'ratio untouched',await p.evaluate(()=>__T.S.chars[0].images[0].ratio));
+await p.keyboard.press('Escape');await p.waitForTimeout(300);
+await paste('#sheet .slot[data-slot="chars.1.images.0"]');await p.waitForTimeout(200);
+console.log('datalist',await p.$$eval('#ieCrL option',e=>e.map(o=>o.value)));
+await p.click('#ieCr');await p.keyboard.type('@moonar');await p.keyboard.press('Backspace');await p.keyboard.press('Backspace');await p.keyboard.type('art');
+await paste('#sheet .slot[data-slot="chars.1.images.1"]').catch(()=>{});
+await p.evaluate(()=>{const c=__T.S.chars[1].images[1];});
+console.log('B0',await p.evaluate(()=>__T.S.chars[1].images[0].credit));
+await p.click('#imgm [data-act=ieCrAll]');await p.waitForTimeout(300);
+console.log('all',await p.evaluate(()=>JSON.stringify(__T.S.chars.map(c=>c.images.map(s=>[!!s.img,s.credit])))));
+await p.keyboard.press('Escape');await p.waitForTimeout(300);
+console.log('sheet cr',await p.$$eval('#sheet .cr',e=>e.map(x=>x.textContent)));
+console.log('text',await p.evaluate(()=>toText().split('\n').filter(l=>/@moon/.test(l)).join(' || ')));
+await (await p.$('#sheet [data-ci="0"] .bodyc')).hover();await p.click('#sheet [data-ci="0"] .bhide');await p.waitForTimeout(300);console.log('hidden',await p.$$eval('#sheet .bodyc',e=>e.length),await p.evaluate(()=>__T.S.hide.body),'pop',await p.$eval('#spop',e=>!e.hidden));
+console.log(errs);await b.close()})();
