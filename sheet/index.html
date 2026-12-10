@@ -311,6 +311,8 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .sh-note{font-size:14px;color:var(--ssub);text-align:right;line-height:1.65;max-width:400px}
 .sh-foot{margin-top:48px;text-align:center;font-size:13px;color:var(--ssub)}
 .grid{display:flex;gap:56px;align-items:flex-start}
+/* the band under a pair (outfits etc.) must not widen the sheet: it takes the width the columns give it, and the columns stay centred */
+.sh>.grid{justify-content:center}.sh>.tail{width:0;min-width:100%;box-sizing:border-box}
 .grid.wrap{display:grid;column-gap:56px;row-gap:0;align-items:start;margin-bottom:-64px}
 .grid.wrap>.cu.n{display:grid;grid-row:span 14;grid-template-rows:subgrid;row-gap:0;align-content:start}
 .grid.wrap>.cu.n>*{margin-top:22px}.grid.wrap>.cu.n>:first-child{margin-top:0}
