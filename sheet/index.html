@@ -2791,6 +2791,7 @@ function p2Adapt(){const X={peer:null,host:false,hc:null,conns:new Set(),store:{
     else if(m.t==='del'&&KEY.test(m.k)){delete X.store[m.k];bc({t:'del',k:m.k},c);emit([]);ack(c,m)}
     else if(m.t==='img'&&okA(m.a)&&okImg(m.u)){X.imgs[m.a]=m.u;bc({t:'img',a:m.a,u:m.u},c);X.wait[m.a]&&X.wait[m.a](m.u);ack(c,m)}
     else if(m.t==='img?'&&okA(m.a)&&X.imgs[m.a])c.send({t:'img',a:m.a,u:X.imgs[m.a]});
+    else if(m.t==='all?')c.send({t:'all',store:X.store});
     else if(m.t==='me'&&okT(m.tab)){c._tab=m.tab;who()}
     else if(m.t==='bye'){X.conns.delete(c);try{c.close()}catch(e){}npush()}};
   const onCli=m=>{if(!m||typeof m!=='object')return;X.seen=Date.now();if(m.t==='bye'){lost(X.gen);return}if(m.t==='ack'){const f=X.acks[m.id];if(f){delete X.acks[m.id];f()}return}if(m.t==='all'&&m.store&&typeof m.store==='object'){X.store={};for(const k in m.store)if(KEY.test(k))X.store[k]=m.store[k];X.live=true;emit(Object.keys(X.store));if(X.ready){const r=X.ready;X.ready=null;r()}}
@@ -2816,6 +2817,12 @@ function p2Adapt(){const X={peer:null,host:false,hc:null,conns:new Set(),store:{
       p.on('error',e=>{if(up){if(e.type==='unavailable-id'&&g===X.gen){try{p.destroy()}catch(x){}lost(g)}return}if(e.type==='unavailable-id'){try{p.destroy()}catch(x){}if(mode==='create')rej('taken');else asClient()}else if(!up&&/network|server|socket|browser|webrtc/.test(e.type||''))rej('연결 서버에 닿지 못했습니다. 네트워크를 확인하세요')});
       p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})};
     mode==='join'?asClient():asHost()});
+  /* back from a locked phone or another app: links die silently there, so check at once and fetch the latest instead of waiting for the heartbeat */
+  const wake=()=>{if(document.hidden||!CO.code||!X.code)return;const g=X.gen;
+    if(X.host){if(X.peer&&X.peer.disconnected&&!X.peer.destroyed)try{X.peer.reconnect()}catch(e){}return}
+    const redo=()=>{if(g!==X.gen||!CO.code)return;X.live=true;try{X.hc&&X.hc.close()}catch(e){}lost(g)};
+    if(!X.live||!X.hc||!X.hc.open){if(X.live)redo();return}const t0=Date.now();try{X.hc.send({t:'all?'})}catch(e){return redo()}setTimeout(()=>{if(X.seen<t0)redo()},5000)};
+  document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});
   addEventListener('pagehide',()=>{if(!X.live)return;try{if(X.host)bc({t:'bye'});else if(X.hc&&X.hc.open)X.hc.send({t:'bye'})}catch(e){}});
   X.stop=()=>{X.gen++;clearInterval(X.hb);X.onWho&&X.onWho([],'');X.live=false;X.subs.clear();try{X.peer&&X.peer.destroy()}catch(e){}X.peer=null;X.hc=null;X.conns.clear();X.store={};X.imgs={};X.n=1};
   const send=m=>{if(X.host){bc(m);return Promise.resolve()}if(!X.live||!X.hc||!X.hc.open)return Promise.reject({code:'unavailable'});const id=uid();
@@ -2860,7 +2867,11 @@ function coOnSnap(sn){const first=!CO.ready;if(first&&sn.empty&&!sn.metadata.fro
   if(fresh){hist.length=0;fut.length=0}else{for(let i=0;i<hist.length;i++)hist[i]=fix(hist[i]);for(let i=0;i<fut.length;i++)fut[i]=fix(fut[i])}
   lastSnap=snap();fixTab();const pk=tab==='doc'?'base':'c'+tab;coDraw(fresh||touched.some(([k])=>k===pk||k==='base')?2:1);saveNow();if(sn.metadata&&!sn.metadata.fromCache){CO.ready=true;CO.last=Date.now()}coStat()}
 const coTyping=()=>{const a=document.activeElement;return a&&a!==document.body&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!a.closest('#com')};
-function coDraw(lv){if(coTyping()){const first=!CO.dlv;CO.dlv=Math.max(CO.dlv||0,lv);if(first)document.addEventListener('focusout',function f(){setTimeout(()=>{if(coTyping())return;document.removeEventListener('focusout',f);const l=CO.dlv;CO.dlv=0;coDraw(l)},0)});renderChrome();return}
+/* while someone types, their own box is left alone, but the sheet and every other box still show the partner's edits at once */
+function coLive(){const a=document.activeElement;if(!stage.contains(a))renderPreview();
+  document.querySelectorAll('#pbody [data-p],#pbody [data-pl]').forEach(e=>{if(e===a||!/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)||e.type==='checkbox'||e.type==='file')return;
+    const v=e.dataset.pl?getP(e.dataset.pl):getP(e.dataset.p);const t=Array.isArray(v)&&e.dataset.pl?v.join('\n'):typeof v==='string'||typeof v==='number'?String(v):null;if(t!=null&&e.value!==t)e.value=t})}
+function coDraw(lv){if(coTyping()){coLive();const first=!CO.dlv;CO.dlv=Math.max(CO.dlv||0,lv);if(first)document.addEventListener('focusout',function f(){setTimeout(()=>{if(coTyping())return;document.removeEventListener('focusout',f);const l=CO.dlv;CO.dlv=0;coDraw(l)},0)});renderChrome();return}
   if(lv>=2)renderAll();else{renderPreview();renderPop();renderChrome()}}
 const coKeep=()=>{try{if(CO.code)localStorage.setItem('cs-sent-'+CO.code,JSON.stringify(CO.sent))}catch(e){}};
 function coSub(){if(CO.unsub)CO.unsub();CO.ready=false;CO.rx={};const code=CO.code;try{CO.sent=Object.assign(JSON.parse(localStorage.getItem('cs-sent-'+code)||'{}'),CO.sent)}catch(e){}let tm=setTimeout(()=>{if(CO.code===code&&!CO.ready){CO.err='공동 작업 서버에 연결하지 못했습니다';coStat()}},10000);
