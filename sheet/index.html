@@ -236,6 +236,14 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .ocard{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--soft) 35%,transparent)}.ocard-h{display:flex;gap:4px;align-items:center}.ocard-h .in{flex:1;font-weight:700}
 .ocl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ocrow{display:flex;gap:4px;align-items:center}.ocrow .in{width:110px}.ocard .palrow{margin:0}
 .tpls{display:flex;flex-wrap:wrap;gap:6px}.tplw{position:relative}.tpl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;height:auto;padding:8px 12px;min-width:110px;text-align:left}.tpl small{font-size:11px;color:var(--sub);font-weight:500}.tpl.on{background:var(--sel);border-color:var(--acc)}
+#newm .box:has(.gal){width:min(980px,100%);display:flex;flex-direction:column;overflow:hidden}#newm .box:has(.gal)>.bb{overflow:auto;flex:1 1 auto;min-height:0}#newm .box:has(.gal)>.foot,#newm .box:has(.gal)>.plh{flex:none}.galbb{gap:14px}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.galc{display:flex;flex-direction:column;align-items:stretch;gap:2px;height:auto;padding:8px 8px 10px;text-align:left;border-radius:10px;white-space:normal}.galc b{font-size:14px;margin-top:6px}.galc small{font-size:11.5px;color:var(--sub);font-weight:500;line-height:1.35}
+.galc.on{background:var(--sel);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.galp{position:relative;height:170px;overflow:hidden;border-radius:6px;background:var(--hov);pointer-events:none}@media(max-width:700px),(max-height:760px){.galp{height:120px}}
+.galin{box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.galin{position:absolute;left:0;top:0;transform-origin:0 0}.galp .eo,.galp .hintph{display:none!important}
+.galopt{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start}.galopt .sub{margin-top:0}
 .tplw .tx{position:absolute;top:-7px;right:-7px;width:20px;height:20px;min-height:0;padding:0;border-radius:50%;font-size:10px;opacity:0}.tplw:hover .tx{opacity:1}
 .sh:not(.edit){overflow:hidden}.stk{position:absolute;z-index:6;transform-origin:50% 50%;line-height:0}.stk img{width:100%;height:auto;display:block;pointer-events:none;user-select:none}
 .sh.edit .stk{cursor:move}.sh.edit .stk:hover{outline:1.5px dashed rgba(61,127,230,.7);outline-offset:2px}.sh.edit .stk.on{outline:2px solid #3d7fe6;outline-offset:2px}
@@ -2181,12 +2189,31 @@ function fromTpl(t,k){const D=Object.assign(newDoc(k),JSON.parse(JSON.stringify(
     c.colors=b.colors.map((k,j)=>({k,v:gc[j%gc.length],v2:'',mode:'solid',dir:135,def:1}));
     c.blocks=b.blocks.map(x=>({id:uid(),type:x.type,title:x.title,items:Array(Math.max(1,x.n||1)).fill(''),text:''}));
     c.outfits=(b.outfits||[]).map(o=>({id:uid(),name:o.name,note:'',images:Array.from({length:Math.max(1,o.n)},()=>slotObj('full')),colors:o.colors.map(k=>({k,v:'#cccccc',v2:'',mode:'solid',dir:135}))}))});return D}
-function renderNew(n){const t=TPL.find(x=>x.id===newTpl);n=Math.max(1,Math.min(12,n||2));
-  $('#newm .box').innerHTML=`<div class="plh"><b>새로 만들기</b></div><div class="bb">
-  <div><div class="sub" style="margin-top:0">시작 양식</div><div class="tpls"><button class="tpl ${t?'':'on'}" data-act="newTpl" data-v=""><b>기본</b><small>처음 그대로</small></button>${TPL.map(x=>`<div class="tplw"><button class="tpl ${newTpl===x.id?'on':''}" data-act="newTpl" data-v="${x.id}"><b>${esc(x.name)}</b><small>${x.n}명 · ${new Date(x.at).toLocaleDateString()}</small></button><button class="tx" data-act="tplDel" data-v="${x.id}" title="이 양식 지우기">✕</button></div>`).join('')}</div>${TPL.length?'':'<p class="hint" style="margin:6px 0 0">파일 메뉴의 \'내 양식으로 저장\'으로 저장한 양식을 여기서 선택할 수 있습니다.</p>'}</div>
-  <div><div class="sub">인원</div><div class="stepper"><button data-act="newN" data-d="-1" aria-label="한 명 빼기">−</button><output id="qsNo">${n}명</output><button data-act="newN" data-d="1" aria-label="한 명 더하기">+</button><input type="hidden" id="qsN" value="${n}"></div>${t&&n>t.n?'<p class="hint" style="margin:6px 0 0">양식보다 인물이 많으면 추가 인물은 양식의 마지막 인물 구성을 따릅니다.</p>':''}</div>
-  ${t?`<p class="note" style="margin:0">'${esc(t.name)}' 양식의 배경·배치·칸 구성으로 시작합니다.</p>`:`<div><div class="sub">처음에 둘 이미지 칸</div><div class="nchips">${Object.entries(ROLES).map(([r,l])=>`<label><input type="checkbox" id="qs-${r}" ${r==='main'||r==='sd'?'checked':''}>${l}</label>`).join('')}</div><p class="hint" style="margin-top:8px">이후 오른쪽 '자료 구성'에서 변경할 수 있습니다.</p></div>`}
-  <p class="note" style="margin:0">지금 자료는 <b>내 자료</b>에 그대로 남고, 이 탭에서 새 자료가 시작됩니다.${t?'':' 배경·글꼴은 지금 것을 이어 씁니다.'}</p></div><div class="foot"><button data-act="modalClose">취소</button><button class="pri" data-act="quick">새로 만들기</button></div>`}
+/* starter gallery: each starter is a recipe on top of newDoc; its card shows the real sheet, rendered small */
+const START=[
+  {id:'pair',name:'2인 페어',desc:'마주보기 · 관계 화살표 · 키 비교',n:2,roles:['main','sd']},
+  {id:'pairs',name:'2인 간단',desc:'두상 · 컬러 · 특징만',n:2,roles:['face'],hide:{ear:1,hand:1,body:1,expr:1,hcmp:1,story:1}},
+  {id:'pairf',name:'2인 전신',desc:'메인 · 두상 · 전신·의상',n:2,roles:['main','face','full']},
+  {id:'solo',name:'1인 상세',desc:'메인 · 두상 · 전신 · 디테일 컷',n:1,roles:['main','face','full','detail']},
+  {id:'solos',name:'1인 간단',desc:'메인 한 장 · 컬러 · 특징',n:1,roles:['main'],hide:{ear:1,hand:1,body:1,expr:1}},
+  {id:'group',name:'3인 이상',desc:'두상 · SD 라인업 · 관계',n:3,roles:['face','sd'],lineup:true,hide:{ear:1,hand:1,body:1}}];
+let newSt='pair',newSty=null,newFirst=false;const galCache={};
+function stDoc(st,k,sty){const D=Object.assign(newDoc(k,st.roles),{style:sty,font:S.font,tfont:S.tfont,sil:S.sil,ex:S.ex});if(st.hide)D.hide=Object.assign({},st.hide);if(st.lineup)D.lineup=true;return D}
+function galRender(){const S0=S;const cards=[...document.querySelectorAll('#newm .galp')];
+  try{cards.forEach(el=>{const st=START.find(x=>x.id===el.dataset.v);if(!st)return;const key=st.id+'|'+newSty+'|'+S0.font+'|'+S0.tfont;
+    if(!galCache[key]){S=sanitize(stDoc(st,st.n,newSty));galCache[key]=buildSheet(allIdx(),true).replace(/\sid="[^"]*"/g,'')}
+    S=sanitize(stDoc(st,st.n,newSty));el.innerHTML=`<div class="galin">${galCache[key]}</div>`;const sh=el.firstChild.firstElementChild;try{layoutFix(sh)}catch(e){}
+    const w=sh.offsetWidth||1,h=sh.offsetHeight||1,cw=el.clientWidth-12,ch=el.clientHeight-12,k=Math.min(cw/w,ch/h);el.firstChild.style.transform=`translate(${(el.clientWidth-w*k)/2}px,${(el.clientHeight-h*k)/2}px) scale(${k})`})}
+  finally{S=S0;try{buildSheet(allIdx(),view==='edit')}catch(e){}}}
+function renderNew(n){const t=TPL.find(x=>x.id===newTpl),st=START.find(x=>x.id===newSt)||START[0];if(!newSty)newSty=S.style||'clean';n=Math.max(1,Math.min(12,n||(t?t.n:st.n)));
+  $('#newm .box').innerHTML=`<div class="plh"><b>${newFirst?'어떤 자료를 만들까요?':'새로 만들기'}</b><small style="font-weight:500">양식을 고르고 그림·내용만 채우면 됩니다 · 칸과 항목은 나중에 바꿀 수 있습니다</small></div><div class="bb galbb">
+  <div class="gal">${START.map(x=>`<button class="galc ${!t&&newSt===x.id?'on':''}" data-act="newSt" data-v="${x.id}"><div class="galp" data-v="${x.id}"></div><b>${esc(x.name)}</b><small>${esc(x.desc)}</small></button>`).join('')}</div>
+  ${TPL.length?`<div><div class="sub" style="margin-top:0">내 양식</div><div class="tpls">${TPL.map(x=>`<div class="tplw"><button class="tpl ${newTpl===x.id?'on':''}" data-act="newTpl" data-v="${x.id}"><b>${esc(x.name)}</b><small>${x.n}명 · ${new Date(x.at).toLocaleDateString()}</small></button><button class="tx" data-act="tplDel" data-v="${x.id}" title="이 양식 지우기">✕</button></div>`).join('')}</div></div>`:''}
+  <div class="galopt"><div><div class="sub">인원</div><div class="stepper"><button data-act="newN" data-d="-1" aria-label="한 명 빼기">−</button><output id="qsNo">${n}명</output><button data-act="newN" data-d="1" aria-label="한 명 더하기">+</button><input type="hidden" id="qsN" value="${n}"></div></div>
+  ${t?`<p class="note" style="margin:0;align-self:flex-end">'${esc(t.name)}' 양식의 배경·배치·칸 구성으로 시작합니다.${n>t.n?' 추가 인물은 양식의 마지막 인물 구성을 따릅니다.':''}</p>`:`<div><div class="sub">배경</div><div class="seg">${STY.map(([v,l])=>`<button class="${newSty===v?'on':''}" data-act="newSty" data-v="${v}">${l}</button>`).join('')}</div></div>`}</div>
+  ${newFirst?'':'<p class="note" style="margin:0">지금 자료는 <b>내 자료</b>에 그대로 남고, 이 탭에서 새 자료가 시작됩니다.</p>'}</div>
+  <div class="foot">${newFirst&&S.sample?'<button data-act="modalClose">예시 자료 먼저 둘러보기</button>':'<button data-act="modalClose">취소</button>'}<span class="sp"></span><button class="pri" data-act="quick">이 양식으로 시작</button></div>`;
+  if(!t)requestAnimationFrame(galRender)}
 function charPanel(i){const c=S.chars[i],p=`chars.${i}`;const op=k=>OPEN.has(k)?'open':'';
   return`<section><div class="whorow"><input type="color" class="bigsw" data-p="${p}.theme" value="${okHex(c.theme)}" title="테마색" aria-label="테마색"><input class="in big" data-p="${p}.name" value="${esc(c.name)}" placeholder="캐릭터 이름" aria-label="이름"></div><div class="g2">${field(p+'.en','영문 이름',c.en,'English name')}${field(p+'.label','배지 글자',c.label,'A')}</div></section>
   <section><h3>이미지</h3>${imgGrid(p+'.images',c.images)}<p class="hint" style="margin:8px 0 0">끌어다 놓기 · <b>Ctrl+V</b> (자료의 칸 위에서 붙이면 그 칸에)</p></section>
@@ -2264,7 +2291,9 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'tcolReset':{const v=String(S.title||'');if(v)fmtApply('title',0,v.length,f=>{delete f.c;return f});break}
   case'pairTog':S.hide=S.hide||{};if(!S.pairImgs.length){S.pairImgs.push(slotObj('main'));S.hide.pair=false;toast('페어 그림 칸을 추가했습니다')}else S.hide.pair=!S.hide.pair;break;
   case'lineTog':S.lineup=!S.lineup;break;
-  case'newOpen':{$('#helpm').hidden=true;newTpl=null;renderNew(2);$('#newm').hidden=false;return}
+  case'newOpen':{$('#helpm').hidden=true;newTpl=null;newFirst=d.v==='first';newSty=null;$('#newm').hidden=false;renderNew();return}
+  case'newSt':{newSt=d.v;newTpl=null;const x=START.find(y=>y.id===d.v);renderNew(x?x.n:2);return}
+  case'newSty':newSty=d.v;renderNew(+$('#qsN').value);return;
   case'newTpl':{newTpl=d.v||null;const t=TPL.find(x=>x.id===newTpl);renderNew(t?t.n:+$('#qsN').value||2);return}
   case'tplDel':{if(!arm(b,'✕?'))return;TPL=TPL.filter(x=>x.id!==d.v);if(newTpl===d.v)newTpl=null;tplStore();renderNew(+$('#qsN').value||2);toast('양식을 삭제했습니다');return}
   case'tplSave':{$('#newm .box').innerHTML=`<div class="plh"><b>내 양식으로 저장</b></div><div class="bb"><label class="f"><span>양식 이름</span><input class="in" id="tplName" value="${esc(tx(S.title)?tx(S.title)+' 양식':'내 양식 '+(TPL.length+1))}" maxlength="30"></label>
@@ -2380,7 +2409,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
   case'dupChar':{if(n>=LAB.length)return toast('인물은 최대 '+LAB.length+'명까지 넣을 수 있습니다');const i=+d.i;const c=JSON.parse(JSON.stringify(S.chars[i]));c.id=uid();c.label=LAB[n]||String(n+1);c.theme=PAL[n%PAL.length];c.images.forEach(s=>s.id=uid());c.blocks.forEach(x=>x.id=uid());(c.outfits||[]).forEach(o=>{o.id=uid();o.images.forEach(s=>s.id=uid())});S.chars.splice(i+1,0,c);remapRels(x=>x>i?x+1:x);tab=i+1;break}
   case'delChar':{if(S.chars.length<=1)return toast('인물은 한 명 이상 있어야 합니다');if(!arm(b,'한 번 더 누르면 삭제'))return;imgSel={};const i=+d.i;S.chars.splice(i,1);remapRels(x=>x===i?-1:x>i?x-1:x);tab='doc';break}
   case'moveChar':{const i=+d.i,j=i+ +d.d;if(j<0||j>=n)return;imgSel={};[S.chars[i],S.chars[j]]=[S.chars[j],S.chars[i]];remapRels(x=>x===i?j:x===j?i:x);tab=j;break}
-  case'quick':{$('#newm').hidden=true;docFork();toast('새 자료를 만들었습니다');const k=Math.max(1,Math.min(12,+$('#qsN').value||2));const T0=TPL.find(x=>x.id===newTpl);if(T0){S=sanitize(fromTpl(T0,k));tab=0;resetSel();break}const roles=Object.keys(ROLES).filter(r=>$('#qs-'+r).checked);const keep={style:S.style,font:S.font,tfont:S.tfont,sil:S.sil,ex:S.ex};S=sanitize(Object.assign(newDoc(k,roles.length?roles:['main']),keep));tab=0;resetSel();break}
+  case'quick':{$('#newm').hidden=true;docFork();toast('새 자료를 만들었습니다');const k=Math.max(1,Math.min(12,+$('#qsN').value||2));const T0=TPL.find(x=>x.id===newTpl);if(T0){S=sanitize(fromTpl(T0,k));tab=0;resetSel();break}const st=START.find(x=>x.id===newSt)||START[0];S=sanitize(stDoc(st,k,newSty||S.style));tab=0;resetSel();break}
   case'fontUp':$('#fontIn').click();return;
   case'delFont':{delete FONTS[d.v];if(S.font===d.v)S.font='Pretendard';if(S.tfont===d.v)S.tfont='Pretendard';break}
   case'undo':return undo();
@@ -2767,7 +2796,7 @@ function afsQ(){if(!afs)return;clearTimeout(afsQ.t);afsQ.t=setTimeout(afsWrite,3
 addEventListener('beforeunload',e=>{if(afs&&afsQ.t){clearTimeout(afsQ.t);afsWrite()}});
 /* what changed lately: a dot on 도움말 until seen */
 const NEWS_V='2026-12-12';
-const NEWS=[['2026-12-12',['특징 블록에 <b>타임라인</b>(관계 연표·서사)과 <b>대사</b>(말풍선 모양) 추가 · 인물의 + 블록에서 고르세요','글자를 드래그하면 뜨는 꾸미기 막대에 <b>기울임</b> 추가 (Ctrl+I)','프로필 값(키 172cm, 나이 24세 등)을 클릭한 채 <b>↑ / ↓</b> 또는 휠로 숫자 바꾸기 · Shift를 누르면 10씩','스포이드: 크롬·엣지에서는 <b>화면 어디서든</b> 색을 고를 수 있습니다','파일 메뉴 → <b>파일에 자동 저장</b>: 작업 파일을 한 번 고르면 고칠 때마다 그 파일에 이어서 저장 (크롬·엣지 PC)']],
+const NEWS=[['2026-12-12',['<b>새로 만들기</b>가 시작 양식 갤러리로 바뀌었습니다 · 2인 페어·2인 간단·2인 전신·1인 상세·1인 간단·3인 이상을 실제 모양 미리보기로 보고 고르고, 배경(화이트·톤·다크)도 함께 고릅니다','특징 블록에 <b>타임라인</b>(관계 연표·서사)과 <b>대사</b>(말풍선 모양) 추가 · 인물의 + 블록에서 고르세요','글자를 드래그하면 뜨는 꾸미기 막대에 <b>기울임</b> 추가 (Ctrl+I)','프로필 값(키 172cm, 나이 24세 등)을 클릭한 채 <b>↑ / ↓</b> 또는 휠로 숫자 바꾸기 · Shift를 누르면 10씩','스포이드: 크롬·엣지에서는 <b>화면 어디서든</b> 색을 고를 수 있습니다','파일 메뉴 → <b>파일에 자동 저장</b>: 작업 파일을 한 번 고르면 고칠 때마다 그 파일에 이어서 저장 (크롬·엣지 PC)']],
   ['2026-12-10',['함께 편집: 상대 수정이 새로고침 없이 바로 보이고, 같은 인물을 동시에 고쳐도 칸 단위로 합쳐집니다','2명 자료에서 위쪽 세 칸이 왼쪽으로 쏠리던 문제 수정']],
   ['2026-12-09',['내 자료 카드 썸네일·저장 이미지 화질 개선','텍스트 복사에서 숨긴 귀·손 제외']]];
 function newsSeen(){try{return localStorage.getItem('cs-news')===NEWS_V}catch(e){return true}}
@@ -2995,7 +3024,7 @@ async function start(){try{afsShow();newsDot()}catch(e){}try{document.documentEl
   if(d&&d.S&&Array.isArray(d.S.chars)&&d.S.chars.length){try{FONTS=d.FONTS||{};S=sanitize(Object.assign(newDoc(0),d.S));IM=cleanIM(d.IM);for(const k in FONTS){try{await regFont(k,FONTS[k])}catch(e){}}}catch(e){noSave=1;bootErr(e);sample()}}else sample();
   try{TPL=(await DB.get('tpl'))||[]}catch(e){}
   if(!copied&&!fresh){try{const m=await DB.get('meta:'+DID);if(m){META.pin=m.pin?1:0;META.th=m.th||'';META.memo=m.memo||''}}catch(e){}await verLoad()}
-  lastSnap=snap();renderAll();if(copied){toast('이 자료는 다른 탭에서 열려 있어 복사본으로 열었습니다');save()}if(fresh)setTimeout(()=>act('newOpen',{dataset:{}}),300);try{coBoot()}catch(e){bootErr(e)}try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('help',{dataset:{}})}
+  lastSnap=snap();renderAll();if(copied){toast('이 자료는 다른 탭에서 열려 있어 복사본으로 열었습니다');save()}if(fresh)setTimeout(()=>act('newOpen',{dataset:{}}),300);try{coBoot()}catch(e){bootErr(e)}try{document.fonts.addEventListener('loadingdone',()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)});document.fonts.ready.then(()=>{layoutFix($('#sheet'));placeStickers($('#sheet'),curZ)})}catch(e){}let seen=1;try{seen=localStorage.getItem('cs-seen');localStorage.setItem('cs-seen','1')}catch(e){}if(!seen)act('newOpen',{dataset:{v:'first'}})}
 start();
 }
 </script>
