@@ -105,7 +105,7 @@ button,.dt,#zv{white-space:nowrap}
 .status button:hover{background:var(--hov);border-color:var(--line)}
 .status input[type=range]{width:130px;accent-color:var(--acc)}
 .status .sp{flex:1}#svst{margin-right:12px;opacity:.8}#svst.bad{color:#ff8a84;opacity:1;font-weight:700}.status .afst{min-height:0;height:auto;padding:2px 8px;margin-right:10px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font-size:12px;opacity:.85}.status .afst.bad{color:#ff8a84;opacity:1}
-.mb0.dot{position:relative}.mb0.dot::after{content:"";position:absolute;right:2px;top:5px;width:6px;height:6px;border-radius:50%;background:#e5484d}
+.mb0.nwdot{position:relative}.mb0.nwdot::after{content:"";position:absolute;right:2px;top:5px;width:6px;height:6px;border-radius:50%;background:#e5484d}
 .news .sub{margin:12px 0 6px;font-weight:800}.news .sub:first-child{margin-top:0}.news ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.5}@media(max-width:860px){#svst{display:none}}
 #zv{width:44px;text-align:right;font-variant-numeric:tabular-nums}
 body.drop #scroller{outline:3px dashed var(--acc);outline-offset:-6px}
@@ -2771,7 +2771,7 @@ const NEWS=[['2026-12-12',['특징 블록에 <b>타임라인</b>(관계 연표·
   ['2026-12-10',['함께 편집: 상대 수정이 새로고침 없이 바로 보이고, 같은 인물을 동시에 고쳐도 칸 단위로 합쳐집니다','2명 자료에서 위쪽 세 칸이 왼쪽으로 쏠리던 문제 수정']],
   ['2026-12-09',['내 자료 카드 썸네일·저장 이미지 화질 개선','텍스트 복사에서 숨긴 귀·손 제외']]];
 function newsSeen(){try{return localStorage.getItem('cs-news')===NEWS_V}catch(e){return true}}
-function newsDot(){const b=document.querySelector('.menus .mm:last-child .mb0');if(b)b.classList.toggle('dot',!newsSeen())}
+function newsDot(){const b=document.querySelector('.menus .mm:last-child .mb0');if(b)b.classList.toggle('nwdot',!newsSeen())}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 
 function toText(){const L=[];const t=x=>String(x||'').trim();if(t(S.title))L.push(`[${t(S.title)}]`);if(t(S.kw))L.push(t(S.kw));if(t(S.note))L.push(t(S.note).replace(/\n/g,' '));
