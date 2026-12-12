@@ -1,7 +1,7 @@
 const OUT=require('../lib/harness').out(); /* 테스트용 사본을 만들고 산출물 폴더를 받음 */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));
 let dl=0;p.on('download',async d=>{await d.saveAs(OUT+'/n11_out.png');dl=1});
-await p.goto('file://'+OUT+'/test.html');await p.waitForTimeout(800);
+await p.goto('file://'+OUT+'/test.html');await p.waitForTimeout(800);await p.evaluate(()=>{if(document.body.classList.contains('rpoff'))document.querySelector('#rpTog').click()});await p.waitForTimeout(300);/* 자료 구성 패널은 좁은 화면에서 접힌 채 시작 */
 await p.screenshot({path:'n11_hdr.png',clip:{x:0,y:0,width:400,height:36}});
 // pair toggle
 await p.click('#tabs [data-act=tab][data-a="doc"]').catch(()=>{});await p.waitForTimeout(300);

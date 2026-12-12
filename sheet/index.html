@@ -311,7 +311,7 @@ body.zen main{grid-template-columns:minmax(0,1fr)!important}body.zen #tabs,body.
 .sh .ce{outline:none}
 .sh .ml{white-space:pre-line}
 .sh.edit .ce:empty:not(:focus)::before{content:attr(data-ph);opacity:.38}.sh.edit .ce:empty:focus{min-height:1.2em}
-.sh.edit .ce:empty{display:inline-block;min-width:2em}
+.sh.edit .ce:empty{display:inline-block;min-width:2em}.sh.edit .ce:empty:not(:focus){text-shadow:none!important}
 .sh.edit .ce:hover{background:rgba(127,127,127,.13);border-radius:5px}
 .sh.edit .slot.has{cursor:grab}
 .sh.edit .slot:not(.has),.sh.edit .chip,.sh.edit .dot{cursor:pointer}
@@ -859,7 +859,8 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
 .sh .bodyb>.bbh{align-items:center!important;margin-bottom:8px!important}.sh .bodyb>.bbh>*{line-height:40px}
 /* one font across the sheet: only the pair title keeps its own title font */
 .sh .tf:not(.sh-title){font-family:var(--bf)}
-.dtabs .dt{cursor:pointer}.dtb{background:none;border:0;color:var(--sub,#aaa);font:inherit;font-size:13px;padding:0 10px;cursor:pointer;border-radius:6px 6px 0 0}.dtb:hover{color:var(--ink,#fff);background:#ffffff12}.dtb.dtl{margin-left:auto;margin-right:6px}
+.dtabs .dt{cursor:pointer}.dtb{background:none;border:0;color:var(--sub,#aaa);font:inherit;font-size:13px;padding:0 10px;cursor:pointer;border-radius:6px 6px 0 0}.dtb:hover{color:var(--ink,#fff);background:#ffffff12}.dtb.dtl{margin-left:auto;margin-right:2px}.dtb.rptog{display:flex;align-items:center;gap:5px;margin-right:6px}.rptog svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}.rptog.on{color:var(--ink,#fff);background:var(--sel)}
+@media(min-width:861px){body.rpoff main{grid-template-columns:58px 340px minmax(0,1fr)}body.rpoff #rpane{display:none}}@media(min-width:861px) and (max-width:1180px){body.rpoff main{grid-template-columns:54px 300px minmax(0,1fr)}}@media(max-width:860px){.dtb.rptog{display:none}}
 .docl{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:6px;min-width:min(560px,86vw)}
 .docl .dr{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px}.docl .dr.cur{border-color:var(--acc,#3d7bfd)}
 .docl .dti{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.docl .dti b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.docl .dti small{opacity:.7}.docl .dti em{font-style:normal;color:var(--acc,#3d7bfd);opacity:1}
@@ -934,7 +935,7 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
         <button data-act="tab" data-a="doc">자료 전체 설정 <kbd>0</kbd></button></div></div>
       <div class="mm"><button class="mb0" data-menu>표시(V)</button><div class="dd" hidden>
         <button data-act="view" data-v="edit">편집 보기 <kbd>R</kbd></button>
-        <button data-act="view" data-v="clean">결과 보기 (저장될 모습) <kbd>R</kbd></button><button data-act="zen">패널 숨기기 <kbd>Tab</kbd></button><hr>
+        <button data-act="view" data-v="clean">결과 보기 (저장될 모습) <kbd>R</kbd></button><button data-act="zen">패널 숨기기 <kbd>Tab</kbd></button><button data-act="rpTog">자료 구성 패널 보이기 / 숨기기</button><hr>
         <button data-act="zoom" data-v="+">확대 <kbd>Ctrl++</kbd></button>
         <button data-act="zoom" data-v="-">축소 <kbd>Ctrl+-</kbd></button>
         <button data-act="zoom" data-v="fit">화면에 맞춤 <kbd>Ctrl+0</kbd></button><button data-act="zoom1">실제 크기 <kbd>Shift+0</kbd></button><hr>
@@ -969,7 +970,7 @@ body.rzing,body.rzing *{cursor:nwse-resize!important;user-select:none}
     <nav id="tabs" aria-label="인물"></nav>
     <aside id="panel"><div class="plh" id="ptitle"></div><div id="pbody"></div></aside>
     <section id="view" aria-label="자료">
-      <div class="dtabs"><div class="dt" id="dtab" data-act="docs" title="내 자료 목록"></div><button class="dtb" data-act="docNewTab" title="새 탭에서 새 자료 만들기">＋</button><button class="dtb dtl" data-act="docs" title="이 브라우저에 저장된 자료 목록">내 자료 ▾</button></div>
+      <div class="dtabs"><div class="dt" id="dtab" data-act="docs" title="내 자료 목록"></div><button class="dtb" data-act="docNewTab" title="새 탭에서 새 자료 만들기">＋</button><button class="dtb dtl" data-act="docs" title="이 브라우저에 저장된 자료 목록">내 자료 ▾</button><button class="dtb rptog" id="rpTog" data-act="rpTog" title="오른쪽 자료 구성 패널 (인물 순서 · 이미지 칸 · 보여줄 항목)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>자료 구성</button></div>
       <div id="scroller"><div id="wrap"><div id="stage"></div></div></div>
       <div class="status">
         <button data-act="zoom" data-v="-" aria-label="축소">−</button><input type="range" id="zr" min="15" max="200" step="1" aria-label="배율"><button data-act="zoom" data-v="+" aria-label="확대">+</button><span id="zv">100%</span><button data-act="zoom" data-v="fit">맞춤</button>
@@ -1406,7 +1407,7 @@ function drawArt(cv){const t=tst(),text=tx(S.title);if(!ART[t.art]||!text)return
   if(Y.gloss){glyphs.forEach(g=>{const t0=g.y+oy-g.asc;const gg=c.createLinearGradient(0,t0,0,t0+g.asc*.5);gg.addColorStop(0,'rgba(255,255,255,.6)');gg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gg;c.fillRect(g.x+ox-g.w,t0-2,g.w*2,g.asc*.5)})}
   c.globalCompositeOperation='source-over';put(o);
   if(Y.gli){const[o2,c2]=layer();c2.setTransform(1,0,0,1,0,0);c2.drawImage(cv,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);for(let i=0,yy=0;yy<cv.height;i++){const hh=Math.max(4,Math.round(cv.height*(.05+artRand(i)*.1))),dx=artRand(i+7)<.35?Math.round((artRand(i+3)-.5)*F*.22*k):0;x.drawImage(o2,0,yy,cv.width,hh,dx,yy,cv.width,hh);yy+=hh}x.restore()}}
-function tStyle(){const t=tst(),fx=TFX[t.fx]?t.fx:'line',oc=okHex(t.oc||'#ffffff'),sc=okHex(t.sc||'#3a3550'),sh=[];
+function tStyle(){const t=tst(),fx=TFX[t.fx]?t.fx:'line',oc0=okHex(t.oc||'#ffffff'),oc=S.style==='dark'&&oc0.toLowerCase()==='#ffffff'?'#17171b':oc0,/* a white outline on a dark sheet rings light text in white: use the sheet colour */sc=okHex(t.sc||'#3a3550'),sh=[];
   const ring=(r,c,dy=0)=>{for(let k=0;k<16;k++){const a=k/16*Math.PI*2;sh.push(`${(r*Math.cos(a)).toFixed(3)}em ${(r*Math.sin(a)+dy).toFixed(3)}em 0 ${c}`)}};
   if(fx==='line')ring(.06,oc);else if(fx==='thick')ring(.11,oc);else if(fx==='pop'){ring(.08,oc);ring(.08,sc,.09)}else if(fx==='glow')sh.push(`0 0 .08em ${oc}`,`0 0 .22em ${oc}`,`0 0 .45em ${oc}`);
   const sz=num(t.sz,1,.6,1.8),ls=num(t.ls,0,-.1,.3),rot=num(t.rot,0,-12,12);
@@ -1717,6 +1718,8 @@ function prune(root){const rm=e=>{const p=e.parentElement;if(p&&p.matches('.grid
   root.querySelectorAll('.out').forEach(o=>{if(!o.querySelector('.slot.has,.dot')&&!tx((o.querySelector('.onote')||{}).textContent))o.remove()});root.querySelectorAll('.outs').forEach(o=>{if(!o.querySelector('.out'))rm(o)});
   root.querySelectorAll('.slot:not(.has)').forEach(e=>e.remove());
   root.querySelectorAll('.ce').forEach(c=>c.removeAttribute('contenteditable'));root.classList.remove('edit')}
+/* right panel: folded by default on narrower screens so the sheet gets the room; the choice is remembered */
+function rpSet(open,save){document.body.classList.toggle('rpoff',!open);const b=$('#rpTog');if(b){b.classList.toggle('on',open);b.setAttribute('aria-pressed',open)}if(save)try{localStorage.setItem('cs-rp',open?'1':'0')}catch(e){}if(save){setTimeout(()=>{fitZoom();navSync()},0)}}
 let curZ=1;function fitZoom(){const sh=$('#sheet');if(!sh)return;const W=sh.offsetWidth,H=sh.offsetHeight;const avail=Math.max(200,scroller.clientWidth-48);
   const z=zoom==='fit'?Math.min(1,avail/W):zoom;stage.style.transform=`scale(${z})`;stage.style.setProperty('--iz',Math.min(3,1/z).toFixed(3));wrap.style.width=W*z+'px';wrap.style.height=H*z+'px';$('#zv').textContent=Math.round(z*100)+'%';$('#zr').value=Math.round(z*100);$('#szv').textContent=`${W} × ${H}px`;curZ=z;layoutFix(sh);placeStickers(sh,z);renderExSize();navBox()}
 function navGeo(){const sh=$('#sheet'),nv=$('#nav');if(!sh||!nv.clientWidth)return null;const W=sh.offsetWidth,H=sh.offsetHeight;const k=Math.min(nv.clientWidth/W,nv.clientHeight/H);return{W,H,k,ox:(nv.clientWidth-W*k)/2,oy:(nv.clientHeight-H*k)/2}}
@@ -2310,6 +2313,7 @@ async function act(a,b){const d=b.dataset;const n=S.chars.length;
     <div class="foot">${S.sample?'<button data-act="newOpen">빈 자료로 시작</button>':''}<button class="pri" data-act="modalClose">${S.sample?'예시로 시작':'닫기'}</button></div>`;$('#helpm').hidden=false;return}
   case'dupCur':if(tab==='doc')return toast('인물을 먼저 선택하세요');return act('dupChar',{dataset:{i:tab}});
   case'zoom1':zoom=1;closeMenus();fitZoom();return;
+  case'rpTog':{rpSet(document.body.classList.contains('rpoff'),true);closeMenus();return}
   case'zen':document.body.classList.toggle('zen');closeMenus();setTimeout(fitZoom,0);return;
   case'imgEdit':{const sl=getP(d.p);if(!sl||!IM[sl.img])return;ie={p:d.p};pop=null;renderPop();$('#imgm').hidden=false;renderIE();return}
   case'ieCrAll':{const v=(getP(ie.p).credit||'').trim();if(!v){toast('출처를 입력하세요');return}let n=0;const go=x=>{if(!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(go);return}if('img' in x&&x.img&&IM[x.img]&&!(x.credit||'').trim()){x.credit=v;n++}Object.values(x).forEach(w=>typeof w==='object'&&go(w))};go(S.chars);go(S.pairImgs);commit();renderPreview();toast(n?`이미지 ${n}개에 출처를 적용했습니다`:'출처가 비어 있는 이미지가 없습니다');return}
@@ -2498,7 +2502,7 @@ function numNudge(t,d){const p=t.dataset.p,ov=t.innerText.replace(/\n$/,'');cons
   while(m=re.exec(ov)){const a=m.index,b=a+m[0].length,dist=cur<a?a-cur:cur>b?cur-b:0;if(!best||dist<best.dist)best={a,b,v:m[0],dist}}
   if(!best)return false;const dec=(best.v.split('.')[1]||'').length;const nv=(parseFloat(best.v)+d*(dec?Math.pow(10,-dec):1)).toFixed(dec);const out=ov.slice(0,best.a)+nv+ov.slice(best.b);
   setP(p,out);t.innerHTML=fmtHtml(out,(S.fmt||{})[fk(p)]);const end=best.a+nv.length;const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n,pos=0;while(n=w.nextNode()){const L=n.nodeValue.length;if(pos+L>=end){const r=document.createRange();r.setStart(n,end-pos);r.collapse(true);s.removeAllRanges();s.addRange(r);break}pos+=L}
-  pdirty=true;schedPrev();commitSoon();return true}
+  pdirty=true;commitSoon();return true}/* no redraw here: it would take the caret away mid-typing; leaving the text redraws (pdirty) */
 stage.addEventListener('keydown',e=>{if((e.key!=='ArrowUp'&&e.key!=='ArrowDown')||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;const t=e.target.closest&&e.target.closest('.sv-ce');if(!t)return;if(numNudge(t,(e.key==='ArrowUp'?1:-1)*(e.shiftKey?10:1)))e.preventDefault()});
 stage.addEventListener('wheel',e=>{const t=e.target.closest&&e.target.closest('.sv-ce');if(!t||document.activeElement!==t||e.ctrlKey)return;if(numNudge(t,(e.deltaY<0?1:-1)*(e.shiftKey?10:1)))e.preventDefault()},{passive:false});
 /* clicking an empty text on the sheet focuses it but can leave the caret where it last was (e.g. a closed dialog), so typing went nowhere: on the first key, put the caret inside */
@@ -2796,7 +2800,7 @@ function afsQ(){if(!afs)return;clearTimeout(afsQ.t);afsQ.t=setTimeout(afsWrite,3
 addEventListener('beforeunload',e=>{if(afs&&afsQ.t){clearTimeout(afsQ.t);afsWrite()}});
 /* what changed lately: a dot on 도움말 until seen */
 const NEWS_V='2026-12-12';
-const NEWS=[['2026-12-12',['<b>새로 만들기</b>가 시작 양식 갤러리로 바뀌었습니다 · 2인 페어·2인 간단·2인 전신·1인 상세·1인 간단·3인 이상을 실제 모양 미리보기로 보고 고르고, 배경(화이트·톤·다크)도 함께 고릅니다','특징 블록에 <b>타임라인</b>(관계 연표·서사)과 <b>대사</b>(말풍선 모양) 추가 · 인물의 + 블록에서 고르세요','글자를 드래그하면 뜨는 꾸미기 막대에 <b>기울임</b> 추가 (Ctrl+I)','프로필 값(키 172cm, 나이 24세 등)을 클릭한 채 <b>↑ / ↓</b> 또는 휠로 숫자 바꾸기 · Shift를 누르면 10씩','스포이드: 크롬·엣지에서는 <b>화면 어디서든</b> 색을 고를 수 있습니다','파일 메뉴 → <b>파일에 자동 저장</b>: 작업 파일을 한 번 고르면 고칠 때마다 그 파일에 이어서 저장 (크롬·엣지 PC)']],
+const NEWS=[['2026-12-12',['오른쪽 <b>자료 구성</b> 패널을 접고 펼 수 있습니다 (자료판 탭 줄 오른쪽 끝) · 화면이 1700px보다 좁으면 접힌 채 시작해 자료판이 더 크게 보입니다','다크 배경에서 제목 테두리가 흰색으로 번져 보이던 문제 수정','<b>새로 만들기</b>가 시작 양식 갤러리로 바뀌었습니다 · 2인 페어·2인 간단·2인 전신·1인 상세·1인 간단·3인 이상을 실제 모양 미리보기로 보고 고르고, 배경(화이트·톤·다크)도 함께 고릅니다','특징 블록에 <b>타임라인</b>(관계 연표·서사)과 <b>대사</b>(말풍선 모양) 추가 · 인물의 + 블록에서 고르세요','글자를 드래그하면 뜨는 꾸미기 막대에 <b>기울임</b> 추가 (Ctrl+I)','프로필 값(키 172cm, 나이 24세 등)을 클릭한 채 <b>↑ / ↓</b> 또는 휠로 숫자 바꾸기 · Shift를 누르면 10씩','스포이드: 크롬·엣지에서는 <b>화면 어디서든</b> 색을 고를 수 있습니다','파일 메뉴 → <b>파일에 자동 저장</b>: 작업 파일을 한 번 고르면 고칠 때마다 그 파일에 이어서 저장 (크롬·엣지 PC)']],
   ['2026-12-10',['함께 편집: 상대 수정이 새로고침 없이 바로 보이고, 같은 인물을 동시에 고쳐도 칸 단위로 합쳐집니다','2명 자료에서 위쪽 세 칸이 왼쪽으로 쏠리던 문제 수정']],
   ['2026-12-09',['내 자료 카드 썸네일·저장 이미지 화질 개선','텍스트 복사에서 숨긴 귀·손 제외']]];
 function newsSeen(){try{return localStorage.getItem('cs-news')===NEWS_V}catch(e){return true}}
@@ -3014,7 +3018,7 @@ async function coBoot(){const fbOnly=!(window.claude&&claude.use);if(!fbOnly&&!a
   let inv='';try{const u=new URL(location.href);inv=(u.searchParams.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(u.searchParams.has('join')){u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
   if(inv.length>=6){const cur=coRoomOf(DID);if(cur!==inv){$('#com').hidden=false;coRender();const i=$('#coIn');if(i){i.value=inv;i.focus();i.closest('.cojoin').classList.add('hl')}toast('초대 링크로 열었습니다 · 참여를 누르면 함께 편집합니다');return}}c=coRoomOf(DID);if(!c||!await coCaps())return;
   if(CO.p2){CO.code=c;CO.sent={};try{CO.sent=JSON.parse(localStorage.getItem('cs-sent-'+c)||'{}')}catch(e){}CO.err='다시 연결하는 중…';coStat();const go=()=>CO.fb.start(c,'auto').then(()=>{if(CO.code!==c)return;CO.err='';coSub()},e=>{if(CO.code!==c)return;CO.err=String(e)+' · 잠시 후 다시 시도합니다';coStat();setTimeout(go,10000)});go();return}CO.code=c;coSub()}
-async function start(){try{afsShow();newsDot()}catch(e){}try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null,fresh=0,copied=0;try{const h=(location.hash.match(/d=([\w-]+)/)||[])[1],wantNew=/^#new/.test(location.hash);
+async function start(){try{afsShow();newsDot();let rp=null;try{rp=localStorage.getItem('cs-rp')}catch(e){}rpSet(rp==null?innerWidth>=1700:rp==='1',false)}catch(e){}try{document.documentElement.dataset.theme=localStorage.getItem('cs-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}let d=null,fresh=0,copied=0;try{const h=(location.hash.match(/d=([\w-]+)/)||[])[1],wantNew=/^#new/.test(location.hash);
     const open=await whoOpen();let ms=await docList();
     if(!ms.length){const old=await DB.get('doc-v2');if(old&&old.S){DID=uid();await DB.set('doc:'+DID,old);await DB.set('meta:'+DID,{id:DID,t:tx(old.S.title)||'',n:(old.S.chars||[]).length,u:Date.now()});ms=await docList()}}
     if(wantNew){DID=uid();fresh=1}
